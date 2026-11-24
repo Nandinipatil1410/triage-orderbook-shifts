@@ -1,0 +1,19 @@
+# TRIAGE configuration. All scripts read this file (override with --config).
+seed: 42
+
+recorder:
+  symbol: BTCUSDT
+  # Binance USDS-M futures split its websocket routes (checked 2026-11-24):
+  #   depth streams are served on /public, aggTrade on /market.
+  depth_ws: wss://fstream.binance.com/public/ws/btcusdt@depth@100ms
+  trade_ws: wss://fstream.binance.com/market/ws/btcusdt@aggTrade
+  rest_base: https://fapi.binance.com
+  snapshot_limit: 1000        # levels in the REST snapshot used to seed the book
+  out_dir: data/raw
+  rotate_minutes: 60          # new part file (with a fresh snapshot) every hour
+  flush_seconds: 5            # gzip sync point -> at most ~5 s lost on a crash
+  stale_seconds: 10           # no depth message for this long -> reconnect
+  max_backoff_seconds: 60
+  trade_backfill_max: 20000   # max aggTrades to backfill over REST after a reconnect
+  status_every_seconds: 10
+  min_free_gb: 2.0            # stop recording cleanly if disk free space drops below this
