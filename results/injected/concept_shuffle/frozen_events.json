@@ -1,0 +1,58 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "2026-10-01 test block; labels after t0: concept_shuffle",
+ "events": [
+  {
+   "second": 2700,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1785
+  },
+  {
+   "second": 2760,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1362
+  },
+  {
+   "second": 4320,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 4380,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 4500,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1001
+  },
+  {
+   "second": 6840,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 6
+  },
+  {
+   "second": 6900,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 7080,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2024
+  }
+ ],
+ "versions": [
+  "v0.0"
+ ]
+}

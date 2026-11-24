@@ -1,0 +1,123 @@
+"""Synthetic shift episodes with known start time t0, built from Tardis days.
+
+Every stream = 20 min warm-up + 40 min pre-shift + 60 min post-shift (100 ms rows), taken
+from the TEST block of the day the champion was trained on (never seen in training).
+
+  covariate_splice  pre: day A; post: day B's test block (a different, busier regime).
+                    Inputs and the input->price link both change.
+  concept_invert    same inputs; after t0 up and down are swapped (learnable concept shift).
+  prior_shift       same inputs; after t0 the flat band is 3x wider (class mix changes).
+  concept_shuffle   same inputs; after t0 labels are shuffled in 1-min blocks
+                    (unlearnable: no fix can help, so the gate should refuse candidates).
+
+The "oracle" for each episode is the proposal's reference: a model trained on held-out
+post-shift data (another part of the data with the same shift applied), never on the stream.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import lightgbm as lgb
+import numpy as np
+import pandas as pd
+
+from triage.data import load_features, time_split, xy
+from triage.features import FEATURES
+from triage.models import PriorModel, make_model
+
+WARM_S, PRE_S, POST_S = 1200, 2400, 3600
+
+
+@dataclass
+class Episode:
+    name: str
+    X: np.ndarray
+    y: np.ndarray
+    t0_s: int
+    warm_s: int
+    oracle_P: np.ndarray
+    champion_day: str
+    note: str
+
+
+def _blocks(day: str, cfg: dict):
+    df = load_features("tardis", day)
+    return time_split(df, tuple(cfg["split"]["fracs"]), cfg["split"]["purge_ms"])
+
+
+def _relabel(df: pd.DataFrame, kind: str, cfg: dict, seed: int) -> np.ndarray:
+    y = df["y"].to_numpy().astype(int)
+    if kind == "concept_invert":
+        return 2 - y
+    if kind == "prior_shift":
+        band = 3 * cfg["labels"]["k"] * df["vol_5m"].to_numpy()
+        fwd = df["fwd_bps"].to_numpy()
+        return np.where(fwd > band, 2, np.where(fwd < -band, 0, 1))
+    if kind == "concept_shuffle":
+        rng = np.random.default_rng(seed)
+        nb = len(y) // 600
+        order = rng.permutation(nb)
+        yb = y[: nb * 600].reshape(nb, 600)[order].ravel()
+        return np.r_[yb, y[nb * 600:]]
+    raise ValueError(kind)
+
+
+def _train_oracle(X, y, cfg):
+    n = len(y)
+    m = make_model("lgbm", cfg)
+    cut = int(n * 0.8)
+    m.fit(X[:cut], y[:cut], X[cut:], y[cut:])
+    return m
+
+
+def build(kind: str, day_a: str, cfg: dict, day_b: str | None = None) -> Episode:
+    seed = cfg["seed"]
+    tr_a, va_a, te_a = _blocks(day_a, cfg)
+    pre = te_a.iloc[: (WARM_S + PRE_S) * 10]
+    if kind == "covariate_splice":
+        tr_b, va_b, te_b = _blocks(day_b, cfg)
+        post = te_b.iloc[: POST_S * 10]
+        y_post = post["y"].to_numpy().astype(int)
+        oracle = lgb.Booster(model_file=f"results/models/lgbm_{day_b}.txt")  # trained on B's train block
+        Xs = np.vstack([pre[FEATURES].to_numpy(), post[FEATURES].to_numpy()])
+        ys = np.r_[pre["y"].to_numpy().astype(int), y_post]
+        n_pre = len(pre)
+        P_or = np.vstack([lgb.Booster(model_file=f"results/models/lgbm_{day_a}.txt").predict(Xs[:n_pre]),
+                          oracle.predict(Xs[n_pre:])])
+        note = f"{day_a} test block, then {day_b} test block"
+    else:
+        post = te_a.iloc[(WARM_S + PRE_S) * 10: (WARM_S + PRE_S + POST_S) * 10]
+        Xs = np.vstack([pre[FEATURES].to_numpy(), post[FEATURES].to_numpy()])
+        y_post = _relabel(post, kind, cfg, seed)
+        ys = np.r_[pre["y"].to_numpy().astype(int), y_post]
+        # oracle: same transformation applied to the TRAIN block, model trained on that
+        Xtr, _ = xy(tr_a, cfg["split"]["train_stride"])
+        ytr = _relabel(tr_a.iloc[:: cfg["split"]["train_stride"]], kind, cfg, seed + 1)
+        if kind == "concept_shuffle":
+            orc = PriorModel().fit(Xtr, ytr)          # nothing learnable beyond the class mix
+        else:
+            orc = _train_oracle(Xtr, ytr, cfg)
+        champ = lgb.Booster(model_file=f"results/models/lgbm_{day_a}.txt")
+        n_pre = len(pre)
+        P_or = np.vstack([champ.predict(Xs[:n_pre]), orc.predict_proba(Xs[n_pre:])])
+        note = f"{day_a} test block; labels after t0: {kind}"
+    return Episode(kind, Xs, ys, (WARM_S + PRE_S), WARM_S, P_or, day_a, note)
+
+
+def calibrate(day: str, booster: lgb.Booster, cfg: dict):
+    """KS thresholds from the champion's training block, tau from its validation block."""
+    from triage.checks import KSMonitor, SurpriseMonitor
+    from triage.models import row_entropy, row_log_loss
+    a = cfg["adapt"]
+    tr, va, _ = _blocks(day, cfg)
+    ks = KSMonitor(len(FEATURES), a["ks"]["ref_s"], a["ks"]["recent_s"], a["ks"]["min_features"],
+                   a["ks"]["consecutive"], a["ks"]["quantile"])
+    thr = ks.calibrate(tr[FEATURES].to_numpy()[::10])
+    Xv, yv = xy(va)
+    Pv = booster.predict(Xv)
+    ll = row_log_loss(yv, Pv)
+    w, eff = a["surprise"]["window_s"] * 10, a["surprise"]["effect"]
+    tau_s = SurpriseMonitor.calibrate_baseline(ll - row_entropy(Pv), w) + eff
+    tau_raw = SurpriseMonitor.calibrate_baseline(ll, w) + eff
+    prior = np.bincount(xy(tr)[1], minlength=3) / len(tr)
+    return thr, tau_s, tau_raw, prior, ks.calib_windows

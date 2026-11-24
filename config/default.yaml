@@ -49,3 +49,33 @@ models:
       deterministic: true
       force_row_wise: true
       verbose: -1
+
+adapt:                        # TRIAGE slow path (checks -> diagnosis -> fix -> gate)
+  decision_every_s: 60        # diagnose once a minute
+  ks:
+    ref_s: 600                # reference window: the 10 min before the recent window
+    recent_s: 300             # recent window: last 5 min (both subsampled to 1 row/s)
+    quantile: 0.99            # per-feature threshold = 99th pct of KS stat on calm training data
+    min_features: 3           # alarm needs >= 3 features shifted ...
+    consecutive: 2            # ... in 2 consecutive evaluations
+  surprise:
+    adwin_delta: 0.002
+    adwin_clock: 4
+    ewma_halflife_s: 30       # low-trust flag when the EWMA of surprise > tau
+    window_s: 180             # "model wrong" looks at the mean over the last 3 min
+    effect: 0.05              # tau = median 3-min mean on validation + 0.05 nats (min effect size)
+  fixes:
+    l1_window_s: 600          # temperature fitted on last 10 min of matured rows
+    l2_window_s: 600          # leaf refit on last 10 min
+    l2_decay: 0.9
+    l3_window_s: 1800         # full retrain on last 30 min
+  delay_s: {l1: 0, l2: 1, l3: 5}   # fix takes effect after this many seconds (>= measured time)
+  gate:
+    shadow_s: 120             # candidate predicts 2 min of unseen data in shadow
+    margin: 0.01              # must cut log loss by >= 1%
+    recall_tol: 0.05          # and no class recall may drop > 5 points
+  escalate_after_s: 180       # surprise still high 3 min after a fix -> next level
+  cooldown_s: 120
+  l3_max_per_hour: 6
+  l3_threads: 2
+  scheduled_every_s: 1800     # baseline "scheduled retraining"

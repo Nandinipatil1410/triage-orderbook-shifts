@@ -1,0 +1,120 @@
+"""The two checks.
+
+Check 1 -- inputs (covariate channel): rolling two-sample KS per feature.
+  Every `step_s` seconds compare the most recent `recent_s` seconds with the
+  disjoint `ref_s` seconds just before them (both subsampled once per second,
+  because 100 ms rows are near-duplicates). 100 ms market data is strongly
+  autocorrelated, so textbook p-values would alarm constantly; instead each
+  feature's threshold is the `quantile` of the KS statistic measured the same way
+  on calm training data (moving-window calibration). Alarm only when at least
+  `min_features` features exceed their thresholds for `consecutive` evaluations.
+
+Check 2 -- model (concept channel): surprise = actual log loss - expected log loss
+  (the entropy of the model's own prediction). Averaged per second and fed to ADWIN.
+  "Model wrong" = ADWIN detects a change upward AND the mean over the last `window_s`
+  seconds exceeds tau = baseline + effect, where baseline is the median `window_s` mean
+  on held-out validation data and `effect` is a minimum effect size fixed in the config.
+  (A pure quantile threshold failed: even "calm" validation days contain short real
+  episodes of high surprise, so ADWIN does the statistics and tau sets what matters.)
+  With use_surprise=False (ablation) the same machinery runs on raw log loss.
+"""
+from __future__ import annotations
+
+from collections import deque
+
+import numpy as np
+from river.drift import ADWIN
+
+
+def ks_stat(a: np.ndarray, b: np.ndarray) -> float:
+    """Two-sample Kolmogorov-Smirnov statistic (max ECDF gap)."""
+    a = np.sort(a)
+    b = np.sort(b)
+    allv = np.concatenate([a, b])
+    fa = np.searchsorted(a, allv, side="right") / len(a)
+    fb = np.searchsorted(b, allv, side="right") / len(b)
+    return float(np.max(np.abs(fa - fb)))
+
+
+class KSMonitor:
+    def __init__(self, n_features: int, ref_s: int = 600, recent_s: int = 300,
+                 min_features: int = 3, consecutive: int = 2, quantile: float = 0.99):
+        self.nf, self.ref_s, self.recent_s = n_features, ref_s, recent_s
+        self.min_features, self.consecutive, self.quantile = min_features, consecutive, quantile
+        self.thresholds: np.ndarray | None = None
+        self.hist: deque = deque(maxlen=ref_s + recent_s)  # one feature vector per second
+        self.streak = 0
+
+    # one row per second (the caller subsamples)
+    def stats_for(self, secs: np.ndarray) -> np.ndarray:
+        ref, rec = secs[: self.ref_s], secs[self.ref_s:]
+        return np.array([ks_stat(ref[:, j], rec[:, j]) for j in range(self.nf)])
+
+    def calibrate(self, per_second: np.ndarray, step_s: int = 60) -> np.ndarray:
+        """Thresholds = per-feature quantile of KS statistics on calm data."""
+        w = self.ref_s + self.recent_s
+        D = [self.stats_for(per_second[s:s + w]) for s in range(0, len(per_second) - w + 1, step_s)]
+        D = np.array(D)
+        self.thresholds = np.nanquantile(D, self.quantile, axis=0)
+        self.calib_windows = len(D)
+        return self.thresholds
+
+    def push(self, x_sec: np.ndarray) -> None:
+        self.hist.append(x_sec)
+
+    def evaluate(self) -> tuple[bool, int, np.ndarray | None]:
+        """Returns (alarm, n_features_shifted, KS stats). Needs a full history."""
+        if len(self.hist) < self.hist.maxlen:
+            return False, 0, None
+        D = self.stats_for(np.asarray(self.hist))
+        n = int((D > self.thresholds).sum())
+        self.streak = self.streak + 1 if n >= self.min_features else 0
+        return self.streak >= self.consecutive, n, D
+
+
+class SurpriseMonitor:
+    def __init__(self, tau: float, delta: float = 0.002, clock: int = 4, halflife_s: float = 30.0,
+                 window_s: int = 180):
+        self.tau = tau
+        self.adwin = ADWIN(delta=delta, clock=clock)
+        self.alpha = 1 - 0.5 ** (1 / halflife_s)
+        self.ewma = 0.0
+        self.last_min: deque = deque(maxlen=window_s)
+        self.up_flag = False  # ADWIN saw an upward change that has not been fixed yet
+
+    @staticmethod
+    def calibrate_baseline(per_row_signal: np.ndarray, window_rows: int = 1800) -> float:
+        """Median of non-overlapping window means on held-out data (robust to episodes)."""
+        n = len(per_row_signal) // window_rows
+        means = per_row_signal[: n * window_rows].reshape(n, window_rows).mean(1)
+        return float(np.median(means))
+
+    def update(self, x_sec: float) -> bool:
+        """Feed one per-second mean. Returns True if ADWIN fired upward on this update."""
+        before = self.adwin.estimation
+        self.adwin.update(x_sec)
+        self.ewma = (1 - self.alpha) * self.ewma + self.alpha * x_sec
+        self.last_min.append(x_sec)
+        fired_up = bool(self.adwin.drift_detected and self.adwin.estimation > before)
+        if fired_up:
+            self.up_flag = True
+        elif self.up_flag and len(self.last_min) == self.last_min.maxlen and self.minute_mean <= self.tau:
+            self.up_flag = False  # a full minute back under tau: recovered
+        return fired_up
+
+    @property
+    def minute_mean(self) -> float:
+        return float(np.mean(self.last_min)) if self.last_min else 0.0
+
+    def model_wrong(self) -> bool:
+        return self.up_flag and self.minute_mean > self.tau
+
+    def reset_after_fix(self) -> None:
+        """After a model change the signal's baseline changes: restart ADWIN.
+        up_flag is kept: it clears only when surprise is actually back under tau,
+        so a fix that did not help still triggers escalation."""
+        self.adwin = ADWIN(delta=self.adwin.delta, clock=self.adwin.clock)
+        self.last_min.clear()
+
+    def low_trust(self) -> bool:
+        return self.ewma > self.tau

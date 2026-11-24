@@ -45,3 +45,38 @@ compared with a "fresh" LightGBM trained on that day's own first 60%.
 | L1 temperature fit, 10 min of data | **8.9 ms** p50 | "under 1 ms" ✗ (slow path, not blocking; can be made faster) |
 | L2 leaf refit (decay 0.9), 10 / 30 min | 0.14 s / 0.41 s | "seconds" ✓ |
 | L3 full retrain on 2 h | 2.7 s | "minutes" ✓ (faster) |
+
+## 5. Checks, fixes and gate on injected shifts — DEVELOPMENT episodes (2026-11-24)
+`python -m triage.experiments.injected` → `results/injected/summary.csv` (+ per-second series and event logs).
+Each stream: 20 min warm-up + 40 min pre-shift + 60 min post-shift from a test block never used in
+training. "Extra" = log loss minus that of a model trained on held-out post-shift data (by construction 0
+before the shift). These 4 episodes are used to **develop and tune**; final H1–H3 numbers will come from
+held-out day pairs run once after tuning is frozen.
+
+**Covariate splice (2026-08-01 → 2026-09-01)**, the MVP demo case:
+
+| policy | extra LL first 10 min | extra LL first 60 min | model changes (pre / post) |
+|---|---|---|---|
+| never updated | 0.099 | 0.056 | 0 / 0 |
+| scheduled retrain (30 min) | 0.112 | 0.038 | 1 / 2 |
+| retrain on every alarm | 0.077 | 0.017 | 0 / 5 |
+| **TRIAGE** | **0.059** (−40% vs frozen) | **0.009** (−83%) | **0 / 3** (L2, L2, L1; 1 candidate rejected by the gate) |
+| TRIAGE, raw error instead of surprise | 0.063 | 0.030 | 1 / 0 (9 candidates rejected, 1 false model alarm pre-shift) |
+| TRIAGE, no gate | 0.050 | 0.010 | 0 / 4 |
+| TRIAGE, every fix = L3 | 0.105 | 0.049 | 0 / 1 |
+
+* Detection: KS input alarm **300 s** after the shift, surprise alarm **120 s** after; **0 false input or
+  model alarms** in the 40 pre-shift minutes. Figure: `results/figures/shift_covariate_splice.png`.
+
+**Other development episodes (2026-10-01):**
+* *Concept (up/down inverted)*: TRIAGE 0.087 over 60 min vs frozen 0.100, worse than no-gate 0.060 /
+  no-input-check 0.065 / scheduled 0.066. Causes: L2 refit with decay 0.9 keeps 90% of old leaf values and
+  cannot flip a relationship (gate rejected it twice); surprise alarm took 540 s (only the ~22% non-flat
+  labels change). To tune: lower L2 decay, faster escalation after a rejection.
+* *Prior (3× wider flat band)*: TRIAGE 0.0007 vs frozen 0.013 over 60 min, via L1 recalibration, which
+  was triggered by a natural input change 12 min after t0 rather than by the injected label change.
+* *Shuffled labels*: the reference (class frequencies) is weaker than the frozen model, so extras are
+  negative; episode to be redesigned.
+* A KS alarm 720 s after t0 appears in all three 2026-10-01 episodes: the inputs are unchanged there, so
+  it is a natural change in that day's data, not a detection of the injected shift.
+* Pre-shift false model alarms: 1 in 40 min on 2026-10-01 for most policies; 0 false KS alarms anywhere.

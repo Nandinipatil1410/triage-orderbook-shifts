@@ -1,0 +1,382 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "2026-08-01 test block, then 2026-09-01 test block",
+ "events": [
+  {
+   "second": 3720,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2595
+  },
+  {
+   "second": 3780,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3239
+  },
+  {
+   "second": 3840,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2783
+  },
+  {
+   "second": 3900,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 6
+  },
+  {
+   "second": 3900,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1882
+  },
+  {
+   "second": 3960,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 3
+  },
+  {
+   "second": 3960,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2435
+  },
+  {
+   "second": 4020,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2691
+  },
+  {
+   "second": 4080,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.4661
+  },
+  {
+   "second": 4140,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.4955
+  },
+  {
+   "second": 4200,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.5127
+  },
+  {
+   "second": 4260,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 3
+  },
+  {
+   "second": 4260,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3607
+  },
+  {
+   "second": 4320,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3544
+  },
+  {
+   "second": 4380,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.296
+  },
+  {
+   "second": 4440,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2513
+  },
+  {
+   "second": 4500,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2747
+  },
+  {
+   "second": 4560,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2773
+  },
+  {
+   "second": 4620,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.4261
+  },
+  {
+   "second": 4680,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3074
+  },
+  {
+   "second": 4740,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2296
+  },
+  {
+   "second": 4800,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.0921
+  },
+  {
+   "second": 4860,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1955
+  },
+  {
+   "second": 4920,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2514
+  },
+  {
+   "second": 4980,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3072
+  },
+  {
+   "second": 5040,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2651
+  },
+  {
+   "second": 5100,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.279
+  },
+  {
+   "second": 5160,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2806
+  },
+  {
+   "second": 5220,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2305
+  },
+  {
+   "second": 5280,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1917
+  },
+  {
+   "second": 5340,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1073
+  },
+  {
+   "second": 5400,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1434
+  },
+  {
+   "second": 5460,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1431
+  },
+  {
+   "second": 5520,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1617
+  },
+  {
+   "second": 5580,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1716
+  },
+  {
+   "second": 5640,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1939
+  },
+  {
+   "second": 5700,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3033
+  },
+  {
+   "second": 5760,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3008
+  },
+  {
+   "second": 5820,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2894
+  },
+  {
+   "second": 5880,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2094
+  },
+  {
+   "second": 5940,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2251
+  },
+  {
+   "second": 6000,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3638
+  },
+  {
+   "second": 6060,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3647
+  },
+  {
+   "second": 6120,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3505
+  },
+  {
+   "second": 6180,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.22
+  },
+  {
+   "second": 6240,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3541
+  },
+  {
+   "second": 6300,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.5017
+  },
+  {
+   "second": 6360,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.4911
+  },
+  {
+   "second": 6420,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3767
+  },
+  {
+   "second": 6480,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2743
+  },
+  {
+   "second": 6540,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3097
+  },
+  {
+   "second": 6600,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3363
+  },
+  {
+   "second": 6660,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3284
+  },
+  {
+   "second": 6720,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.3178
+  },
+  {
+   "second": 6780,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2244
+  },
+  {
+   "second": 6840,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1529
+  },
+  {
+   "second": 6900,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1254
+  },
+  {
+   "second": 6960,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1367
+  },
+  {
+   "second": 7020,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1416
+  },
+  {
+   "second": 7080,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1414
+  },
+  {
+   "second": 7140,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 7140,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.2037
+  }
+ ],
+ "versions": [
+  "v0.0"
+ ]
+}

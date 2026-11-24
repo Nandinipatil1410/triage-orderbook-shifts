@@ -1,0 +1,88 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "2026-10-01 test block; labels after t0: concept_invert",
+ "events": [
+  {
+   "second": 2700,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1785
+  },
+  {
+   "second": 2700,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 2705,
+   "kind": "promote",
+   "version": "v1.0",
+   "level": 3,
+   "gated": false
+  },
+  {
+   "second": 4320,
+   "kind": "input_alarm",
+   "version": "v1.0",
+   "n_features": 5
+  },
+  {
+   "second": 4320,
+   "kind": "fix_started",
+   "version": "v1.0",
+   "level": 3,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 4325,
+   "kind": "promote",
+   "version": "v2.0",
+   "level": 3,
+   "gated": false
+  },
+  {
+   "second": 4380,
+   "kind": "input_alarm",
+   "version": "v2.0",
+   "n_features": 5
+  },
+  {
+   "second": 6840,
+   "kind": "input_alarm",
+   "version": "v2.0",
+   "n_features": 6
+  },
+  {
+   "second": 6840,
+   "kind": "fix_started",
+   "version": "v2.0",
+   "level": 3,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 6845,
+   "kind": "promote",
+   "version": "v3.0",
+   "level": 3,
+   "gated": false
+  },
+  {
+   "second": 6900,
+   "kind": "input_alarm",
+   "version": "v3.0",
+   "n_features": 5
+  }
+ ],
+ "versions": [
+  "v0.0",
+  "v1.0",
+  "v2.0",
+  "v3.0"
+ ]
+}

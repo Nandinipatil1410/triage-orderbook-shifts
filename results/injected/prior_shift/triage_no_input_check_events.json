@@ -1,0 +1,45 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "2026-10-01 test block; labels after t0: prior_shift",
+ "events": [
+  {
+   "second": 2700,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1785
+  },
+  {
+   "second": 2700,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 2,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 2701,
+   "kind": "shadow_start",
+   "version": "v0.0",
+   "level": 2
+  },
+  {
+   "second": 2760,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1362
+  },
+  {
+   "second": 2821,
+   "kind": "reject",
+   "version": "v0.0",
+   "level": 2,
+   "ll_champion": 0.4920396962202696,
+   "ll_candidate": 0.4916434283417119,
+   "max_recall_drop": 0.03582089552238804
+  }
+ ],
+ "versions": [
+  "v0.0"
+ ]
+}

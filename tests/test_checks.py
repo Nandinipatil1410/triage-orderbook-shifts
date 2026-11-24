@@ -1,0 +1,55 @@
+import numpy as np
+from scipy.stats import ks_2samp
+
+from triage.adapt import fit_temperature, softmax
+from triage.checks import KSMonitor, SurpriseMonitor, ks_stat
+from triage.models import row_entropy, row_log_loss
+
+
+def test_ks_stat_matches_scipy():
+    rng = np.random.default_rng(0)
+    a, b = rng.normal(size=500), rng.normal(0.3, 1.2, size=300)
+    assert abs(ks_stat(a, b) - ks_2samp(a, b).statistic) < 1e-12
+
+
+def test_ks_monitor_alarms_on_shift_not_on_noise():
+    rng = np.random.default_rng(1)
+    mon = KSMonitor(5, ref_s=100, recent_s=50, min_features=3, consecutive=2)
+    mon.calibrate(rng.normal(size=(3000, 5)), step_s=10)
+    for _ in range(150):
+        mon.push(rng.normal(size=5))
+    assert not any(mon.evaluate()[0] for _ in range(3))
+    for _ in range(50):
+        mon.push(rng.normal(2.0, 1.0, size=5))  # all features shift
+    assert mon.evaluate()[0] is False  # first shifted evaluation: persistence rule waits
+    assert mon.evaluate()[0] is True
+
+
+def test_surprise_is_zero_on_average_for_a_calibrated_model():
+    rng = np.random.default_rng(2)
+    P = softmax(rng.normal(size=(200_000, 3)))
+    y = np.array([rng.choice(3, p=p) for p in P[:20_000]])
+    s = row_log_loss(y, P[:20_000]) - row_entropy(P[:20_000])
+    assert abs(s.mean()) < 0.02
+
+
+def test_surprise_monitor_flags_only_upward_sustained_change():
+    rng = np.random.default_rng(3)
+    sm = SurpriseMonitor(tau=0.05, window_s=60)
+    for _ in range(600):
+        sm.update(rng.normal(0.0, 0.05))
+    assert not sm.model_wrong()
+    for _ in range(300):
+        sm.update(rng.normal(0.2, 0.05))
+    assert sm.model_wrong()
+    sm.reset_after_fix()
+    for _ in range(120):
+        sm.update(rng.normal(0.0, 0.05))
+    assert not sm.model_wrong()
+
+
+def test_temperature_recovers_known_scale():
+    rng = np.random.default_rng(4)
+    z = rng.normal(size=(20_000, 3)) * 2
+    y = np.array([rng.choice(3, p=p) for p in softmax(z / 2.0)])  # true T = 2
+    assert abs(fit_temperature(z, y) - 2.0) < 0.15

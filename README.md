@@ -137,6 +137,7 @@ Central India: see [docs/cloud_vm.md](docs/cloud_vm.md) (`scripts/vm/deploy.ps1`
 ```powershell
 .\.venv\Scripts\python -m triage.experiments.baselines_pilot   # baselines + pilot -> results/
 .\.venv\Scripts\python -m triage.experiments.latency           # timings -> results/latency.json
+.\.venv\Scripts\python -m triage.experiments.injected          # shifts x policies -> results/injected/
 .\.venv\Scripts\python -m triage.experiments.figures           # -> results/figures/
 ```
 
