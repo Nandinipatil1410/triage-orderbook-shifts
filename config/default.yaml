@@ -22,3 +22,30 @@ labels:
   horizon_ticks: 10           # 10 x 100 ms = predict 1 s ahead
   k: 0.5                      # flat band = k x recent (5 min) 1-s volatility; see results/feature_build_report.json
   band_floor_bps: 0.0
+
+split:
+  fracs: [0.6, 0.2, 0.2]      # train / validation / test, in time order
+  purge_ms: 300000            # 5-minute gap between blocks
+  train_stride: 2             # use every 2nd 100 ms row for training (rows 100 ms apart are near-duplicates)
+
+models:
+  logistic:
+    C: 1.0
+  lgbm:
+    num_boost_round: 300
+    early_stopping: 30
+    params:
+      objective: multiclass
+      num_class: 3
+      learning_rate: 0.05
+      num_leaves: 15            # compact model
+      min_data_in_leaf: 2000
+      feature_fraction: 0.8
+      bagging_fraction: 0.5
+      bagging_freq: 1
+      lambda_l2: 1.0
+      max_bin: 63
+      num_threads: 4
+      deterministic: true
+      force_row_wise: true
+      verbose: -1

@@ -1,0 +1,41 @@
+{
+ "machine": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "python": "3.11.9",
+ "day": "2026-11-01",
+ "trees_x_classes": 366,
+ "predict_one_lgbm": {
+  "p50_ms": 0.0786,
+  "p99_ms": 0.1982,
+  "max_ms": 0.8652,
+  "n": 3000
+ },
+ "predict_one_logistic_sklearn": {
+  "p50_ms": 0.3798,
+  "p99_ms": 0.7687,
+  "max_ms": 3.1375,
+  "n": 3000
+ },
+ "L1_temperature_fit_10min": {
+  "p50_ms": 8.911,
+  "p99_ms": 12.7596,
+  "max_ms": 13.2187,
+  "n": 20,
+  "T": 0.885
+ },
+ "L2_refit_10min": {
+  "p50_ms": 138.2218,
+  "p99_ms": 141.4892,
+  "max_ms": 141.5559,
+  "n": 3
+ },
+ "L2_refit_30min": {
+  "p50_ms": 410.02,
+  "p99_ms": 413.7481,
+  "max_ms": 413.8242,
+  "n": 3
+ },
+ "L3_retrain_2h_1thread": {
+  "seconds": 2.66,
+  "trees": 72
+ }
+}
