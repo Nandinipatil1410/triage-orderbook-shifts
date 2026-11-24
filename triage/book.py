@@ -12,8 +12,10 @@ offline by the replay (to rebuild the book exactly the same way).
 """
 from __future__ import annotations
 
-import heapq
+from itertools import islice
 from typing import Iterable
+
+from sortedcontainers import SortedDict
 
 OK = "ok"          # event applied
 STALE = "stale"    # event older than snapshot, ignored (normal right after a snapshot)
@@ -25,8 +27,8 @@ class OrderBook:
     __slots__ = ("bids", "asks", "snapshot_id", "last_u", "synced", "first_pending")
 
     def __init__(self) -> None:
-        self.bids: dict[float, float] = {}
-        self.asks: dict[float, float] = {}
+        self.bids: SortedDict = SortedDict()   # price -> qty, ascending
+        self.asks: SortedDict = SortedDict()
         self.snapshot_id: int | None = None
         self.last_u: int | None = None
         self.synced = False
@@ -34,8 +36,8 @@ class OrderBook:
 
     # ------------------------------------------------------------------ sync
     def load_snapshot(self, snap: dict) -> None:
-        self.bids = {float(p): float(q) for p, q in snap["bids"] if float(q) > 0}
-        self.asks = {float(p): float(q) for p, q in snap["asks"] if float(q) > 0}
+        self.bids = SortedDict({float(p): float(q) for p, q in snap["bids"] if float(q) > 0})
+        self.asks = SortedDict({float(p): float(q) for p, q in snap["asks"] if float(q) > 0})
         self.snapshot_id = int(snap["lastUpdateId"])
         self.last_u = None
         self.synced = True
@@ -69,7 +71,7 @@ class OrderBook:
         return OK
 
     @staticmethod
-    def _update(side: dict[float, float], levels: Iterable) -> None:
+    def _update(side: SortedDict, levels: Iterable) -> None:
         for p, q in levels:
             p = float(p)
             q = float(q)
@@ -81,14 +83,14 @@ class OrderBook:
     # ----------------------------------------------------------------- query
     def top(self, n: int = 10) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
         """Best n bid levels (high->low) and best n ask levels (low->high)."""
-        bids = heapq.nlargest(n, self.bids.items())
-        asks = heapq.nsmallest(n, self.asks.items())
+        bids = [(p, self.bids[p]) for p in islice(reversed(self.bids), n)]
+        asks = [(p, self.asks[p]) for p in islice(self.asks, n)]
         return bids, asks
 
     def best(self) -> tuple[float, float] | None:
         if not self.bids or not self.asks:
             return None
-        return max(self.bids), min(self.asks)
+        return self.bids.peekitem(-1)[0], self.asks.peekitem(0)[0]
 
     def crossed(self) -> bool:
         b = self.best()

@@ -17,3 +17,8 @@ recorder:
   trade_backfill_max: 20000   # max aggTrades to backfill over REST after a reconnect
   status_every_seconds: 10
   min_free_gb: 2.0            # stop recording cleanly if disk free space drops below this
+
+labels:
+  horizon_ticks: 10           # 10 x 100 ms = predict 1 s ahead
+  k: 0.5                      # flat band = k x recent (5 min) 1-s volatility; see results/feature_build_report.json
+  band_floor_bps: 0.0

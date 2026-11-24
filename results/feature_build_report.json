@@ -1,0 +1,70 @@
+{
+ "tardis/2026-11-01": {
+  "rows": 864001,
+  "labelled_rows": 860991,
+  "complete_feature_rows": 860991,
+  "labels": {
+   "rows_labelled": 860991,
+   "share_mid_unchanged_1s": 0.9287,
+   "k=0.0": {
+    "down": 0.036,
+    "flat": 0.929,
+    "up": 0.035
+   },
+   "k=0.25": {
+    "down": 0.032,
+    "flat": 0.936,
+    "up": 0.031
+   },
+   "k=0.5": {
+    "down": 0.029,
+    "flat": 0.941,
+    "up": 0.029
+   },
+   "k=0.75": {
+    "down": 0.027,
+    "flat": 0.946,
+    "up": 0.027
+   },
+   "k=1.0": {
+    "down": 0.025,
+    "flat": 0.95,
+    "up": 0.025
+   }
+  }
+ },
+ "live/20261124T074619Z": {
+  "rows": 16908,
+  "labelled_rows": 10888,
+  "complete_feature_rows": 10888,
+  "labels": {
+   "rows_labelled": 10888,
+   "share_mid_unchanged_1s": 0.5876,
+   "k=0.0": {
+    "down": 0.239,
+    "flat": 0.588,
+    "up": 0.173
+   },
+   "k=0.25": {
+    "down": 0.22,
+    "flat": 0.612,
+    "up": 0.169
+   },
+   "k=0.5": {
+    "down": 0.193,
+    "flat": 0.649,
+    "up": 0.158
+   },
+   "k=0.75": {
+    "down": 0.168,
+    "flat": 0.689,
+    "up": 0.143
+   },
+   "k=1.0": {
+    "down": 0.142,
+    "flat": 0.733,
+    "up": 0.125
+   }
+  }
+ }
+}

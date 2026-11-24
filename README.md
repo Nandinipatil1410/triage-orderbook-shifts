@@ -47,6 +47,24 @@ powershell -ExecutionPolicy Bypass -File scripts\record.ps1     # auto-restart, 
 For 24/7 recording, the same recorder runs as a systemd service on an Azure for Students VM in
 Central India: see [docs/cloud_vm.md](docs/cloud_vm.md) (`scripts/vm/deploy.ps1`, `scripts/pull_from_vm.py`).
 
+## Data pipeline
+
+```powershell
+.\.venv\Scripts\python -m triage.replay                          # data/raw -> data/grid/live/<session>.feather
+.\.venv\Scripts\python -m triage.tardis all --from 2026-11 --to 2026-11   # download + grid Tardis free day(s)
+.\.venv\Scripts\python -m triage.build_features --label-stats    # -> data/features/<source>/*.feather
+.\.venv\Scripts\python -m triage.validate_book --seconds 120     # our book vs Binance top-10 stream
+```
+
+* **Grid** (`triage/grid.py`): one row per 100 ms (exchange time): top-10 prices/quantities after all
+  updates up to that instant + taker buy/sell volume in the last 100 ms. Rows exist only where the book is
+  valid; a jump in time = a gap, and no feature or label window crosses a gap.
+* **Features** (`triage/features.py`, past data only): spread, best-level queue imbalance, depth imbalance
+  (top 5/10), depth, microprice offset, order-flow imbalance (Cont–Kukanov–Stoikov) over 1/5/30 s,
+  trade flow over 1/5/30 s, trade volume, returns over 1/5/30 s, volatility (30 s, 5 min), update rate.
+* **Label**: mid-price 1 s ahead vs now: up / flat / down, flat band = `k` × recent 1-s volatility (`config`).
+* Storage is Feather (zstd): this PC's application-control policy blocks pyarrow's Parquet DLL.
+
 ## Event recording schedule (US Eastern = UTCâˆ’5 in December; IST = UTC+5:30)
 
 | Event | Release (ET) | Release (IST) | Record window (IST) |

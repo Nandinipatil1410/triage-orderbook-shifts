@@ -10,3 +10,4 @@ river>=0.21
 matplotlib>=3.8
 requests>=2.31
 pytest>=8
+sortedcontainers>=2.4
