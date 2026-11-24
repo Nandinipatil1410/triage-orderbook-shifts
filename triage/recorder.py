@@ -26,6 +26,7 @@ import math
 import os
 import platform
 import shutil
+import signal
 import socket
 import time
 from datetime import datetime, timezone
@@ -349,6 +350,10 @@ class Recorder:
     # ---------------------------------------------------------------- main
     async def run(self) -> None:
         self.out_dir.mkdir(parents=True, exist_ok=True)
+        if hasattr(signal, "SIGTERM") and os.name != "nt":
+            # systemd stop / VM shutdown -> close the file cleanly instead of being killed
+            loop = asyncio.get_running_loop()
+            loop.add_signal_handler(signal.SIGTERM, self.stop.set)
         async with aiohttp.ClientSession() as http:
             self.http = http
             self.writer.open_next()

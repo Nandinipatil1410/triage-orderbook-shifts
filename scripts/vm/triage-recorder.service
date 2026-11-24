@@ -1,0 +1,17 @@
+[Unit]
+Description=TRIAGE Binance BTCUSDT futures recorder
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+User=__USER__
+WorkingDirectory=__APP__
+ExecStart=__APP__/.venv/bin/python -m triage.recorder --config config/default.yaml
+# exit 0 = deliberate stop (e.g. low disk) -> stay stopped; anything else -> restart
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

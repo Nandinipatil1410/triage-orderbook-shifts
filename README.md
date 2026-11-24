@@ -43,6 +43,10 @@ powershell -ExecutionPolicy Bypass -File scripts\record.ps1     # auto-restart, 
 * Measured footprint: ~21 MB per hour (~0.5 GB/day). Recorder stops cleanly below 2 GB free disk.
 * Laptop clock was 1.3 s behind Binance on 2026-11-24; event timing uses exchange time `E`/`T`.
 
+### Cloud recorder
+For 24/7 recording, the same recorder runs as a systemd service on an Azure for Students VM in
+Central India: see [docs/cloud_vm.md](docs/cloud_vm.md) (`scripts/vm/deploy.ps1`, `scripts/pull_from_vm.py`).
+
 ## Event recording schedule (US Eastern = UTC−5 in December; IST = UTC+5:30)
 
 | Event | Release (ET) | Release (IST) | Record window (IST) |
