@@ -28,13 +28,13 @@
    "second": 3780,
    "kind": "model_wrong",
    "version": "v1.0",
-   "minute_mean": 0.0783
+   "minute_mean": 0.0819
   },
   {
    "second": 3840,
    "kind": "model_wrong",
    "version": "v1.0",
-   "minute_mean": 0.2189
+   "minute_mean": 0.2101
   },
   {
    "second": 3900,
@@ -46,7 +46,7 @@
    "second": 3900,
    "kind": "model_wrong",
    "version": "v1.0",
-   "minute_mean": 0.1554
+   "minute_mean": 0.148
   },
   {
    "second": 3900,
@@ -73,19 +73,19 @@
    "second": 3960,
    "kind": "model_wrong",
    "version": "v2.0",
-   "minute_mean": 0.066
+   "minute_mean": 0.0809
   },
   {
    "second": 4020,
    "kind": "model_wrong",
    "version": "v2.0",
-   "minute_mean": 0.2265
+   "minute_mean": 0.2298
   },
   {
    "second": 4080,
    "kind": "model_wrong",
    "version": "v2.0",
-   "minute_mean": 0.3931
+   "minute_mean": 0.3998
   },
   {
    "second": 4080,
@@ -106,13 +106,13 @@
    "second": 4140,
    "kind": "model_wrong",
    "version": "v3.0",
-   "minute_mean": 0.1102
+   "minute_mean": 0.0929
   },
   {
    "second": 4200,
    "kind": "model_wrong",
    "version": "v3.0",
-   "minute_mean": 0.1168
+   "minute_mean": 0.1002
   },
   {
    "second": 4260,

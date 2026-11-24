@@ -49,7 +49,7 @@
    "second": 4500,
    "kind": "model_wrong",
    "version": "v2.0",
-   "minute_mean": 0.0993
+   "minute_mean": 0.0932
   },
   {
    "second": 5400,
@@ -82,13 +82,13 @@
    "second": 7080,
    "kind": "model_wrong",
    "version": "v3.0",
-   "minute_mean": 0.269
+   "minute_mean": 0.2709
   },
   {
    "second": 7140,
    "kind": "model_wrong",
    "version": "v3.0",
-   "minute_mean": 0.1946
+   "minute_mean": 0.1983
   }
  ],
  "versions": [

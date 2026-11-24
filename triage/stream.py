@@ -76,7 +76,13 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
     def event(s, kind, **kw):
         log.events.append(dict(second=int(s), kind=kind, version=champ.version, **kw))
 
-    def window(m, w_s):
+    def window(m, w_s, after_change: bool = False, level: str = "l2"):
+        """Last w_s seconds of matured rows. For a model-wrong fix with a change point,
+        only rows after the change (but at least `min_post_change_s`): training on mostly
+        pre-change rows teaches the old relationship again."""
+        if after_change and sm.change_t is not None and a["fixes"].get("since_change", False):
+            since = max(m // RPS - sm.change_t, a["fixes"]["min_post_change_s"][level])
+            w_s = min(w_s, since)
         lo = max(0, m - w_s * RPS)
         return X[lo:m], y[lo:m].astype(int)
 
@@ -104,13 +110,19 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
             T = fit_temperature(champ.raw(Xw), yw)
             pending.append((s + a["delay_s"]["l1"], "l1", T, {}))
         elif level == 2:
-            Xw, yw = window(m, a["fixes"]["l2_window_s"])
-            cand = l2_refit(champ, Xw, yw, a["fixes"]["l2_decay"])
-            pending.append((s + a["delay_s"]["l2"], "direct" if direct else "shadow", cand, {"level": 2}))
+            Xw, yw = window(m, a["fixes"]["l2_window_s"], model_wrong and policy.kind == "triage")
+            decays = a["fixes"]["l2_decay"]
+            decays = [decays] if np.isscalar(decays) else list(decays)
+            if direct:  # no gate to choose between candidates: use the first decay
+                decays = decays[:1]
+            cands = [l2_refit(champ, Xw, yw, d) for d in decays]
+            pending.append((s + a["delay_s"]["l2"], "direct" if direct else "shadow",
+                            cands[0] if direct else cands, {"level": 2, "decays": decays}))
         else:
-            Xw, yw = window(m, a["fixes"]["l3_window_s"])
+            Xw, yw = window(m, a["fixes"]["l3_window_s"], model_wrong and policy.kind == "triage", "l3")
             cand = l3_retrain(champ, Xw, yw, cfg)
-            pending.append((s + a["delay_s"]["l3"], "direct" if direct else "shadow", cand, {"level": 3}))
+            pending.append((s + a["delay_s"]["l3"], "direct" if direct else "shadow",
+                            cand if direct else [cand], {"level": 3, "decays": [None]}))
         cooling_until = max(cooling_until, s + a["delay_s"]["l3"] + 1)  # no new decision while a fix runs
         event(s, "fix_started", level=level, input_alarm=input_alarm, model_wrong=model_wrong)
 
@@ -126,8 +138,8 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
             elif action == "direct":
                 promote(s, payload, info["level"], {"gated": False})
             else:
-                shadow = dict(cand=payload, start=r0, end=r0 + a["gate"]["shadow_s"] * RPS,
-                              P=[], level=info["level"])
+                shadow = dict(cands=payload, decays=info["decays"], start=r0,
+                              end=r0 + a["gate"]["shadow_s"] * RPS, P=[[] for _ in payload], level=info["level"])
                 event(s, "shadow_start", level=info["level"])
 
         # 2) fast path: predict this second's rows (logged before outcomes exist)
@@ -136,7 +148,8 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
         vidx[r0:r1] = len(versions) - 1
         lowt[r0:r1] = sm.model_wrong()  # low trust while surprise is confirmed high
         if shadow is not None and r0 < shadow["end"]:
-            shadow["P"].append(shadow["cand"].proba(Xs))
+            for k, c in enumerate(shadow["cands"]):
+                shadow["P"][k].append(c.proba(Xs))
 
         # 3) slow path inputs: KS sees inputs at once; outcomes mature 1 s later
         ks.push(Xs[0])
@@ -150,12 +163,22 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
 
         # 4) shadow gate once the whole shadow block has matured
         if shadow is not None and m >= shadow["end"]:
-            cp = np.vstack(shadow["P"]).astype(np.float64)
             st, en = shadow["start"], shadow["end"]
-            ok, info = gate(P[st:en].astype(np.float64), cp, y[st:en].astype(int), champ.train_prior,
-                            a["gate"]["margin"], a["gate"]["recall_tol"])
+            # every candidate is judged on the same unseen block; the best one that passes wins
+            best = None
+            for k, c in enumerate(shadow["cands"]):
+                cp = np.vstack(shadow["P"][k]).astype(np.float64)
+                ok_k, info_k = gate(P[st:en].astype(np.float64), cp, y[st:en].astype(int), champ.train_prior,
+                                    a["gate"]["margin"], a["gate"]["recall_tol"])
+                if shadow["decays"][k] is not None:
+                    info_k["decay"] = shadow["decays"][k]
+                if best is None or (ok_k, -info_k["ll_candidate"]) > (best[0], -best[1]["ll_candidate"]):
+                    best = (ok_k, info_k, c)
+            ok, info = best[0], best[1]
+            if len(shadow["cands"]) > 1:
+                info["n_candidates"] = len(shadow["cands"])
             if ok:
-                promote(s, shadow["cand"], shadow["level"], {"gated": True, **info})
+                promote(s, best[2], shadow["level"], {"gated": True, **info})
             else:
                 rejected_level = shadow["level"]
                 last_fix = (shadow["level"], s)
@@ -175,6 +198,8 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
             if model_wrong:
                 event(s, "model_wrong", minute_mean=round(sm.minute_mean, 4))
             busy = s < cooling_until or shadow is not None or pending
+            if policy.kind == "triage" and not sm.up_flag and a.get("forget_when_recovered", False):
+                last_fix, rejected_level = None, -1  # surprise back to normal: escalation starts afresh
             if policy.kind == "scheduled":
                 if s % a["scheduled_every_s"] == 0 and not pending:
                     start_fix(s, 3, m, direct=True)

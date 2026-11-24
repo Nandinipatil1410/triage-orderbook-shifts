@@ -53,3 +53,15 @@ def test_temperature_recovers_known_scale():
     z = rng.normal(size=(20_000, 3)) * 2
     y = np.array([rng.choice(3, p=p) for p in softmax(z / 2.0)])  # true T = 2
     assert abs(fit_temperature(z, y) - 2.0) < 0.15
+
+
+def test_surprise_monitor_estimates_change_point():
+    rng = np.random.default_rng(5)
+    sm = SurpriseMonitor(tau=0.05, window_s=60)
+    for _ in range(900):
+        sm.update(rng.normal(0.0, 0.05))
+    assert sm.change_t is None
+    for _ in range(300):
+        sm.update(rng.normal(0.2, 0.05))
+    assert sm.model_wrong()
+    assert abs(sm.change_t - 900) <= 60  # change began at second 900

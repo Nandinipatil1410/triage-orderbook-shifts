@@ -35,8 +35,8 @@
    "version": "v0.0",
    "level": 3,
    "ll_champion": 0.48977603894944716,
-   "ll_candidate": 0.5041782827014756,
-   "max_recall_drop": 0.06060606060606061
+   "ll_candidate": 0.5226895167153862,
+   "max_recall_drop": 0.15820895522388057
   },
   {
    "second": 4140,
@@ -66,48 +66,60 @@
   },
   {
    "second": 4265,
-   "kind": "reject",
-   "version": "v0.0",
-   "level": 3,
-   "ll_champion": 0.16025680441790163,
-   "ll_candidate": 0.2212033015309413,
-   "max_recall_drop": 0.0
-  },
-  {
-   "second": 4320,
-   "kind": "input_alarm",
-   "version": "v0.0",
-   "n_features": 5
-  },
-  {
-   "second": 4320,
-   "kind": "fix_started",
-   "version": "v0.0",
-   "level": 3,
-   "input_alarm": true,
-   "model_wrong": false
-  },
-  {
-   "second": 4325,
-   "kind": "shadow_start",
-   "version": "v0.0",
-   "level": 3
-  },
-  {
-   "second": 4380,
-   "kind": "input_alarm",
-   "version": "v0.0",
-   "n_features": 5
-  },
-  {
-   "second": 4445,
    "kind": "promote",
    "version": "v1.0",
    "level": 3,
    "gated": true,
-   "ll_champion": 0.33075566533589346,
-   "ll_candidate": 0.30451813718190124,
-   "max_recall_drop": 0.0
+   "ll_champion": 0.16025680441790163,
+   "ll_candidate": 0.13918611186921134,
+   "max_recall_drop": 0.005102040816326592
+  },
+  {
+   "second": 4320,
+   "kind": "input_alarm",
+   "version": "v1.0",
+   "n_features": 5
+  },
+  {
+   "second": 4380,
+   "kind": "input_alarm",
+   "version": "v1.0",
+   "n_features": 5
+  },
+  {
+   "second": 5460,
+   "kind": "model_wrong",
+   "version": "v1.0",
+   "minute_mean": 0.1594
+  },
+  {
+   "second": 5460,
+   "kind": "fix_started",
+   "version": "v1.0",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 5465,
+   "kind": "shadow_start",
+   "version": "v1.0",
+   "level": 3
+  },
+  {
+   "second": 5520,
+   "kind": "model_wrong",
+   "version": "v1.0",
+   "minute_mean": 0.1089
+  },
+  {
+   "second": 5585,
+   "kind": "reject",
+   "version": "v1.0",
+   "level": 3,
+   "ll_champion": 0.18742769780521237,
+   "ll_candidate": 0.13473244159061923,
+   "max_recall_drop": 0.5172413793103449
   },
   {
    "second": 6840,
@@ -140,8 +152,8 @@
    "kind": "reject",
    "version": "v1.0",
    "level": 3,
-   "ll_champion": 0.17750585764716548,
-   "ll_candidate": 0.09561195157040511,
+   "ll_champion": 0.09059687021034885,
+   "ll_candidate": 0.09082540431458,
    "max_recall_drop": 1.0
   }
  ],

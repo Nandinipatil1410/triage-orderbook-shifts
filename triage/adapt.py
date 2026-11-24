@@ -61,6 +61,8 @@ def l3_retrain(champ: Champion, X: np.ndarray, y: np.ndarray, cfg: dict, val_fra
     cut = int(n * (1 - val_frac))
     m = make_model("lgbm", cfg)
     m.params["num_threads"] = cfg["adapt"]["l3_threads"]
+    # short post-change windows: keep leaves at <= 1/10 of the training rows so trees can still split
+    m.params["min_data_in_leaf"] = int(min(m.params["min_data_in_leaf"], max(100, cut // 10)))
     m.fit(X[:cut], y[:cut], X[cut:], y[cut:])
     prior = np.bincount(y, minlength=3) / n
     return Champion(m.booster, 1.0, champ.model_no + 1, 0, prior)

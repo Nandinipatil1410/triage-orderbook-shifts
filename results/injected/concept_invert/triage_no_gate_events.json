@@ -28,21 +28,21 @@
    "second": 4140,
    "kind": "model_wrong",
    "version": "v1.0",
-   "minute_mean": 0.1232
+   "minute_mean": 0.1013
   },
   {
    "second": 4140,
    "kind": "fix_started",
    "version": "v1.0",
-   "level": 3,
+   "level": 2,
    "input_alarm": false,
    "model_wrong": true
   },
   {
-   "second": 4145,
+   "second": 4141,
    "kind": "promote",
    "version": "v2.0",
-   "level": 3,
+   "level": 2,
    "gated": false
   },
   {
@@ -64,7 +64,7 @@
    "kind": "promote",
    "version": "v2.1",
    "level": 1,
-   "T": 0.739
+   "T": 0.868
   },
   {
    "second": 4380,
@@ -91,7 +91,7 @@
    "kind": "promote",
    "version": "v2.2",
    "level": 1,
-   "T": 0.566
+   "T": 0.757
   },
   {
    "second": 6900,

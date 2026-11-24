@@ -53,26 +53,55 @@ training. "Extra" = log loss minus that of a model trained on held-out post-shif
 before the shift). These 4 episodes are used to **develop and tune**; final H1–H3 numbers will come from
 held-out day pairs run once after tuning is frozen.
 
+Tuning history: v1 settings ran on 2026-11-24 (one L2 candidate, decay 0.9; fixed windows). The concept
+episode showed three problems, fixed the same day (v2, numbers below):
+1. A false model alarm 15 min *before* the shift had its L2 candidate rejected, and that old rejection still
+   forced the post-shift fix straight to L3. Now escalation memory is cleared once surprise is back under τ.
+2. Fixes trained on the last 10/30 min, mostly *pre*-shift rows, so they relearned the old relationship.
+   Now, when the model is flagged wrong, TRIAGE's L2/L3 train only on rows after the estimated change point
+   (best split of the last 30 min of surprise), with at least 3 min (L2) / 10 min (L3). Baselines keep
+   their fixed 30-min retrain window.
+3. L2 with decay 0.9 keeps 90% of the old leaf values and cannot flip a relationship; a single low decay hurt
+   the splice instead (0.009 → 0.032 over 60 min in a sweep). Now L2 builds two candidates (decay 0.9 and
+   0.3) and the shadow gate promotes the better one if it passes.
+Also: L3 caps `min_data_in_leaf` at 1/10 of its training rows (so short windows can still split); this
+changes every policy that uses L3, including the scheduled / retrain-on-alarm baselines.
+These were chosen on these 4 development episodes (sweep script not part of the repo results); they must be
+confirmed on held-out episodes.
+
 **Covariate splice (2026-08-01 → 2026-09-01)**, the MVP demo case:
 
 | policy | extra LL first 10 min | extra LL first 60 min | model changes (pre / post) |
 |---|---|---|---|
 | never updated | 0.099 | 0.056 | 0 / 0 |
-| scheduled retrain (30 min) | 0.112 | 0.038 | 1 / 2 |
-| retrain on every alarm | 0.077 | 0.017 | 0 / 5 |
-| **TRIAGE** | **0.059** (−40% vs frozen) | **0.009** (−83%) | **0 / 3** (L2, L2, L1; 1 candidate rejected by the gate) |
-| TRIAGE, raw error instead of surprise | 0.063 | 0.030 | 1 / 0 (9 candidates rejected, 1 false model alarm pre-shift) |
-| TRIAGE, no gate | 0.050 | 0.010 | 0 / 4 |
-| TRIAGE, every fix = L3 | 0.105 | 0.049 | 0 / 1 |
+| scheduled retrain (30 min) | 0.073 | 0.023 | 1 / 2 |
+| retrain on every alarm | 0.075 | 0.018 | 0 / 5 |
+| **TRIAGE** | **0.054** (−45% vs frozen) | **0.009** (−84%) | **0 / 3** (L2, L2, L1; 0 rejected) |
+| TRIAGE, raw error instead of surprise | 0.050 | 0.011 | 0 / 1 (11 candidates rejected, 1 false model alarm pre-shift) |
+| TRIAGE, no gate | 0.049 | 0.009 | 0 / 4 |
+| TRIAGE, every fix = L3 | 0.074 | 0.040 | 0 / 1 (3 rejected) |
 
 * Detection: KS input alarm **300 s** after the shift, surprise alarm **120 s** after; **0 false input or
-  model alarms** in the 40 pre-shift minutes. Figure: `results/figures/shift_covariate_splice.png`.
+  model alarms** in the 40 pre-shift minutes. Both L2 promotions chose the decay-0.9 candidate.
+  Figure: `results/figures/shift_covariate_splice.png`.
+
+**Concept shift: up and down swapped (2026-10-01)**:
+
+| policy | extra LL first 10 min | extra LL first 60 min | model changes (pre / post) |
+|---|---|---|---|
+| never updated | 0.137 | 0.100 | 0 / 0 |
+| scheduled retrain (30 min) | 0.145 | 0.069 | 1 / 2 |
+| retrain on every alarm | 0.124 | 0.071 | 1 / 2 |
+| **TRIAGE** (v1 settings: 0.137 / 0.087) | 0.137 | **0.032** (−68% vs frozen) | 0 / 2 (L2 at +11 min, L1) |
+| TRIAGE, no gate | 0.146 | 0.075 | 1 / 3 |
+| TRIAGE, every fix = L3 | 0.137 | 0.042 | 0 / 1 |
+| TRIAGE, raw error instead of surprise | 0.137 | 0.100 | 0 / 2 (L1 only; never sees the model is wrong) |
+
+* The surprise alarm fires at +540 s; the L2 fix (decay-0.3 candidate, shadow log loss 0.156 → 0.110) is
+  promoted at +661 s. **The first 10 minutes are not improved**: detection is the bottleneck, because
+  swapping up/down only changes the ~22% non-flat outcomes and the per-second surprise is noisy. Open item.
 
 **Other development episodes (2026-10-01):**
-* *Concept (up/down inverted)*: TRIAGE 0.087 over 60 min vs frozen 0.100, worse than no-gate 0.060 /
-  no-input-check 0.065 / scheduled 0.066. Causes: L2 refit with decay 0.9 keeps 90% of old leaf values and
-  cannot flip a relationship (gate rejected it twice); surprise alarm took 540 s (only the ~22% non-flat
-  labels change). To tune: lower L2 decay, faster escalation after a rejection.
 * *Prior (3× wider flat band)*: TRIAGE 0.0007 vs frozen 0.013 over 60 min, via L1 recalibration, which
   was triggered by a natural input change 12 min after t0 rather than by the injected label change.
 * *Shuffled labels*: the reference (class frequencies) is weaker than the frozen model, so extras are
@@ -82,17 +111,16 @@ held-out day pairs run once after tuning is frozen.
 * Pre-shift false model alarms: 1 in 40 min on 2026-10-01 for most policies; 0 false KS alarms anywhere.
 
 **Low-trust flag** (= "model wrong" state of the surprise check; share of seconds flagged, from
-`results/injected/<episode>/<policy>_seconds.feather`, 2026-11-24):
+`results/injected/<episode>/<policy>_seconds.feather`):
 
 | episode | policy | 40 min pre-shift | first 10 min post | 60 min post |
 |---|---|---|---|---|
-| covariate splice | TRIAGE | 0.000 | 0.700 | 0.151 |
+| covariate splice | TRIAGE | 0.000 | 0.647 | 0.128 |
 | covariate splice | never updated | 0.000 | 0.892 | 0.982 |
-| concept invert | TRIAGE | 0.054 | 0.105 | 0.055 |
+| concept invert | TRIAGE | 0.054 | 0.105 | 0.021 |
 
 * On the splice the flag stays off before the shift and clears once TRIAGE's fixes work; for the frozen
-  model it stays on. On the concept-invert episode it is mostly off after the shift: the same slow
-  surprise detection noted above.
+  model it stays on. On the concept episode it is on only briefly, matching the slow surprise detection.
 
 ## 6. Replay dashboard (2026-11-24)
 `python -m triage.dashboard.build` → `results/dashboard/<episode>.html` (one self-contained file per

@@ -81,6 +81,9 @@ class SurpriseMonitor:
         self.ewma = 0.0
         self.last_min: deque = deque(maxlen=window_s)
         self.up_flag = False  # ADWIN saw an upward change that has not been fixed yet
+        self.t = 0            # seconds fed so far
+        self.change_t = None  # estimated second the current upward change began
+        self.hist: deque = deque(maxlen=1800)  # last 30 min of per-second surprise, for change_t
 
     @staticmethod
     def calibrate_baseline(per_row_signal: np.ndarray, window_rows: int = 1800) -> float:
@@ -92,15 +95,34 @@ class SurpriseMonitor:
     def update(self, x_sec: float) -> bool:
         """Feed one per-second mean. Returns True if ADWIN fired upward on this update."""
         before = self.adwin.estimation
+        self.t += 1
         self.adwin.update(x_sec)
         self.ewma = (1 - self.alpha) * self.ewma + self.alpha * x_sec
         self.last_min.append(x_sec)
+        self.hist.append(x_sec)
         fired_up = bool(self.adwin.drift_detected and self.adwin.estimation > before)
         if fired_up:
+            if not self.up_flag:
+                self.change_t = self.t - len(self.hist) + self.change_point(np.asarray(self.hist))
             self.up_flag = True
         elif self.up_flag and len(self.last_min) == self.last_min.maxlen and self.minute_mean <= self.tau:
-            self.up_flag = False  # a full minute back under tau: recovered
+            self.up_flag = False  # a full window back under tau: recovered
+            self.change_t = None
         return fired_up
+
+    @staticmethod
+    def change_point(x: np.ndarray, min_seg: int = 30) -> int:
+        """Index k that best splits x into a lower-mean "before" and higher-mean "after" part
+        (maximises k(n-k)/n * (mean_after - mean_before)^2 with mean_after > mean_before)."""
+        n = len(x)
+        if n < 2 * min_seg:
+            return 0
+        c = np.cumsum(x)
+        k = np.arange(min_seg, n - min_seg + 1)
+        before = c[k - 1] / k
+        after = (c[-1] - c[k - 1]) / (n - k)
+        gain = np.where(after > before, k * (n - k) / n * (after - before) ** 2, -1.0)
+        return int(k[np.argmax(gain)])
 
     @property
     def minute_mean(self) -> float:

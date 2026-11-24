@@ -35,8 +35,10 @@
    "version": "v0.0",
    "level": 2,
    "ll_champion": 0.4920396962202696,
-   "ll_candidate": 0.4916434283417119,
-   "max_recall_drop": 0.03582089552238804
+   "ll_candidate": 0.4975555047483359,
+   "max_recall_drop": 0.07661691542288557,
+   "decay": 0.9,
+   "n_candidates": 2
   }
  ],
  "versions": [
