@@ -80,3 +80,21 @@ held-out day pairs run once after tuning is frozen.
 * A KS alarm 720 s after t0 appears in all three 2026-10-01 episodes: the inputs are unchanged there, so
   it is a natural change in that day's data, not a detection of the injected shift.
 * Pre-shift false model alarms: 1 in 40 min on 2026-10-01 for most policies; 0 false KS alarms anywhere.
+
+**Low-trust flag** (= "model wrong" state of the surprise check; share of seconds flagged, from
+`results/injected/<episode>/<policy>_seconds.feather`, 2026-11-24):
+
+| episode | policy | 40 min pre-shift | first 10 min post | 60 min post |
+|---|---|---|---|---|
+| covariate splice | TRIAGE | 0.000 | 0.700 | 0.151 |
+| covariate splice | never updated | 0.000 | 0.892 | 0.982 |
+| concept invert | TRIAGE | 0.054 | 0.105 | 0.055 |
+
+* On the splice the flag stays off before the shift and clears once TRIAGE's fixes work; for the frozen
+  model it stays on. On the concept-invert episode it is mostly off after the shift: the same slow
+  surprise detection noted above.
+
+## 6. Replay dashboard (2026-11-24)
+`python -m triage.dashboard.build` → `results/dashboard/<episode>.html` (one self-contained file per
+episode, ~0.8 MB). It replays the saved per-second series and event logs from section 5; it computes no new
+numbers. Checked in a browser (light and dark) on the splice and concept-invert pages, no console errors.

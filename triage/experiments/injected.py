@@ -119,10 +119,17 @@ def main() -> None:
             secs["extra_ll"] = ex_s
             secs["version"] = per_second(log.version_idx.astype(float))
             secs["low_trust"] = per_second(log.low_trust.astype(float))
+            last = np.arange(len(secs)) * RPS + RPS - 1
+            for k, c in enumerate(("p_down", "p_flat", "p_up")):
+                secs[c] = log.P[last, k]
+            secs["y_last"] = ep.y[last]
+            secs["mid"] = ep.mid[last]
             secs.to_feather(d / f"{pn}_seconds.feather")
             (d / f"{pn}_events.json").write_text(json.dumps(
                 dict(t0_s=ep.t0_s, warm_s=ep.warm_s, note=ep.note, events=log.events,
-                     versions=log.versions), indent=1, default=float))
+                     versions=log.versions, tau=tau, ks_thresholds=[float(v) for v in thr],
+                     ks_evals=log.ks_evals, min_features=cfg["adapt"]["ks"]["min_features"],
+                     champion_day=ep.champion_day), indent=1, default=float))
             print(f"  {pn:24s} extra10={res['extra_ll_10min']:+.4f} post60={res['extra_ll_post60']:+.4f} "
                   f"rec={res['recover_s']} ks_delay={res['input_alarm_delay_s']} "
                   f"surprise_delay={res['model_wrong_delay_s']} changes pre/post={res['changes_pre']}/"

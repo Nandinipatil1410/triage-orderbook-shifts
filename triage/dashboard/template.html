@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRIAGE replay</title>
+<style>
+:root {
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+  --grid: #e4e3df; --border: #dddcd7;
+  --triage: #2a78d6; --frozen: #898781; --oracle: #c3c2b7;
+  --warning: #fab219; --serious: #ec835a; --good: #0ca30c;
+  --r100: #cde2fb; --r250: #86b6ef; --r400: #3987e5; --r550: #1c5cab; --r700: #0d366b;
+  --future: rgba(0,0,0,0.03);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+    --grid: #2e2e2c; --border: #383835;
+    --triage: #3987e5; --frozen: #898781; --oracle: #52514e;
+    --r100: #104281; --r250: #1c5cab; --r400: #3987e5; --r550: #86b6ef; --r700: #cde2fb;
+    --future: rgba(255,255,255,0.03);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 14px 20px 6px; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+header h1 { font-size: 20px; margin: 0; }
+header .sub { color: var(--ink2); font-size: 13px; }
+header select { margin-left: auto; font: inherit; padding: 4px 6px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; }
+.controls { display: flex; gap: 10px; align-items: center; padding: 6px 20px 10px; flex-wrap: wrap; }
+.controls button, .controls select { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
+.controls button.primary { background: var(--triage); color: #fff; border-color: var(--triage); min-width: 84px; }
+.controls input[type=range] { flex: 1; min-width: 200px; accent-color: var(--triage); }
+.clock { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 150px; }
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 0 20px 10px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-height: 78px; }
+.tile .k { color: var(--ink2); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.tile .v { font-size: 20px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile .d { color: var(--ink2); font-size: 12px; margin-top: 2px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 650; padding: 2px 8px; border-radius: 6px; margin-top: 4px; }
+.badge .dot { width: 9px; height: 9px; border-radius: 50%; }
+.grid { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr); gap: 10px; padding: 0 20px 14px; }
+figure { margin: 0 0 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; position: relative; }
+figure h2 { font-size: 14px; margin: 0; font-weight: 650; }
+figure .cap { color: var(--ink2); font-size: 12px; margin: 1px 0 4px; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink2); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.toggle { position: absolute; right: 12px; top: 9px; display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.toggle button { font: 12px system-ui; border: 0; padding: 3px 9px; background: var(--surface); color: var(--ink2); cursor: pointer; }
+.toggle button.on { background: var(--triage); color: #fff; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--ink2); font-size: 11px; }
+.events { list-style: none; margin: 4px 0 0; padding: 0; max-height: 330px; overflow-y: auto; }
+.events li { padding: 5px 0; border-top: 1px solid var(--grid); font-size: 13px; display: grid; grid-template-columns: 58px 1fr; gap: 6px; }
+.events li:first-child { border-top: 0; }
+.events .t { color: var(--ink2); font-variant-numeric: tabular-nums; }
+.events .new { animation: flash 1.2s ease-out; }
+@keyframes flash { from { background: rgba(42,120,214,.18); } to { background: transparent; } }
+.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.12); display: none; z-index: 10; font-variant-numeric: tabular-nums; }
+footer { color: var(--ink2); font-size: 12px; padding: 0 20px 20px; }
+@media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>TRIAGE replay</h1>
+  <span class="sub" id="sub"></span>
+  <select id="nav" aria-label="Episode"></select>
+</header>
+<section class="controls">
+  <button class="primary" id="play">▶ Play</button>
+  <select id="speed" aria-label="Replay speed">
+    <option value="10">10×</option><option value="30">30×</option><option value="60" selected>60×</option><option value="120">120×</option>
+  </select>
+  <button id="toShift">Jump to shift −2 min</button>
+  <input type="range" id="scrub" min="0" max="1" step="1" aria-label="Replay position">
+  <span class="clock" id="clock"></span>
+</section>
+<section class="tiles">
+  <div class="tile"><div class="k">Model in use</div><div class="v" id="tVer"></div><div class="d" id="tVerD"></div></div>
+  <div class="tile"><div class="k">Last action</div><div class="v" id="tAct" style="font-size:16px"></div><div class="d" id="tActD"></div></div>
+  <div class="tile"><div class="k">Check 1 · inputs (KS)</div><div id="tKS"></div><div class="d" id="tKSD"></div></div>
+  <div class="tile"><div class="k">Check 2 · model (surprise)</div><div id="tSur"></div><div class="d" id="tSurD"></div></div>
+  <div class="tile"><div class="k">Prediction trust</div><div id="tTrust"></div><div class="d">low trust while the model check says "wrong"</div></div>
+</section>
+<main class="grid">
+  <div>
+    <figure>
+      <h2 id="aTitle">Error: TRIAGE vs never-updated model</h2>
+      <div class="cap" id="aCap"></div>
+      <div class="toggle"><button id="mExtra" class="on">extra error</button><button id="mLL">log loss</button></div>
+      <div class="legend" id="aLeg"></div>
+      <svg id="chartA" height="220"></svg>
+    </figure>
+    <figure>
+      <h2>Check 2 · Is the model actually wrong?</h2>
+      <div class="cap">Surprise = actual log loss − the loss the model expected from its own probabilities (3-min mean). Near 0 while the model is right, even in a harder market.</div>
+      <div class="legend"><span><i style="background:var(--triage)"></i>surprise</span><span><i style="background:var(--muted)"></i>threshold τ</span><span><i style="background:var(--serious);opacity:.5;height:9px"></i>"model wrong" state</span></div>
+      <svg id="chartB" height="150"></svg>
+    </figure>
+    <figure>
+      <h2>Check 1 · Which inputs shifted? (KS test, every minute)</h2>
+      <div class="cap">Each cell: KS statistic ÷ that feature's calm-data threshold (last 5 min vs the 10 min before). Strongest colour = above threshold. Alarm = ≥ <span id="minF"></span> features for 2 minutes in a row.</div>
+      <svg id="chartC" height="340"></svg>
+    </figure>
+  </div>
+  <aside>
+    <figure>
+      <h2>Prediction now: price 1 s ahead</h2>
+      <div class="legend"><span><i style="background:var(--triage)"></i>TRIAGE</span><span><i style="background:var(--frozen)"></i>never updated</span></div>
+      <svg id="pred" height="150"></svg>
+      <div class="cap" id="outcome"></div>
+    </figure>
+    <figure>
+      <h2>BTCUSDT perpetual mid-price</h2>
+      <div class="cap" id="priceCap"></div>
+      <svg id="price" height="90"></svg>
+    </figure>
+    <figure>
+      <h2>What the system did</h2>
+      <ul class="events" id="events"></ul>
+    </figure>
+  </aside>
+</main>
+<footer id="foot"></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+const D = /*__DATA__*/null;
+const S = D.s, T0 = D.t0, START = D.warm, N = D.n;
+const LEVEL = {1: "L1 recalibrate", 2: "L2 leaf refit", 3: "L3 full retrain"};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 3) => v == null ? "–" : (+v).toFixed(d);
+const rel = s => { const x = s - T0, a = Math.abs(x); return (x < 0 ? "−" : "+") + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(Math.floor(a % 60)).padStart(2, "0"); };
+let cur = Math.max(START, T0 - 15 * 60), playing = false, speed = 60, mode = "extra";
+
+// ---------- header / nav
+$("sub").textContent = D.title + " · " + D.note;
+for (const e of D.nav) { const o = document.createElement("option"); o.value = e.id; o.textContent = e.title; o.selected = e.id === D.id; $("nav").appendChild(o); }
+$("nav").onchange = e => location.href = e.target.value + ".html";
+$("minF").textContent = D.min_features;
+$("foot").textContent = "Replay of a simulated stream built from Tardis.dev Binance BTCUSDT perpetual data (100 ms). " +
+  "The shift is injected at 00:00 with a known start time. Every prediction is made before its outcome is known; " +
+  "\"extra error\" compares with a model trained on held-out post-shift data (an evaluation reference, not available live).";
+$("scrub").min = START; $("scrub").max = N - 1;
+
+// ---------- event list (condensed: alarms only at onset)
+const evs = [];
+const seen = {input_alarm: new Set(), model_wrong: new Set()};
+for (const e of D.events) if (e.kind in seen) seen[e.kind].add(e.second);
+for (const e of D.events) {
+  if ((e.kind in seen) && seen[e.kind].has(e.second - 60)) continue;
+  let txt = null;
+  if (e.kind === "input_alarm") txt = `<b>Input alarm</b>: ${e.n_features} features shifted (KS)`;
+  if (e.kind === "model_wrong") txt = `<b>Model check</b>: surprise ${fmt(e.minute_mean)} &gt; τ ${fmt(D.tau)}, so the model is wrong`;
+  if (e.kind === "fix_started") txt = `Diagnosis → <b>${LEVEL[e.level]}</b> (${e.input_alarm ? "inputs shifted" : "inputs same"}, ${e.model_wrong ? "model wrong" : "model OK"})`;
+  if (e.kind === "shadow_start") txt = `Shadow test: the ${LEVEL[e.level]} candidate predicts the next 2 min of unseen data`;
+  if (e.kind === "promote") txt = e.level === 1 ? `<b>Applied L1</b>: temperature T = ${e.T} → ${e.version}`
+     : `<b>Gate: promoted ${e.version}</b> (log loss ${fmt(e.ll_champion)} → ${fmt(e.ll_candidate)})`;
+  if (e.kind === "reject") txt = `<b>Gate: rejected</b> ${LEVEL[e.level]} (log loss ${fmt(e.ll_champion)} → ${fmt(e.ll_candidate)}, recall drop ${fmt(e.max_recall_drop, 2)})`;
+  if (e.kind === "l3_budget_exhausted") txt = "L3 skipped: hourly compute cap reached";
+  if (txt) evs.push({s: e.second, txt, kind: e.kind, e});
+}
+evs.push({s: T0, txt: "<b>Shift injected</b> (known start time, for evaluation)", kind: "shift"});
+evs.sort((a, b) => a.s - b.s);
+
+// ---------- chart helpers
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+const M = {l: 46, r: 14, t: 10, b: 22};
+function frame(svg) {
+  svg.innerHTML = "";
+  const W = svg.clientWidth, H = +svg.getAttribute("height");
+  const x = s => M.l + (s - START) / (N - 1 - START) * (W - M.l - M.r);
+  const sx = px => START + (px - M.l) / (W - M.l - M.r) * (N - 1 - START);
+  return {W, H, x, sx};
+}
+function yScale(lo, hi, H) { return v => H - M.b - (v - lo) / (hi - lo) * (H - M.t - M.b); }
+function niceTicks(lo, hi, n = 4) { const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / n))); const m = [1, 2, 2.5, 5, 10].find(k => (hi - lo) / (k * step) <= n) * step; const out = []; for (let v = Math.ceil(lo / m) * m; v <= hi + 1e-9; v += m) out.push(+v.toFixed(6)); return out; }
+function axes(g, f, y, ticks, lo, hi, d = 2) {
+  for (const t of ticks) { el("line", {x1: M.l, x2: f.W - M.r, y1: y(t), y2: y(t), stroke: css("--grid")}, g); const tx = el("text", {x: M.l - 6, y: y(t) + 4, "text-anchor": "end"}, g); tx.textContent = t.toFixed(d); }
+  for (let m = Math.ceil((START - T0) / 600) * 10; (T0 + m * 60) < N; m += 10) { const tx = el("text", {x: f.x(T0 + m * 60), y: f.H - 6, "text-anchor": "middle"}, g); tx.textContent = (m > 0 ? "+" : "") + m + " min"; }
+}
+function path(f, y, arr, attrs, g) {
+  let d = "", pen = false;
+  for (let s = START; s < N; s += 2) { const v = arr[s]; if (v == null) { pen = false; continue; } d += (pen ? "L" : "M") + f.x(s).toFixed(1) + "," + y(v).toFixed(1); pen = true; }
+  return el("path", {d, fill: "none", "stroke-linejoin": "round", ...attrs}, g);
+}
+function clipFor(svg, id, f) { const defs = el("defs", {}, svg); const cp = el("clipPath", {id}, defs); return el("rect", {x: 0, y: 0, width: f.x(cur), height: f.H}, cp); }
+function shiftLine(g, f) { el("line", {x1: f.x(T0), x2: f.x(T0), y1: M.t, y2: f.H - M.b, stroke: css("--ink2"), "stroke-width": 1.2, "stroke-dasharray": "4 3"}, g); const t = el("text", {x: f.x(T0) + 4, y: M.t + 10}, g); t.textContent = "shift"; }
+function bands(g, f, arr, color, op) {
+  let s0 = null;
+  for (let s = START; s <= N; s++) { const on = s < N && arr[s] > 0.5; if (on && s0 == null) s0 = s; if (!on && s0 != null) { el("rect", {x: f.x(s0), y: M.t, width: Math.max(1, f.x(s) - f.x(s0)), height: f.H - M.t - M.b, fill: color, opacity: op}, g); s0 = null; } }
+}
+const charts = {};
+
+function drawA() {
+  const svg = $("chartA"), f = frame(svg);
+  const ser = mode === "extra"
+    ? [["extra_f", "--frozen", 1.8, "never updated"], ["extra_t", "--triage", 2.4, "TRIAGE"]]
+    : [["ll_o", "--oracle", 1.4, "trained on post-shift data", "4 3"], ["ll_f", "--frozen", 1.8, "never updated"], ["ll_t", "--triage", 2.4, "TRIAGE"]];
+  let lo = Infinity, hi = -Infinity;
+  for (const [k] of ser) for (let s = START; s < N; s++) { const v = S[k][s]; if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+  if (mode === "extra") lo = Math.min(lo, 0);
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad * 2.5;
+  const y = yScale(lo, hi, f.H), g = el("g", {}, svg);
+  axes(g, f, y, niceTicks(lo, hi), lo, hi, mode === "extra" ? 2 : 1);
+  if (mode === "extra") el("line", {x1: M.l, x2: f.W - M.r, y1: y(0), y2: y(0), stroke: css("--muted")}, g);
+  el("rect", {x: f.x(cur), y: M.t, width: Math.max(0, f.W - M.r - f.x(cur)), height: f.H - M.t - M.b, fill: css("--future")}, svg).classList.add("fut");
+  const clip = clipFor(svg, "clipA", f), dg = el("g", {"clip-path": "url(#clipA)"}, svg);
+  for (const [k, c, w, , dash] of ser) path(f, y, S[k], {stroke: css(c), "stroke-width": w, ...(dash ? {"stroke-dasharray": dash} : {})}, dg);
+  shiftLine(g, f);
+  const marks = evs.filter(e => e.kind === "promote" || e.kind === "reject");
+  marks.forEach((e, i) => {
+    const mg = el("g", {"clip-path": "url(#clipA)"}, svg), xm = f.x(e.s);
+    el("line", {x1: xm, x2: xm, y1: M.t, y2: M.t + 12, stroke: e.kind === "reject" ? css("--muted") : css("--triage"), "stroke-width": 2}, mg);
+    const t = el("text", {x: xm, y: M.t + 24 + 11 * (i % 2), "text-anchor": "middle"}, mg);
+    t.textContent = e.kind === "reject" ? "✕L" + e.e.level : "L" + e.e.level;
+  });
+  $("aLeg").innerHTML = ser.map(([k, c, , lab, dash]) => `<span><i style="background:var(${c})${dash ? ";opacity:.7" : ""}"></i>${lab}</span>`).join("") + `<span>▏L1/L2/L3 = fix applied, ✕ = rejected by the gate</span>`;
+  $("aCap").textContent = mode === "extra"
+    ? "Extra log loss vs a model trained on held-out post-shift data (5-min rolling). 0 = as good as a model that already knew the new regime."
+    : "Log loss, 2-min rolling. Lower is better. Both models see the same stream.";
+  const cursor = el("line", {y1: M.t, y2: f.H - M.b, stroke: css("--ink"), "stroke-width": 1.6}, svg);
+  charts.A = {svg, f, y, clip, cursor, keys: ser.map(s => [s[0], s[3]])};
+}
+
+function drawB() {
+  const svg = $("chartB"), f = frame(svg);
+  let hi = D.tau * 1.5; for (let s = START; s < N; s++) if (S.surprise[s] != null) hi = Math.max(hi, S.surprise[s]);
+  let lo = 0; for (let s = START; s < N; s++) if (S.surprise[s] != null) lo = Math.min(lo, S.surprise[s]);
+  hi *= 1.1;
+  const y = yScale(lo, hi, f.H), g = el("g", {}, svg);
+  axes(g, f, y, niceTicks(lo, hi, 3), lo, hi, 2);
+  el("rect", {x: f.x(cur), y: M.t, width: Math.max(0, f.W - M.r - f.x(cur)), height: f.H - M.t - M.b, fill: css("--future")}, svg);
+  const clip = clipFor(svg, "clipB", f), dg = el("g", {"clip-path": "url(#clipB)"}, svg);
+  bands(dg, f, S.model_wrong, css("--serious"), 0.22);
+  el("line", {x1: M.l, x2: f.W - M.r, y1: y(D.tau), y2: y(D.tau), stroke: css("--muted"), "stroke-dasharray": "5 4"}, g);
+  const tt = el("text", {x: f.W - M.r, y: y(D.tau) - 4, "text-anchor": "end"}, g); tt.textContent = "τ = " + fmt(D.tau);
+  path(f, y, S.surprise, {stroke: css("--triage"), "stroke-width": 2}, dg);
+  shiftLine(g, f);
+  const cursor = el("line", {y1: M.t, y2: f.H - M.b, stroke: css("--ink"), "stroke-width": 1.6}, svg);
+  charts.B = {svg, f, y, clip, cursor, keys: [["surprise", "surprise"]]};
+}
+
+const RAMP = ["--r100", "--r250", "--r400", "--r550", "--r700"];
+function drawC() {
+  const svg = $("chartC"), f0 = frame(svg);
+  const LM = 112, H = +svg.getAttribute("height"), nf = D.features.length, rowH = (H - M.t - M.b - 14) / nf;
+  const W = f0.W, x = s => LM + (s - START) / (N - 1 - START) * (W - LM - M.r);
+  const f = {W, H, x, sx: px => START + (px - LM) / (W - LM - M.r) * (N - 1 - START)};
+  const g = el("g", {}, svg);
+  D.features.forEach((name, j) => { const t = el("text", {x: LM - 6, y: M.t + 14 + j * rowH + rowH * 0.75, "text-anchor": "end", style: "font-size:10px"}, g); t.textContent = name; });
+  const clip = clipFor(svg, "clipC", f), dg = el("g", {"clip-path": "url(#clipC)"}, svg);
+  const cw = Math.max(1.5, x(START + 60) - x(START));
+  for (const [s, Dv] of D.ks_evals) {
+    let n = 0;
+    Dv.forEach((v, j) => { const r = v / D.ks_thresholds[j]; if (r > 1) n++; const k = r > 1 ? (r > 1.5 ? 4 : 3) : r > 0.75 ? 2 : r > 0.5 ? 1 : 0; el("rect", {x: x(s) - cw, y: M.t + 14 + j * rowH, width: cw - 0.6, height: rowH - 0.6, fill: css(RAMP[k]), opacity: k < 3 ? 0.55 : 1}, dg); });
+    if (S.input_alarm[s] > 0.5) el("rect", {x: x(s) - cw, y: M.t, width: cw - 0.6, height: 9, fill: css("--warning")}, dg);
+  }
+  const lt = el("text", {x: LM - 6, y: M.t + 8, "text-anchor": "end", style: "font-size:10px"}, g); lt.textContent = "input alarm";
+  el("line", {x1: x(T0), x2: x(T0), y1: M.t, y2: H - M.b, stroke: css("--ink2"), "stroke-width": 1.2, "stroke-dasharray": "4 3"}, g);
+  for (let m = Math.ceil((START - T0) / 600) * 10; (T0 + m * 60) < N; m += 10) { const tx = el("text", {x: x(T0 + m * 60), y: H - 6, "text-anchor": "middle"}, g); tx.textContent = (m > 0 ? "+" : "") + m + " min"; }
+  el("rect", {x: x(cur), y: M.t, width: Math.max(0, W - M.r - x(cur)), height: H - M.t - M.b, fill: css("--future")}, svg);
+  const cursor = el("line", {y1: M.t, y2: H - M.b, stroke: css("--ink"), "stroke-width": 1.6}, svg);
+  charts.C = {svg, f, clip, cursor, ks: true};
+}
+
+function drawPrice() {
+  const svg = $("price"), W = svg.clientWidth, H = +svg.getAttribute("height"); svg.innerHTML = "";
+  const split = D.id === "covariate_splice";
+  const base = s => S.mid[(split && s >= T0) ? T0 : START];
+  const pc = []; for (let s = 0; s < N; s++) pc.push(S.mid[s] == null || s < START ? null : (S.mid[s] / base(s) - 1) * 100);
+  const vals = pc.filter(v => v != null), lo0 = Math.min(...vals), hi0 = Math.max(...vals);
+  const x = s => 34 + (s - START) / (N - 1 - START) * (W - 40), y = v => H - 10 - (v - lo0) / (hi0 - lo0 || 1) * (H - 18);
+  const defs = el("defs", {}, svg), cp = el("clipPath", {id: "clipP"}, defs), clip = el("rect", {x: 0, y: 0, width: x(cur), height: H}, cp);
+  for (const v of [lo0, 0, hi0]) { el("line", {x1: 34, x2: W - 6, y1: y(v), y2: y(v), stroke: css("--grid")}, svg); const t = el("text", {x: 30, y: y(v) + 4, "text-anchor": "end", style: "font-size:10px"}, svg); t.textContent = (v > 0 ? "+" : "") + v.toFixed(2) + "%"; }
+  let d = "", pen = false;
+  for (let s = START; s < N; s += 3) { const v = pc[s]; if (v == null || (split && s >= T0 && s - 3 < T0)) { pen = false; if (v == null) continue; } d += (pen ? "L" : "M") + x(s).toFixed(1) + "," + y(v).toFixed(1); pen = true; }
+  el("path", {d, fill: "none", stroke: css("--ink2"), "stroke-width": 1.4, "clip-path": "url(#clipP)"}, svg);
+  el("line", {x1: x(T0), x2: x(T0), y1: 0, y2: H - 6, stroke: css("--muted"), "stroke-dasharray": "3 3"}, svg);
+  const cursor = el("circle", {r: 3.5, fill: css("--ink")}, svg);
+  charts.P = {x, y: v => y(v), clip, cursor, pc};
+  $("priceCap").textContent = split ? "% change from the start of each day's segment (two different days are spliced at the shift)." : "% change from the start of the replay. Same day throughout; only the labels change after the shift.";
+}
+
+function drawPred() {
+  const svg = $("pred"), W = svg.clientWidth, H = +svg.getAttribute("height"); svg.innerHTML = "";
+  const cls = ["down", "flat", "up"], gw = (W - 20) / 3, bw = Math.min(34, gw / 3.2), y = v => H - 22 - v * (H - 44);
+  el("line", {x1: 10, x2: W - 10, y1: y(0), y2: y(0), stroke: css("--muted")}, svg);
+  const bars = [];
+  cls.forEach((c, i) => {
+    const cx = 10 + gw * i + gw / 2;
+    const bt = el("rect", {x: cx - bw - 1, width: bw, rx: 3, fill: css("--triage")}, svg), bf = el("rect", {x: cx + 1, width: bw, rx: 3, fill: css("--frozen")}, svg);
+    const lt = el("text", {x: cx - bw / 2 - 1, "text-anchor": "middle", style: "font-size:11px"}, svg), lf = el("text", {x: cx + bw / 2 + 1, "text-anchor": "middle", style: "font-size:11px"}, svg);
+    const lab = el("text", {x: cx, y: H - 6, "text-anchor": "middle", style: "font-size:12px;font-weight:600"}, svg); lab.textContent = c;
+    bars.push({bt, bf, lt, lf});
+  });
+  charts.pred = {bars, y};
+}
+
+function drawAll() { drawA(); drawB(); drawC(); drawPrice(); drawPred(); update(true); }
+
+// ---------- per-frame update
+let lastEventCount = -1;
+function badge(label, color, icon) { return `<span class="badge" style="background:color-mix(in srgb, ${color} 18%, transparent)"><span class="dot" style="background:${color}"></span>${icon} ${label}</span>`; }
+function update(force) {
+  const s = Math.min(N - 1, Math.max(START, Math.floor(cur)));
+  for (const k of ["A", "B", "C"]) { const c = charts[k]; const xx = c.f.x(s); c.clip.setAttribute("width", xx); c.cursor.setAttribute("x1", xx); c.cursor.setAttribute("x2", xx); const fut = c.svg.querySelectorAll(":scope > rect"); fut.forEach(r => { r.setAttribute("x", xx); r.setAttribute("width", Math.max(0, c.f.W - M.r - xx)); }); }
+  charts.P.clip.setAttribute("width", charts.P.x(s)); if (charts.P.pc[s] != null) { charts.P.cursor.setAttribute("cx", charts.P.x(s)); charts.P.cursor.setAttribute("cy", charts.P.y(charts.P.pc[s])); }
+  $("scrub").value = s;
+  $("clock").textContent = "t − shift  " + rel(s) + (playing ? "  ▶ " + speed + "×" : "");
+  // prediction
+  const {bars, y} = charts.pred;
+  bars.forEach((b, i) => {
+    const vt = S.pt[i][s] ?? 0, vf = S.pf[i][s] ?? 0;
+    b.bt.setAttribute("y", y(vt)); b.bt.setAttribute("height", Math.max(0, y(0) - y(vt)));
+    b.bf.setAttribute("y", y(vf)); b.bf.setAttribute("height", Math.max(0, y(0) - y(vf)));
+    b.lt.setAttribute("y", y(vt) - 4); b.lt.textContent = Math.round(vt * 100) + "%";
+    b.lf.setAttribute("y", y(vf) - 4); b.lf.textContent = Math.round(vf * 100) + "%";
+  });
+  const yl = S.y[s];
+  $("outcome").innerHTML = "Outcome (known 1 s later): <b>" + (yl == null ? "–" : ["down", "flat", "up"][yl]) + "</b>. Probabilities are logged with the model version before the outcome exists.";
+  // tiles
+  const vi = S.version[s] ?? 0, ver = D.versions[Math.round(vi)];
+  const changes = evs.filter(e => e.kind === "promote" && e.s <= s).length;
+  $("tVer").textContent = ver; $("tVerD").textContent = changes + " model change" + (changes === 1 ? "" : "s") + " so far";
+  const last = [...evs].reverse().find(e => e.s <= s && ["promote", "reject", "fix_started", "shadow_start"].includes(e.kind));
+  if (last) {
+    const lv = last.e.level, name = LEVEL[lv];
+    $("tAct").textContent = last.kind === "promote" ? name + " applied" : last.kind === "reject" ? name + " rejected" : last.kind === "shadow_start" ? name + " in shadow test" : name + " started";
+    $("tActD").textContent = rel(last.s) + (last.kind === "promote" && last.e.gated ? " · passed the gate" : "");
+  } else { $("tAct").textContent = "L0 · hold"; $("tActD").textContent = "nothing to fix"; }
+  const ksE = [...D.ks_evals].reverse().find(([t]) => t <= s);
+  const nsh = ksE ? ksE[1].filter((v, j) => v > D.ks_thresholds[j]).length : 0;
+  $("tKS").innerHTML = S.input_alarm[s] > 0.5 ? badge("Inputs shifted", css("--warning"), "⚠") : badge("Inputs stable", css("--good"), "✓");
+  $("tKSD").textContent = ksE ? nsh + " of " + D.features.length + " features above threshold" : "warming up (needs 15 min)";
+  $("tSur").innerHTML = S.model_wrong[s] > 0.5 ? badge("Model wrong", css("--serious"), "✕") : badge("Model reliable", css("--good"), "✓");
+  $("tSurD").textContent = "surprise " + fmt(S.surprise[s]) + " · τ " + fmt(D.tau);
+  $("tTrust").innerHTML = S.low_trust[s] > 0.5 ? badge("Low trust", css("--serious"), "!") : badge("Normal", css("--good"), "✓");
+  // events
+  const shown = evs.filter(e => e.s <= s);
+  if (shown.length !== lastEventCount || force) {
+    const fresh = shown.length > lastEventCount && !force;
+    $("events").innerHTML = shown.slice().reverse().map((e, i) => `<li class="${fresh && i < shown.length - lastEventCount ? "new" : ""}"><span class="t">${rel(e.s)}</span><span>${e.txt}</span></li>`).join("") || "<li><span></span><span>No events yet.</span></li>";
+    lastEventCount = shown.length;
+  }
+}
+
+// ---------- playback
+let lastT = null;
+function tick(t) { if (lastT != null && playing) { cur += (t - lastT) / 1000 * speed; if (cur >= N - 1) { cur = N - 1; setPlay(false); } update(); } lastT = t; requestAnimationFrame(tick); }
+function setPlay(p) { playing = p; $("play").textContent = p ? "❚❚ Pause" : "▶ Play"; update(); }
+$("play").onclick = () => { if (cur >= N - 2) cur = START; setPlay(!playing); };
+$("speed").onchange = e => { speed = +e.target.value; update(); };
+$("toShift").onclick = () => { cur = T0 - 120; update(true); };
+$("scrub").oninput = e => { cur = +e.target.value; update(true); };
+$("mExtra").onclick = () => { mode = "extra"; $("mExtra").classList.add("on"); $("mLL").classList.remove("on"); drawA(); update(true); };
+$("mLL").onclick = () => { mode = "ll"; $("mLL").classList.add("on"); $("mExtra").classList.remove("on"); drawA(); update(true); };
+document.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); $("play").click(); } if (e.code === "ArrowRight") { cur = Math.min(N - 1, cur + 60); update(true); } if (e.code === "ArrowLeft") { cur = Math.max(START, cur - 60); update(true); } });
+
+// ---------- hover tooltips (crosshair + values)
+const tip = $("tip");
+for (const k of ["A", "B", "C"]) {
+  const svgId = {A: "chartA", B: "chartB", C: "chartC"}[k];
+  const svg = $(svgId);
+  svg.addEventListener("mousemove", ev => {
+    const c = charts[k], r = svg.getBoundingClientRect(), s = Math.round(c.f.sx(ev.clientX - r.left));
+    if (s < START || s >= N) { tip.style.display = "none"; return; }
+    let html = `<b>${rel(s)}</b>`;
+    if (k === "C") { const e = [...D.ks_evals].reverse().find(([t]) => t <= s); if (e) { const row = Math.floor((ev.clientY - r.top - M.t - 14) / ((c.f.H - M.t - M.b - 14) / D.features.length)); if (row >= 0 && row < D.features.length) html += `<br>${D.features[row]}: KS ${fmt(e[1][row])} (threshold ${fmt(D.ks_thresholds[row])})`; html += `<br>${e[1].filter((v, j) => v > D.ks_thresholds[j]).length} features above threshold`; } }
+    else for (const [key, lab] of c.keys) html += `<br>${lab}: ${fmt(S[key][s])}`;
+    if (k === "B") html += `<br>τ: ${fmt(D.tau)} · ${S.model_wrong[s] > 0.5 ? "model wrong" : "model OK"}`;
+    tip.innerHTML = html; tip.style.display = "block"; tip.style.left = (ev.clientX + 14) + "px"; tip.style.top = (ev.clientY + 10) + "px";
+  });
+  svg.addEventListener("mouseleave", () => tip.style.display = "none");
+  svg.addEventListener("click", ev => { const r = svg.getBoundingClientRect(); cur = Math.min(N - 1, Math.max(START, charts[k].f.sx(ev.clientX - r.left))); update(true); });
+}
+
+new ResizeObserver(() => drawAll()).observe(document.querySelector(".grid"));
+drawAll();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

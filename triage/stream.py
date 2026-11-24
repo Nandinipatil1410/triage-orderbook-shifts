@@ -44,6 +44,7 @@ class RunLog:
     sec: dict = field(default_factory=dict)
     events: list = field(default_factory=list)
     versions: list = field(default_factory=list)
+    ks_evals: list = field(default_factory=list)   # (second, KS stat per feature)
 
 
 def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.ndarray, tau: float,
@@ -133,7 +134,7 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
         Xs = X[r0:r1]
         P[r0:r1] = champ.proba(Xs)
         vidx[r0:r1] = len(versions) - 1
-        lowt[r0:r1] = sm.low_trust()
+        lowt[r0:r1] = sm.model_wrong()  # low trust while surprise is confirmed high
         if shadow is not None and r0 < shadow["end"]:
             shadow["P"].append(shadow["cand"].proba(Xs))
 
@@ -163,7 +164,9 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
 
         # 5) once a minute: checks -> decision
         if s > 0 and s % a["decision_every_s"] == 0:
-            ia, nshift, _ = ks.evaluate()
+            ia, nshift, D = ks.evaluate()
+            if D is not None:
+                log.ks_evals.append((s, [round(float(v), 4) for v in D]))
             input_alarm = ia and policy.use_ks
             model_wrong = sm.model_wrong()
             sec["ks_n"][s] = nshift

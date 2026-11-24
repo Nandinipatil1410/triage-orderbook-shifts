@@ -117,4 +117,6 @@ class SurpriseMonitor:
         self.last_min.clear()
 
     def low_trust(self) -> bool:
-        return self.ewma > self.tau
+        """Low-trust flag = the confirmed "model wrong" state. (A raw EWMA > tau flag was
+        tried first and fired 15-38% of calm pre-shift time on development episodes.)"""
+        return self.model_wrong()

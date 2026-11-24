@@ -61,7 +61,7 @@ adapt:                        # TRIAGE slow path (checks -> diagnosis -> fix -> 
   surprise:
     adwin_delta: 0.002
     adwin_clock: 4
-    ewma_halflife_s: 30       # low-trust flag when the EWMA of surprise > tau
+    ewma_halflife_s: 30       # EWMA of surprise (dashboard only); low-trust flag = confirmed model-wrong state
     window_s: 180             # "model wrong" looks at the mean over the last 3 min
     effect: 0.05              # tau = median 3-min mean on validation + 0.05 nats (min effect size)
   fixes:

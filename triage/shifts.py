@@ -38,6 +38,7 @@ class Episode:
     oracle_P: np.ndarray
     champion_day: str
     note: str
+    mid: np.ndarray | None = None
 
 
 def _blocks(day: str, cfg: dict):
@@ -84,6 +85,7 @@ def build(kind: str, day_a: str, cfg: dict, day_b: str | None = None) -> Episode
         n_pre = len(pre)
         P_or = np.vstack([lgb.Booster(model_file=f"results/models/lgbm_{day_a}.txt").predict(Xs[:n_pre]),
                           oracle.predict(Xs[n_pre:])])
+        mid = np.r_[pre["mid"].to_numpy(), post["mid"].to_numpy()]
         note = f"{day_a} test block, then {day_b} test block"
     else:
         post = te_a.iloc[(WARM_S + PRE_S) * 10: (WARM_S + PRE_S + POST_S) * 10]
@@ -100,8 +102,9 @@ def build(kind: str, day_a: str, cfg: dict, day_b: str | None = None) -> Episode
         champ = lgb.Booster(model_file=f"results/models/lgbm_{day_a}.txt")
         n_pre = len(pre)
         P_or = np.vstack([champ.predict(Xs[:n_pre]), orc.predict_proba(Xs[n_pre:])])
+        mid = np.r_[pre["mid"].to_numpy(), post["mid"].to_numpy()]
         note = f"{day_a} test block; labels after t0: {kind}"
-    return Episode(kind, Xs, ys, (WARM_S + PRE_S), WARM_S, P_or, day_a, note)
+    return Episode(kind, Xs, ys, (WARM_S + PRE_S), WARM_S, P_or, day_a, note, mid)
 
 
 def calibrate(day: str, booster: lgb.Booster, cfg: dict):
