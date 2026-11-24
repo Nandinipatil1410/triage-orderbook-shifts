@@ -1,0 +1,170 @@
+covariate_splice:2025-12-01>2026-01-01   done in 41s  frozen=+0.0442 triage=+0.0085
+covariate_splice:2026-01-01>2026-02-01   done in 44s  frozen=+0.0670 triage=+0.0367
+covariate_splice:2025-11-01>2025-12-01   done in 45s  frozen=+0.0527 triage=+0.0431
+covariate_splice:2026-02-01>2026-03-01   done in 29s  frozen=+0.0158 triage=+0.0155
+covariate_splice:2026-03-01>2026-04-01   done in 29s  frozen=+0.0109 triage=+0.0109
+covariate_splice:2026-04-01>2026-05-01   done in 40s  frozen=+0.0052 triage=-0.0004
+covariate_splice:2026-06-01>2026-07-01   done in 28s  frozen=+0.0064 triage=+0.0090
+covariate_splice:2026-05-01>2026-06-01   done in 41s  frozen=-0.0089 triage=-0.0089
+concept_invert:2025-11-01                done in 42s  frozen=+0.1663 triage=+0.1866
+concept_invert:2025-12-01                done in 35s  frozen=+0.3128 triage=+0.1300
+concept_invert:2026-01-01                done in 37s  frozen=+0.1173 triage=+0.0495
+concept_invert:2026-02-01                done in 31s  frozen=+0.2584 triage=+0.2584
+concept_invert:2026-03-01                done in 39s  frozen=+0.1828 triage=+0.0451
+concept_invert:2026-04-01                done in 44s  frozen=+0.2632 triage=+0.1209
+concept_invert:2026-05-01                done in 45s  frozen=+0.2134 triage=+0.1153
+concept_invert:2026-06-01                done in 32s  frozen=+0.2115 triage=+0.0791
+C:\Users\Nandini\Documents\Projects\perceptron-hackathon\triage\models.py:102: RuntimeWarning: divide by zero encountered in divide
+  return np.argmax(P / np.asarray(train_prior)[None, :], axis=1)
+concept_invert:2026-07-01                done in 47s  frozen=+0.1613 triage=+0.1613
+prior_shift:2025-11-01                   done in 39s  frozen=-0.0002 triage=-0.0052
+concept_invert:2026-11-01                done in 43s  frozen=+0.1192 triage=+0.0704
+prior_shift:2025-12-01                   done in 32s  frozen=+0.1481 triage=+0.1481
+prior_shift:2026-02-01                   done in 29s  frozen=+0.2194 triage=+0.2194
+prior_shift:2026-01-01                   done in 37s  frozen=+0.0063 triage=+0.0063
+prior_shift:2026-03-01                   done in 32s  frozen=+0.1769 triage=+0.1769
+prior_shift:2026-04-01                   done in 43s  frozen=+0.0118 triage=+0.0020
+prior_shift:2026-05-01                   done in 43s  frozen=+0.0185 triage=+0.0185
+prior_shift:2026-06-01                   done in 30s  frozen=+0.0427 triage=+0.0205
+prior_shift:2026-07-01                   done in 45s  frozen=+0.0462 triage=+0.0462
+prior_shift:2026-11-01                   done in 40s  frozen=+0.0022 triage=+0.0022
+all episodes in 368s
+{
+ "H1": {
+  "all_extra60": {
+   "point": 0.3154,
+   "ci95": [
+    0.1819,
+    0.4555
+   ],
+   "triage_mean": 0.0702,
+   "frozen_mean": 0.1026
+  },
+  "all_extra10": {
+   "point": 0.038,
+   "ci95": [
+    -0.0264,
+    0.1063
+   ],
+   "triage_mean": 0.1061,
+   "frozen_mean": 0.1103
+  },
+  "covariate_splice_extra60": {
+   "point": 0.4085,
+   "ci95": [
+    0.1051,
+    0.6892
+   ],
+   "triage_mean": 0.0143,
+   "frozen_mean": 0.0242
+  },
+  "covariate_splice_extra10": {
+   "point": 0.1509,
+   "ci95": [
+    -0.1939,
+    0.5382
+   ],
+   "triage_mean": 0.021,
+   "frozen_mean": 0.0248
+  },
+  "concept_invert_extra60": {
+   "point": 0.3936,
+   "ci95": [
+    0.2069,
+    0.5592
+   ],
+   "triage_mean": 0.1217,
+   "frozen_mean": 0.2006
+  },
+  "concept_invert_extra10": {
+   "point": 0.0252,
+   "ci95": [
+    -0.0596,
+    0.1116
+   ],
+   "triage_mean": 0.2164,
+   "frozen_mean": 0.222
+  },
+  "prior_shift_extra60": {
+   "point": 0.0549,
+   "ci95": [
+    0.0,
+    0.2687
+   ],
+   "triage_mean": 0.0635,
+   "frozen_mean": 0.0672
+  },
+  "prior_shift_extra10": {
+   "point": 0.0468,
+   "ci95": [
+    0.0,
+    0.2693
+   ],
+   "triage_mean": 0.0638,
+   "frozen_mean": 0.067
+  },
+  "supported": true
+ },
+ "H2": {
+  "median_recover_diff_s": -2.0,
+  "ci95": [
+   -261.0,
+   943.0
+  ],
+  "recover_median_s": {
+   "frozen": 1718.5,
+   "retrain_on_alarm": 1427.0,
+   "scheduled": 2052.5,
+   "triage": 1026.5,
+   "triage_all_L3": 1300.5,
+   "triage_no_gate": 1252.0,
+   "triage_no_input_check": 987.0,
+   "triage_raw_error": 1673.0
+  },
+  "never_recovered": {
+   "frozen": 12,
+   "retrain_on_alarm": 6,
+   "scheduled": 0,
+   "triage": 6,
+   "triage_all_L3": 7,
+   "triage_no_gate": 10,
+   "triage_no_input_check": 8,
+   "triage_raw_error": 8
+  },
+  "changes_total": {
+   "frozen": 0,
+   "retrain_on_alarm": 74,
+   "scheduled": 84,
+   "triage": 46,
+   "triage_all_L3": 15,
+   "triage_no_gate": 69,
+   "triage_no_input_check": 16,
+   "triage_raw_error": 54
+  },
+  "changes_ratio_triage_vs_scheduled": 0.548,
+  "supported": false
+ },
+ "H3": {
+  "needless_total": {
+   "frozen": 0,
+   "retrain_on_alarm": 23,
+   "scheduled": 28,
+   "triage": 32,
+   "triage_all_L3": 52,
+   "triage_no_gate": 14,
+   "triage_no_input_check": 19,
+   "triage_raw_error": 69
+  },
+  "mean_needless_diff": 1.321,
+  "ci95": [
+   0.21428571428571427,
+   2.5
+  ],
+  "mean_extra60_diff_triage_minus_raw": -0.0076,
+  "extra_ci95": [
+   -0.025732346872797893,
+   0.011474486134139119
+  ],
+  "supported": false
+ }
+}

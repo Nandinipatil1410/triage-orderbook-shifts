@@ -126,3 +126,57 @@ confirmed on held-out episodes.
 `python -m triage.dashboard.build` → `results/dashboard/<episode>.html` (one self-contained file per
 episode, ~0.8 MB). It replays the saved per-second series and event logs from section 5; it computes no new
 numbers. Checked in a browser (light and dark) on the splice and concept-invert pages, no console errors.
+
+## 7. Held-out evaluation of H1–H3 (2026-11-24, run once)
+Protocol fixed and committed before running: [docs/heldout_protocol.md](../docs/heldout_protocol.md)
+(commit fc4d57c; settings frozen at bb6d4dd). `python -m triage.experiments.heldout` →
+`results/heldout/summary.csv`, `hypotheses.json`, `events.json`, `run.log` (368 s, 3 processes).
+28 episodes on the 10 days never used for tuning: 8 covariate splices (consecutive months 2025-11 → 2026-07),
+10 concept inverts, 10 prior shifts. CIs: 95% bootstrap over episodes (stratified by type, 2000 resamples).
+
+| policy | extra LL 60 min | extra LL 10 min | median recovery (s) | never recovered | model changes | needless* | false model alarms pre |
+|---|---|---|---|---|---|---|---|
+| never updated | 0.103 | 0.110 | 1719 | 12 | 0 | 0 | 2 |
+| scheduled retrain (30 min) | 0.077 | 0.142 | 2053 | 0 | 84 | 28 | 12 |
+| retrain on every alarm | 0.070 | 0.120 | 1427 | 6 | 74 | 23 | 9 |
+| **TRIAGE** | **0.070** | 0.106 | **1027** | 6 | 46 | 32 | 2 |
+| TRIAGE, no input check | 0.069 | 0.097 | 987 | 8 | 16 | 19 | 2 |
+| TRIAGE, raw error instead of surprise | 0.078 | 0.116 | 1673 | 8 | 54 | 69 | 10 |
+| TRIAGE, no gate | 0.070 | 0.101 | 1252 | 10 | 69 | 14 | 2 |
+| TRIAGE, every fix = L3 | 0.074 | 0.102 | 1301 | 7 | 15 | 52 | 2 |
+
+*needless = candidates rejected by the gate + model changes before the shift (a no-gate policy cannot
+have rejections, so its count is lower by construction).
+
+**H1 (≥30% less post-shift extra error than frozen): supported, narrowly.**
+Reduction over 60 min **31.5%** (CI 18.2% … 45.6%). By type: splice 40.9% (10.5 … 68.9%),
+concept invert 39.4% (20.7 … 55.9%), prior shift 5.5% (0 … 26.9%). Over the **first 10 minutes only
+3.8% (−2.6 … 10.6%)**: TRIAGE does not help early.
+
+**H2 (recovers as fast as scheduled with ≤ half the changes): not supported.**
+Median recovery difference TRIAGE − scheduled = −2 s (CI −261 … +943 s), so "as fast" holds on the
+median, but TRIAGE made 46 changes vs 84 (ratio **0.55**, rule was ≤ 0.50). Scheduled retraining never
+failed to recover within the hour; TRIAGE failed on 6 of 28 episodes.
+
+**H3 (surprise cuts needless retrains): not supported under the pre-set rule.**
+Surprise instead of raw error cuts needless fix attempts by 1.32 per episode (CI 0.21 … 2.50; 32 vs 69
+in total) and pre-shift false model alarms from 10 to 2, with lower extra error (mean difference −0.008).
+But the rule also required the extra-error CI upper bound ≤ 0.005, and it is 0.011, so non-inferiority is
+not shown with 28 episodes.
+
+**What the held-out run shows (diagnosis only; no settings were changed after it):**
+* *The surprise check is blind to prior shifts*: it fired after the shift on only 2 of 10 prior-shift
+  episodes (and 2 of 8 splices, 8 of 10 inverts). When outcomes move toward the class the model already
+  favours (more "flat"), actual loss does not rise, and ADWIN watches only upward changes. 7 of 10 prior
+  shifts got no fix at all.
+* *The input check adds model changes without lowering error here*: removing it gives the same 60-min
+  extra (0.069 vs 0.070) with 16 instead of 46 changes. The KS check raised 12 alarms in the 40 pre-shift
+  minutes across the 28 episodes (natural intraday changes), each leading to an L1 recalibration. This is
+  the main reason H2's change budget was missed.
+* *Retrain on every alarm reaches the same 60-min error (0.070)* with 74 changes; TRIAGE's advantage over it
+  is fewer changes (46), faster median recovery (1027 vs 1427 s) and lower 10-min error (0.106 vs 0.120),
+  not lower 60-min error.
+* TRIAGE was worse than frozen on 2 of 28 episodes (splice 2026-06 → 07, invert 2025-11-01) and identical
+  to frozen on 11 (no fix promoted).
+* Any change made in response to these findings must be validated on new episodes (e.g. Tardis
+  2026-12-01, the live CPI/FOMC recording), not on these 28.

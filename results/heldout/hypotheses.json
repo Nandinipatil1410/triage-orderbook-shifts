@@ -1,0 +1,219 @@
+{
+ "n_episodes": 28,
+ "by_type_n": {
+  "concept_invert": 10,
+  "prior_shift": 10,
+  "covariate_splice": 8
+ },
+ "H1": {
+  "all_extra60": {
+   "point": 0.3154,
+   "ci95": [
+    0.1819,
+    0.4555
+   ],
+   "triage_mean": 0.0702,
+   "frozen_mean": 0.1026
+  },
+  "all_extra10": {
+   "point": 0.038,
+   "ci95": [
+    -0.0264,
+    0.1063
+   ],
+   "triage_mean": 0.1061,
+   "frozen_mean": 0.1103
+  },
+  "covariate_splice_extra60": {
+   "point": 0.4085,
+   "ci95": [
+    0.1051,
+    0.6892
+   ],
+   "triage_mean": 0.0143,
+   "frozen_mean": 0.0242
+  },
+  "covariate_splice_extra10": {
+   "point": 0.1509,
+   "ci95": [
+    -0.1939,
+    0.5382
+   ],
+   "triage_mean": 0.021,
+   "frozen_mean": 0.0248
+  },
+  "concept_invert_extra60": {
+   "point": 0.3936,
+   "ci95": [
+    0.2069,
+    0.5592
+   ],
+   "triage_mean": 0.1217,
+   "frozen_mean": 0.2006
+  },
+  "concept_invert_extra10": {
+   "point": 0.0252,
+   "ci95": [
+    -0.0596,
+    0.1116
+   ],
+   "triage_mean": 0.2164,
+   "frozen_mean": 0.222
+  },
+  "prior_shift_extra60": {
+   "point": 0.0549,
+   "ci95": [
+    0.0,
+    0.2687
+   ],
+   "triage_mean": 0.0635,
+   "frozen_mean": 0.0672
+  },
+  "prior_shift_extra10": {
+   "point": 0.0468,
+   "ci95": [
+    0.0,
+    0.2693
+   ],
+   "triage_mean": 0.0638,
+   "frozen_mean": 0.067
+  },
+  "supported": true
+ },
+ "H2": {
+  "median_recover_diff_s": -2.0,
+  "ci95": [
+   -261.0,
+   943.0
+  ],
+  "recover_median_s": {
+   "frozen": 1718.5,
+   "retrain_on_alarm": 1427.0,
+   "scheduled": 2052.5,
+   "triage": 1026.5,
+   "triage_all_L3": 1300.5,
+   "triage_no_gate": 1252.0,
+   "triage_no_input_check": 987.0,
+   "triage_raw_error": 1673.0
+  },
+  "never_recovered": {
+   "frozen": 12,
+   "retrain_on_alarm": 6,
+   "scheduled": 0,
+   "triage": 6,
+   "triage_all_L3": 7,
+   "triage_no_gate": 10,
+   "triage_no_input_check": 8,
+   "triage_raw_error": 8
+  },
+  "changes_total": {
+   "frozen": 0,
+   "retrain_on_alarm": 74,
+   "scheduled": 84,
+   "triage": 46,
+   "triage_all_L3": 15,
+   "triage_no_gate": 69,
+   "triage_no_input_check": 16,
+   "triage_raw_error": 54
+  },
+  "changes_ratio_triage_vs_scheduled": 0.548,
+  "supported": false
+ },
+ "H3": {
+  "needless_total": {
+   "frozen": 0,
+   "retrain_on_alarm": 23,
+   "scheduled": 28,
+   "triage": 32,
+   "triage_all_L3": 52,
+   "triage_no_gate": 14,
+   "triage_no_input_check": 19,
+   "triage_raw_error": 69
+  },
+  "mean_needless_diff": 1.321,
+  "ci95": [
+   0.21428571428571427,
+   2.5
+  ],
+  "mean_extra60_diff_triage_minus_raw": -0.0076,
+  "extra_ci95": [
+   -0.025732346872797893,
+   0.011474486134139119
+  ],
+  "supported": false
+ },
+ "table": {
+  "frozen": {
+   "extra60": 0.1026,
+   "extra10": 0.1103,
+   "recover_median_s": 1718.5,
+   "changes": 0,
+   "needless": 0,
+   "false_model_alarms_pre": 2,
+   "false_input_alarms_pre": 12
+  },
+  "scheduled": {
+   "extra60": 0.0768,
+   "extra10": 0.1418,
+   "recover_median_s": 2052.5,
+   "changes": 84,
+   "needless": 28,
+   "false_model_alarms_pre": 12,
+   "false_input_alarms_pre": 12
+  },
+  "retrain_on_alarm": {
+   "extra60": 0.0701,
+   "extra10": 0.1198,
+   "recover_median_s": 1427.0,
+   "changes": 74,
+   "needless": 23,
+   "false_model_alarms_pre": 9,
+   "false_input_alarms_pre": 12
+  },
+  "triage": {
+   "extra60": 0.0702,
+   "extra10": 0.1061,
+   "recover_median_s": 1026.5,
+   "changes": 46,
+   "needless": 32,
+   "false_model_alarms_pre": 2,
+   "false_input_alarms_pre": 12
+  },
+  "triage_no_input_check": {
+   "extra60": 0.0693,
+   "extra10": 0.0973,
+   "recover_median_s": 987.0,
+   "changes": 16,
+   "needless": 19,
+   "false_model_alarms_pre": 2,
+   "false_input_alarms_pre": 0
+  },
+  "triage_raw_error": {
+   "extra60": 0.0779,
+   "extra10": 0.1162,
+   "recover_median_s": 1673.0,
+   "changes": 54,
+   "needless": 69,
+   "false_model_alarms_pre": 10,
+   "false_input_alarms_pre": 12
+  },
+  "triage_no_gate": {
+   "extra60": 0.0703,
+   "extra10": 0.1013,
+   "recover_median_s": 1252.0,
+   "changes": 69,
+   "needless": 14,
+   "false_model_alarms_pre": 2,
+   "false_input_alarms_pre": 12
+  },
+  "triage_all_L3": {
+   "extra60": 0.0743,
+   "extra10": 0.102,
+   "recover_median_s": 1300.5,
+   "changes": 15,
+   "needless": 52,
+   "false_model_alarms_pre": 2,
+   "false_input_alarms_pre": 12
+  }
+ }
+}
