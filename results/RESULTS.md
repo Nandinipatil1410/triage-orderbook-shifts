@@ -138,6 +138,8 @@ These were chosen on these 4 development episodes (`python -m triage.experiments
 `python -m triage.dashboard.build` → `results/dashboard/<episode>.html` (one self-contained file per
 episode, ~0.8 MB). It replays the saved per-second series and event logs from section 5; it computes no new
 numbers. Checked in a browser (light and dark) on the splice and concept-invert pages, no console errors.
+Animated GIF of the splice episode (same saved series): `python -m triage.experiments.demo_gif` →
+`results/figures/demo_covariate_splice.gif` (−10 … +40 min, 99 frames, 1.2 MB).
 
 ## 7. Held-out evaluation of H1–H3 (2026-11-24, run once)
 Protocol fixed and committed before running: [docs/heldout_protocol.md](../docs/heldout_protocol.md)

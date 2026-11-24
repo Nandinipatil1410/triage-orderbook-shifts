@@ -86,9 +86,13 @@ with one worker while the recorder is running (parallel runs grew the page file 
 on low disk once).
 
 ## Replay dashboard
+![TRIAGE replay of an injected covariate shift](results/figures/demo_covariate_splice.gif)
+
 ```powershell
 .\.venv\Scripts\python -m triage.dashboard.build             # -> results/dashboard/<episode>.html
 start results\dashboard\covariate_splice.html
+.\.venv\Scripts\python -m triage.dashboard.build             # (above) ; animated GIF of the same episode:
+.\.venv\Scripts\python -m triage.experiments.demo_gif        # -> results/figures/demo_covariate_splice.gif
 ```
 One self-contained HTML file per injected episode (no server or internet needed). It replays the stream
 second by second (play / pause, 10–120× speed, scrubber, jump to the shift) and shows: the model in use,
