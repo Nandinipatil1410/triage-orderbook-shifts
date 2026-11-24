@@ -14,7 +14,7 @@ recorder:
   flush_seconds: 5            # gzip sync point -> at most ~5 s lost on a crash
   stale_seconds: 10           # no depth message for this long -> reconnect
   max_backoff_seconds: 60
-  trade_backfill_max: 20000   # max aggTrades to backfill over REST after a reconnect
+  trade_backfill_max: 200000  # max aggTrades to backfill over REST after a reconnect (~2 min at the rate limit)
   status_every_seconds: 10
   min_free_gb: 2.0            # stop recording cleanly if disk free space drops below this
 

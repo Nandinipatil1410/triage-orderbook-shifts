@@ -4,6 +4,9 @@ Every number here comes from a script that ran; script, data window and date are
 Machine: Windows laptop, AMD CPU, Python 3.11.9, seed 42, `config/default.yaml`.
 
 ## 1. Data (2026-11-24)
+* Live recording (`python -m triage.inspect_raw`, 2026-11-24 10:56 UTC): 2 sessions, **2.65 h of valid book**
+  (2.96 h spanned), 0 sequence gaps, 23 reconnects (all resynced), ~27.5 MB/h. Lost: 09:32–09:53 UTC (laptop
+  network/sleep) and 10:39–10:51 UTC (recorder stopped itself on low disk during an experiment run).
 * Tardis free days 2025-11-01 … 2026-11-01 (13 days), Binance BTCUSDT perpetual, top-10 book + trades,
   each turned into a 100 ms grid of 24.0 h (`python -m triage.tardis all --from 2025-11 --to 2026-11`).
 * Share of 100 ms points where the mid-price is unchanged 1 s later: **52% to 94%** depending on the day
@@ -40,11 +43,20 @@ compared with a "fresh" LightGBM trained on that day's own first 60%.
 ## 4. Timing (`python -m triage.experiments.latency` → `results/latency.json`, 1 CPU thread)
 | operation | measured | proposal target |
 |---|---|---|
-| one LightGBM prediction (model only) | p50 0.08 ms, **p99 0.20 ms** | p99 ≤ 2 ms ✓ (streaming feature update not yet timed) |
+| one LightGBM prediction (model only) | p50 0.08 ms, **p99 0.20 ms** | p99 ≤ 2 ms ✓ |
+| **whole fast path** on recorded live data: JSON parse + book update + top-10 + 20 streaming features + LightGBM probabilities (see below) | p50 **0.36 ms**, p99 **2.02 ms**, p99.9 3.30 ms | p99 ≤ 2 ms: **at the limit (✗ by 0.02 ms)** |
 | one logistic prediction (sklearn) | p50 0.38 ms, p99 0.77 ms | – |
 | L1 temperature fit, 10 min of data | **8.9 ms** p50 | "under 1 ms" ✗ (slow path, not blocking; can be made faster) |
 | L2 leaf refit (decay 0.9), 10 / 30 min | 0.14 s / 0.41 s | "seconds" ✓ |
 | L3 full retrain on 2 h | 2.7 s | "minutes" ✓ (faster) |
+
+Fast path (`python -m triage.experiments.latency_fastpath` → `results/latency_fastpath.json`, 2026-11-24):
+replays the recorded hour `20261124T074619Z_p0001` (08:00–09:00 UTC, 34,836 depth messages) message by message,
+with the live recorder running on the same laptop. Split: book parse + update p50 0.16 / p99 1.62 ms;
+top-10 + features + prediction p50 0.19 / p99 0.53 ms. The tail comes from large update messages (p99 1,059
+price levels, max 2,570; JSON parse alone p99 0.27 ms). Mitigation if needed: keep only levels near the
+mid-price in the book (not done). Streaming features (`triage/stream_features.py`) equal the batch features
+used in training (`tests/test_stream_features.py`, 12,000 rows across a gap, tolerance 1e-6).
 
 ## 5. Checks, fixes and gate on injected shifts — DEVELOPMENT episodes (2026-11-24)
 `python -m triage.experiments.injected` → `results/injected/summary.csv` (+ per-second series and event logs).
@@ -66,8 +78,8 @@ episode showed three problems, fixed the same day (v2, numbers below):
    0.3) and the shadow gate promotes the better one if it passes.
 Also: L3 caps `min_data_in_leaf` at 1/10 of its training rows (so short windows can still split); this
 changes every policy that uses L3, including the scheduled / retrain-on-alarm baselines.
-These were chosen on these 4 development episodes (sweep script not part of the repo results); they must be
-confirmed on held-out episodes.
+These were chosen on these 4 development episodes (`python -m triage.experiments.tune_dev` →
+`results/tune_dev.csv`); held-out results are in section 7.
 
 **Covariate splice (2026-08-01 → 2026-09-01)**, the MVP demo case:
 

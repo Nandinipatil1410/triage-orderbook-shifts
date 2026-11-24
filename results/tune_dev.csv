@@ -1,0 +1,29 @@
+episode,variant,extra10,extra60,changes,rejected
+covariate_splice,"v1 (decay 0.9, fixed windows)",0.0592,0.0094,3,1
+covariate_splice,+ forget on recovery,0.0592,0.0094,3,1
+covariate_splice,+ post-change windows,0.0544,0.0091,3,0
+covariate_splice,+ single decay 0.5,0.0743,0.0395,2,3
+covariate_splice,+ single decay 0.3,0.0743,0.0395,2,3
+covariate_splice,"+ gate picks decay [0.9, 0.5]",0.0521,0.0125,3,0
+covariate_splice,"+ gate picks decay [0.9, 0.3] (chosen)",0.0544,0.0091,3,0
+concept_invert,"v1 (decay 0.9, fixed windows)",0.1365,0.0874,3,2
+concept_invert,+ forget on recovery,0.1365,0.0729,2,1
+concept_invert,+ post-change windows,0.1365,0.0712,2,1
+concept_invert,+ single decay 0.5,0.1365,0.0346,2,1
+concept_invert,+ single decay 0.3,0.1365,0.0316,2,1
+concept_invert,"+ gate picks decay [0.9, 0.5]",0.1365,0.0346,2,1
+concept_invert,"+ gate picks decay [0.9, 0.3] (chosen)",0.1365,0.0316,2,1
+prior_shift,"v1 (decay 0.9, fixed windows)",0.0312,0.0007,2,1
+prior_shift,+ forget on recovery,0.0312,0.0007,2,1
+prior_shift,+ post-change windows,0.0312,0.0007,2,1
+prior_shift,+ single decay 0.5,0.0312,0.0007,2,1
+prior_shift,+ single decay 0.3,0.0312,0.0007,2,1
+prior_shift,"+ gate picks decay [0.9, 0.5]",0.0312,0.0007,2,1
+prior_shift,"+ gate picks decay [0.9, 0.3] (chosen)",0.0312,0.0007,2,1
+concept_shuffle,"v1 (decay 0.9, fixed windows)",-0.022,-0.0468,2,1
+concept_shuffle,+ forget on recovery,-0.022,-0.0468,2,1
+concept_shuffle,+ post-change windows,-0.022,-0.0468,2,1
+concept_shuffle,+ single decay 0.5,-0.022,-0.0468,2,1
+concept_shuffle,+ single decay 0.3,-0.022,-0.0468,2,1
+concept_shuffle,"+ gate picks decay [0.9, 0.5]",-0.022,-0.0468,2,1
+concept_shuffle,"+ gate picks decay [0.9, 0.3] (chosen)",-0.022,-0.0468,2,1

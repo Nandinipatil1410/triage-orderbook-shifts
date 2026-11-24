@@ -282,7 +282,7 @@ class Recorder:
                     self.writer.write_obj(t, "tradebf", r)
                     got += 1
                 frm = rows[-1]["a"] + 1
-                await asyncio.sleep(0.2)
+                await asyncio.sleep(0.6)  # aggTrades weight 20; limit 2400/min -> <= 100 calls/min
         except Exception as e:  # noqa: BLE001
             log.warning("trade backfill failed: %r", e)
         self.stats["tradebf"] += got

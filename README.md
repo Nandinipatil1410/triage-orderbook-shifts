@@ -11,11 +11,12 @@ that checks *what changed* (inputs vs. model) before choosing the cheapest fix.
 | Live recorder (diff-depth 100 ms + aggTrade, snapshot sync, gap checks, hourly parts, crash-safe) | **done**, laptop sessions since 2026-11-24 07:46 UTC |
 | Raw-data audit (`inspect_raw`), book check vs Binance top-10 | done |
 | Historical data (13 Tardis free days 2025-11-01 … 2026-11-01) | done |
-| Replay → 100 ms grid → 20 features → labels | done |
-| Baselines (prior / logistic / LightGBM), frozen-vs-fresh pilot, latency timings | done |
-| Checks (KS, surprise + ADWIN), fixes L1–L3, shadow gate, stream simulator | done; tuning on development episodes |
+| Replay → 100 ms grid → 20 features → labels; streaming feature version for the live path | done |
+| Baselines (prior / logistic / LightGBM), frozen-vs-fresh pilot, latency incl. whole fast path | done |
+| Checks (KS, surprise + ADWIN), fixes L1–L3, shadow gate, stream simulator | done |
+| Development episodes + tuning; held-out evaluation of H1–H3 (28 episodes) | done (`results/RESULTS.md`) |
 | Replay dashboard | done (`results/dashboard/`) |
-| Held-out H1–H3 evaluation, River ARF baseline, real CPI/FOMC episode | to do (see `results/RESULTS.md`) |
+| River ARF baseline, real CPI/FOMC episode (Dec 9–10), stretch goals | to do |
 
 ## Setup (Windows, Python 3.11)
 
@@ -75,8 +76,14 @@ Students did not accept our college email), so recording runs in laptop sessions
 .\.venv\Scripts\python -m triage.experiments.baselines_pilot   # baselines + pilot -> results/
 .\.venv\Scripts\python -m triage.experiments.latency           # timings -> results/latency.json
 .\.venv\Scripts\python -m triage.experiments.injected          # shifts x policies -> results/injected/
+.\.venv\Scripts\python -m triage.experiments.latency_fastpath  # whole fast path on live data
+.\.venv\Scripts\python -m triage.experiments.tune_dev          # tuning comparison, development episodes only
+.\.venv\Scripts\python -m triage.experiments.heldout --workers 1   # held-out H1-H3 (protocol: docs/heldout_protocol.md)
 .\.venv\Scripts\python -m triage.experiments.figures           # -> results/figures/
 ```
+Every number in `results/RESULTS.md` names the command and data window it came from. Run heavy experiments
+with one worker while the recorder is running (parallel runs grew the page file and stopped the recorder
+on low disk once).
 
 ## Replay dashboard
 ```powershell

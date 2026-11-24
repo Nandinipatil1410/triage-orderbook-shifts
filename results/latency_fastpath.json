@@ -1,0 +1,27 @@
+{
+ "machine": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "python": "3.11.9",
+ "part": "data/raw/BTCUSDT/2026-11-24/20261124T074619Z_p0001.jsonl.gz",
+ "depth_messages_timed": 34836,
+ "book_parse_and_update": {
+  "p50_ms": 0.1583,
+  "p99_ms": 1.6183,
+  "p999_ms": 2.9195,
+  "max_ms": 4.0111,
+  "n": 34836
+ },
+ "tick_top10_features_predict": {
+  "p50_ms": 0.1856,
+  "p99_ms": 0.5262,
+  "p999_ms": 0.7722,
+  "max_ms": 1.7459,
+  "n": 34836
+ },
+ "fast_path_total": {
+  "p50_ms": 0.3568,
+  "p99_ms": 2.023,
+  "p999_ms": 3.3027,
+  "max_ms": 4.5306,
+  "n": 34836
+ }
+}
