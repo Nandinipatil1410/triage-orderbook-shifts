@@ -91,8 +91,7 @@ on low disk once).
 ```powershell
 .\.venv\Scripts\python -m triage.dashboard.build             # -> results/dashboard/<episode>.html
 start results\dashboard\covariate_splice.html
-.\.venv\Scripts\python -m triage.dashboard.build             # (above) ; animated GIF of the same episode:
-.\.venv\Scripts\python -m triage.experiments.demo_gif        # -> results/figures/demo_covariate_splice.gif
+.\.venv\Scripts\python -m triage.experiments.demo_gif        # animated GIF of the same episode
 ```
 One self-contained HTML file per injected episode (no server or internet needed). It replays the stream
 second by second (play / pause, 10–120× speed, scrubber, jump to the shift) and shows: the model in use,
