@@ -1,0 +1,50 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Bybit 10 Nov 2026, US CPI at 13:30 UTC (t = 0); reference = never-updated model",
+ "events": [
+  {
+   "second": 2940,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 3000,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 3840,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 10
+  },
+  {
+   "second": 3900,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 11
+  },
+  {
+   "second": 3960,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 9
+  },
+  {
+   "second": 4020,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 6
+  },
+  {
+   "second": 4080,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 3
+  }
+ ],
+ "tau": 0.0697520367404318
+}

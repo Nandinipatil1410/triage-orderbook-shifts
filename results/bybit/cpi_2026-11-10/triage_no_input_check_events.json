@@ -1,0 +1,7 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Bybit 10 Nov 2026, US CPI at 13:30 UTC (t = 0); reference = never-updated model",
+ "events": [],
+ "tau": 0.0697520367404318
+}

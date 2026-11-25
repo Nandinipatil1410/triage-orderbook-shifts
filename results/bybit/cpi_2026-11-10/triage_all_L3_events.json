@@ -1,0 +1,119 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Bybit 10 Nov 2026, US CPI at 13:30 UTC (t = 0); reference = never-updated model",
+ "events": [
+  {
+   "second": 2940,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 2940,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 3,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 2945,
+   "kind": "shadow_start",
+   "version": "v0.0",
+   "level": 3
+  },
+  {
+   "second": 3000,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 3065,
+   "kind": "reject",
+   "version": "v0.0",
+   "level": 3,
+   "ll_champion": 0.7508440904117561,
+   "ll_candidate": 0.7538437463352824,
+   "max_recall_drop": 0.3915094339622641
+  },
+  {
+   "second": 3840,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 10
+  },
+  {
+   "second": 3840,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 3,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 3845,
+   "kind": "shadow_start",
+   "version": "v0.0",
+   "level": 3
+  },
+  {
+   "second": 3900,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 11
+  },
+  {
+   "second": 3960,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 9
+  },
+  {
+   "second": 3965,
+   "kind": "reject",
+   "version": "v0.0",
+   "level": 3,
+   "ll_champion": 1.1025703252822991,
+   "ll_candidate": 0.7689723775631472,
+   "max_recall_drop": 0.08024691358024694
+  },
+  {
+   "second": 4020,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 6
+  },
+  {
+   "second": 4020,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 3,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 4025,
+   "kind": "shadow_start",
+   "version": "v0.0",
+   "level": 3
+  },
+  {
+   "second": 4080,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 3
+  },
+  {
+   "second": 4145,
+   "kind": "reject",
+   "version": "v0.0",
+   "level": 3,
+   "ll_champion": 1.0918006668436275,
+   "ll_candidate": 1.1559679844762016,
+   "max_recall_drop": 0.12211221122112215
+  }
+ ],
+ "tau": 0.0697520367404318
+}

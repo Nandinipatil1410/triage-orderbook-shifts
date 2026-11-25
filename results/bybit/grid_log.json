@@ -1,0 +1,18 @@
+{
+ "2026-11-10": {
+  "messages": 863808,
+  "snapshots": 2,
+  "seq_gaps": 0,
+  "crossed_bins": 0,
+  "grid_rows": 864001,
+  "grid_hours": 24.0
+ },
+ "2026-11-09": {
+  "messages": 863878,
+  "snapshots": 2,
+  "seq_gaps": 0,
+  "crossed_bins": 0,
+  "grid_rows": 864001,
+  "grid_hours": 24.0
+ }
+}

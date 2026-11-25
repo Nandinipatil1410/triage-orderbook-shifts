@@ -1,0 +1,251 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Bybit 10 Nov 2026, US CPI at 13:30 UTC (t = 0); reference = never-updated model",
+ "events": [
+  {
+   "second": 1800,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": false
+  },
+  {
+   "second": 1805,
+   "kind": "promote",
+   "version": "v1.0",
+   "level": 3,
+   "gated": false
+  },
+  {
+   "second": 2940,
+   "kind": "input_alarm",
+   "version": "v1.0",
+   "n_features": 4
+  },
+  {
+   "second": 3000,
+   "kind": "input_alarm",
+   "version": "v1.0",
+   "n_features": 4
+  },
+  {
+   "second": 3600,
+   "kind": "model_wrong",
+   "version": "v1.0",
+   "minute_mean": 0.1482
+  },
+  {
+   "second": 3600,
+   "kind": "fix_started",
+   "version": "v1.0",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 3605,
+   "kind": "promote",
+   "version": "v2.0",
+   "level": 3,
+   "gated": false
+  },
+  {
+   "second": 3660,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.4099
+  },
+  {
+   "second": 3720,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2978
+  },
+  {
+   "second": 3780,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2165
+  },
+  {
+   "second": 3840,
+   "kind": "input_alarm",
+   "version": "v2.0",
+   "n_features": 10
+  },
+  {
+   "second": 3900,
+   "kind": "input_alarm",
+   "version": "v2.0",
+   "n_features": 11
+  },
+  {
+   "second": 3960,
+   "kind": "input_alarm",
+   "version": "v2.0",
+   "n_features": 9
+  },
+  {
+   "second": 4020,
+   "kind": "input_alarm",
+   "version": "v2.0",
+   "n_features": 6
+  },
+  {
+   "second": 4080,
+   "kind": "input_alarm",
+   "version": "v2.0",
+   "n_features": 3
+  },
+  {
+   "second": 4140,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.1958
+  },
+  {
+   "second": 4200,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2749
+  },
+  {
+   "second": 4260,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.249
+  },
+  {
+   "second": 4320,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2127
+  },
+  {
+   "second": 4380,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.226
+  },
+  {
+   "second": 4440,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2513
+  },
+  {
+   "second": 4500,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.3075
+  },
+  {
+   "second": 4560,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2733
+  },
+  {
+   "second": 4620,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2828
+  },
+  {
+   "second": 4680,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2395
+  },
+  {
+   "second": 4740,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2413
+  },
+  {
+   "second": 4800,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2182
+  },
+  {
+   "second": 4860,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2599
+  },
+  {
+   "second": 4920,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2073
+  },
+  {
+   "second": 4980,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2484
+  },
+  {
+   "second": 5040,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2277
+  },
+  {
+   "second": 5100,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2635
+  },
+  {
+   "second": 5160,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.2643
+  },
+  {
+   "second": 5220,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.324
+  },
+  {
+   "second": 5280,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.3958
+  },
+  {
+   "second": 5340,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.3928
+  },
+  {
+   "second": 5400,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.3847
+  },
+  {
+   "second": 5400,
+   "kind": "fix_started",
+   "version": "v2.0",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 5405,
+   "kind": "promote",
+   "version": "v3.0",
+   "level": 3,
+   "gated": false
+  }
+ ],
+ "tau": 0.0697520367404318
+}

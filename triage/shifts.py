@@ -41,8 +41,8 @@ class Episode:
     mid: np.ndarray | None = None
 
 
-def _blocks(day: str, cfg: dict):
-    df = load_features("tardis", day)
+def _blocks(day: str, cfg: dict, source: str = "tardis"):
+    df = load_features(source, day)
     return time_split(df, tuple(cfg["split"]["fracs"]), cfg["split"]["purge_ms"])
 
 
@@ -107,12 +107,12 @@ def build(kind: str, day_a: str, cfg: dict, day_b: str | None = None) -> Episode
     return Episode(kind, Xs, ys, (WARM_S + PRE_S), WARM_S, P_or, day_a, note, mid)
 
 
-def calibrate(day: str, booster: lgb.Booster, cfg: dict):
+def calibrate(day: str, booster: lgb.Booster, cfg: dict, source: str = "tardis"):
     """KS thresholds from the champion's training block, tau from its validation block."""
     from triage.checks import KSMonitor, SurpriseMonitor
     from triage.models import row_entropy, row_log_loss
     a = cfg["adapt"]
-    tr, va, _ = _blocks(day, cfg)
+    tr, va, _ = _blocks(day, cfg, source)
     ks = KSMonitor(len(FEATURES), a["ks"]["ref_s"], a["ks"]["recent_s"], a["ks"]["min_features"],
                    a["ks"]["consecutive"], a["ks"]["quantile"])
     thr = ks.calibrate(tr[FEATURES].to_numpy()[::10])

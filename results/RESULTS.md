@@ -194,3 +194,46 @@ not shown with 28 episodes.
   to frozen on 11 (no fix promoted).
 * Any change made in response to these findings must be validated on new episodes (e.g. Tardis
   2026-12-01, the live CPI/FOMC recording), not on these 28.
+
+## 8. Real event on a second exchange: US CPI, 10 Nov 2026 (2026-11-25, run once)
+
+`python -m triage.bybit all 2026-11-09 2026-11-10 --delete-raw` then
+`python -m triage.experiments.real_event_bybit` → `results/bybit/cpi_2026-11-10/` (summary.csv, summary.json,
+per-second series). An **extra** test: the main system and sections 1–7 stay on Binance. Data: Bybit's free
+public daily files for the BTCUSDT USDT perpetual (top 200 book levels about every 100 ms, plus trades),
+turned into the same 100 ms grid and the same 20 features. Both days: 24.0 h, 0 sequence gaps, 0 crossed
+books (`results/bybit/grid_log.json`).
+
+Protocol written into the script before running: unchanged settings (`config/default.yaml`); champion
+trained on 9 Nov exactly like the Binance champions; stream 12:30–14:30 UTC on 10 Nov (20 min warm-up,
+40 min before the 13:30 release, 60 min after); no oracle exists, so each policy is compared with the
+never-updated model on the same rows (negative = better), 1-minute block bootstrap 95% CI.
+
+* The release is a clear shift: 5-minute price range 165 bps in 13:30–13:35 vs a day median of 15 bps;
+  181k trades in those 5 minutes vs a median of about 4k.
+* Champion (9 Nov test block): log loss 0.594 vs 0.717 for class frequencies.
+* Never-updated model's log loss: 0.634 in the 40 min before, 1.108 in the first 10 min after, 1.005 over
+  the hour. Class frequencies from 9 Nov score 1.069 in the first 10 min (slightly better than the model)
+  and 1.01–1.25 in the later 10-min blocks (worse than the model in each).
+* Input check (KS) alarmed 240 s after the release; 1 KS alarm in the 40 min before (a false alarm).
+* **Surprise never alarmed.** The model's own expected loss rose with the actual loss (10-min means after
+  the release: actual 1.108, expected 1.063, surprise +0.044 vs tau 0.070). Outcomes became more uncertain
+  ("flat" share fell from about 0.8 to 0.45) and the model correctly became less confident, so by our own
+  definition it was not wrong, only facing a harder market.
+
+| policy (vs never updated) | first 10 min | 60 min | model changes before / after |
+|---|---|---|---|
+| scheduled retraining | −0.082 [−0.241, −0.003] | **+0.041** [+0.007, +0.065] | 1 / 2 (L3) |
+| retrain on every alarm | −0.079 [−0.235, +0.009] | **+0.051** [+0.017, +0.080] | 2 / 3 (L3) |
+| TRIAGE | +0.001 [−0.003, +0.006] | **+0.010** [+0.006, +0.015] | 1 / 2 (all L1) |
+| TRIAGE, no input check | 0 | 0 | 0 / 0 |
+| TRIAGE, all fixes L3 | 0 | 0 | 0 / 0 (3 rejected by the gate) |
+
+* Over the hour **no policy beat the never-updated model**. Full retraining helped in the first 10 minutes
+  but hurt over the hour (it learned the first minutes of the event, which did not last). TRIAGE's three L1
+  recalibrations (one before the release, triggered by the false KS alarm, two after the KS alarm) made it
+  slightly worse than doing nothing (+0.010). With the gate in front of L3, retraining candidates were
+  rejected.
+* Reading: on this event the right action was to keep the model, and TRIAGE's surprise check agreed;
+  its input check did not, and its L1 fixes cost a little. This matches section 7 (the input check adds
+  changes without lowering error). One event, so not a test of H1–H3.

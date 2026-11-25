@@ -1,0 +1,28 @@
+{
+ "script": "python -m triage.experiments.real_event_bybit",
+ "config": "config/default.yaml",
+ "exchange": "Bybit USDT perpetual BTCUSDT (public daily ob200 + trades)",
+ "train_day": "2026-11-09",
+ "event": "US CPI (October data), 2026-11-10 13:30 UTC",
+ "stream_utc": [
+  "2026-11-10 12:30:00",
+  "2026-11-10 14:30:00"
+ ],
+ "champion_test_block": {
+  "n": 170699,
+  "log_loss": 0.5941666677115047,
+  "expected_log_loss": 0.6530312783805847,
+  "macro_f1": 0.479804209975282,
+  "recall_down": 0.49682634405685455,
+  "recall_flat": 0.6987875490904755,
+  "recall_up": 0.39717842323651453
+ },
+ "prior_test_block_log_loss": 0.7169728012124801,
+ "frozen_ll": {
+  "pre40": 0.6335304445618383,
+  "post10": 1.107800751732083,
+  "post60": 1.0049697231608428
+ },
+ "tau_surprise": 0.0697520367404318,
+ "tau_raw": 0.8891371679494077
+}
