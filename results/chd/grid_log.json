@@ -1,0 +1,229 @@
+{
+ "crash_2026-12-03": {
+  "snapshots": 4,
+  "syncs": 1,
+  "updates": 549963,
+  "sequence_breaks": 0,
+  "snapshot_check_match": 3,
+  "na_placeholders_dropped": 259,
+  "trades": 4906441,
+  "trade_ids_missing": 0,
+  "hours_utc": [
+   "2026-12-03T07",
+   "2026-12-03T08",
+   "2026-12-03T09",
+   "2026-12-03T10"
+  ],
+  "grid_rows": 144001,
+  "grid_hours": 4.0,
+  "first_ts": 1796281199900,
+  "last_ts": 1796295599900,
+  "grid_breaks": 0
+ },
+ "crash_2026-12-05": {
+  "snapshots": 6,
+  "syncs": 2,
+  "updates": 686884,
+  "grid_invalid": 27615,
+  "sequence_breaks": 1,
+  "snapshot_check_match": 3,
+  "na_placeholders_dropped": 536,
+  "trades": 8165945,
+  "trade_ids_missing": 0,
+  "hours_utc": [
+   "2026-12-05T09",
+   "2026-12-05T10",
+   "2026-12-05T11",
+   "2026-12-05T12",
+   "2026-12-05T13"
+  ],
+  "grid_rows": 152386,
+  "grid_hours": 4.233,
+  "first_ts": 1796461199900,
+  "last_ts": 1796479199900,
+  "grid_breaks": 1
+ },
+ "cpi_2026-11-10": {
+  "snapshots": 3,
+  "syncs": 1,
+  "updates": 407106,
+  "sequence_breaks": 0,
+  "snapshot_check_match": 2,
+  "na_placeholders_dropped": 1114,
+  "trades": 868733,
+  "trade_ids_missing": 0,
+  "hours_utc": [
+   "2026-11-10T12",
+   "2026-11-10T13",
+   "2026-11-10T14"
+  ],
+  "grid_rows": 108001,
+  "grid_hours": 3.0,
+  "first_ts": 1794311999900,
+  "last_ts": 1794322799900,
+  "grid_breaks": 0
+ },
+ "fomc_2026-12-09": {
+  "snapshots": 3,
+  "syncs": 1,
+  "updates": 410907,
+  "sequence_breaks": 0,
+  "snapshot_check_match": 2,
+  "na_placeholders_dropped": 208,
+  "trades": 2299749,
+  "trade_ids_missing": 0,
+  "hours_utc": [
+   "2026-12-09T18",
+   "2026-12-09T19",
+   "2026-12-09T20"
+  ],
+  "grid_rows": 108001,
+  "grid_hours": 3.0,
+  "first_ts": 1796839199900,
+  "last_ts": 1796849999900,
+  "grid_breaks": 0
+ },
+ "cpi_2026-12-10": {
+  "snapshots": 3,
+  "syncs": 1,
+  "updates": 408965,
+  "sequence_breaks": 0,
+  "snapshot_check_match": 2,
+  "na_placeholders_dropped": 112,
+  "trades": 1322316,
+  "trade_ids_missing": 0,
+  "hours_utc": [
+   "2026-12-10T12",
+   "2026-12-10T13",
+   "2026-12-10T14"
+  ],
+  "grid_rows": 108001,
+  "grid_hours": 3.0,
+  "first_ts": 1796903999900,
+  "last_ts": 1796914799900,
+  "grid_breaks": 0
+ },
+ "gap_2026-12-08T17": {
+  "snapshots": 1,
+  "syncs": 1,
+  "updates": 135865,
+  "sequence_breaks": 0,
+  "na_placeholders_dropped": 42,
+  "trades": 433683,
+  "trade_ids_missing": 0,
+  "hours_utc": [
+   "2026-12-08T17"
+  ],
+  "grid_rows": 36001,
+  "grid_hours": 1.0,
+  "first_ts": 1796749199900,
+  "last_ts": 1796752799900,
+  "grid_breaks": 0
+ },
+ "gap_2026-12-09_update": {
+  "snapshots": 10,
+  "syncs": 1,
+  "updates": 1343213,
+  "sequence_breaks": 0,
+  "snapshot_check_match": 9,
+  "na_placeholders_dropped": 211,
+  "trades": 2504663,
+  "trade_ids_missing": 0,
+  "hours_utc": [
+   "2026-12-08T23",
+   "2026-12-09T00",
+   "2026-12-09T01",
+   "2026-12-09T02",
+   "2026-12-09T03",
+   "2026-12-09T04",
+   "2026-12-09T05",
+   "2026-12-09T06",
+   "2026-12-09T07",
+   "2026-12-09T08"
+  ],
+  "grid_rows": 360001,
+  "grid_hours": 10.0,
+  "first_ts": 1796770799900,
+  "last_ts": 1796806799900,
+  "grid_breaks": 0
+ },
+ "gap_2026-12-09T09": {
+  "snapshots": 1,
+  "syncs": 1,
+  "updates": 134215,
+  "sequence_breaks": 0,
+  "na_placeholders_dropped": 30,
+  "trades": 263740,
+  "trade_ids_missing": 0,
+  "hours_utc": [
+   "2026-12-09T09"
+  ],
+  "grid_rows": 36001,
+  "grid_hours": 1.0,
+  "first_ts": 1796806799900,
+  "last_ts": 1796810399900,
+  "grid_breaks": 0
+ },
+ "gap_2026-12-10_battery": {
+  "snapshots": 4,
+  "syncs": 1,
+  "updates": 407098,
+  "sequence_breaks": 1,
+  "snapshot_check_match": 2,
+  "grid_invalid": 9661,
+  "na_placeholders_dropped": 65,
+  "trades": 643211,
+  "trade_ids_missing": 1773,
+  "hours_utc": [
+   "2026-12-10T04",
+   "2026-12-10T05",
+   "2026-12-10T06"
+  ],
+  "grid_rows": 98339,
+  "grid_hours": 2.732,
+  "first_ts": 1796875200000,
+  "last_ts": 1796885033800,
+  "grid_breaks": 0
+ },
+ "gap_2026-12-10T15": {
+  "snapshots": 1,
+  "syncs": 1,
+  "updates": 137224,
+  "sequence_breaks": 0,
+  "na_placeholders_dropped": 41,
+  "trades": 704023,
+  "trade_ids_missing": 0,
+  "hours_utc": [
+   "2026-12-10T15"
+  ],
+  "grid_rows": 36001,
+  "grid_hours": 1.0,
+  "first_ts": 1796914799900,
+  "last_ts": 1796918399900,
+  "grid_breaks": 0
+ },
+ "crash_2026-12-04": {
+  "snapshots": 7,
+  "syncs": 1,
+  "updates": 962756,
+  "sequence_breaks": 0,
+  "snapshot_check_match": 6,
+  "na_placeholders_dropped": 917,
+  "trades": 14425798,
+  "trade_ids_missing": 0,
+  "hours_utc": [
+   "2026-12-04T20",
+   "2026-12-04T21",
+   "2026-12-04T22",
+   "2026-12-04T23",
+   "2026-12-05T00",
+   "2026-12-05T01",
+   "2026-12-05T02"
+  ],
+  "grid_rows": 252001,
+  "grid_hours": 7.0,
+  "first_ts": 1796414399900,
+  "last_ts": 1796439599900,
+  "grid_breaks": 0
+ }
+}
