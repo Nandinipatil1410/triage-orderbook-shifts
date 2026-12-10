@@ -1,0 +1,17 @@
+{
+ "what": "CryptoHFTData Binance USD-M futures BTCUSDT vs our own recorder, same hours",
+ "script": "python scripts/chd_overlap_check.py <chd_orderbook.parquet> <chd_trades.parquet> <our part.jsonl.gz>",
+ "run": "2026-12-10, CHD files downloaded the same day",
+ "chd_hour_files": {
+  "2026-12-10T12": {"update_events": 135678, "snapshots": 1, "sequence_breaks": 0, "pauses_over_2s": 0, "trades": 197457, "trade_ids_missing": 0},
+  "2026-12-10T13": {"update_events": 136488, "snapshots": 1, "sequence_breaks": 0, "pauses_over_2s": 0, "trades": 613668, "trade_ids_missing": 0, "joins_previous_hour": true},
+  "2026-12-09T19": {"update_events": 137682, "snapshots": 1, "sequence_breaks": 0, "pauses_over_2s": 0, "trades": 1339329, "trade_ids_missing": 0}
+ },
+ "vs_our_recorder": {
+  "2026-12-10T12 (our part 20261210T062148Z_p0006)": {"our_aggtrades": 64482, "aggtrades_matching": 64482, "na_placeholders_ignored": 25,
+    "book_compared_until_utc": "12:39:31 (our own 19 s reconnect)", "top10_comparisons": 1734, "top10_differences": 0},
+  "2026-12-09T19 (our part 20261209T080233Z_p0011)": {"our_aggtrades": 651497, "aggtrades_matching": 651497, "na_placeholders_ignored": 111,
+    "book_compared_until_utc": "19:13:08 (our own standby gap)", "top10_comparisons": 592, "top10_differences": 0}
+ },
+ "note": "Book compared at every update id where both streams end an event (CHD ~26 ms events vs our 100 ms events); our book seeded from CHD's state at our first message."
+}
