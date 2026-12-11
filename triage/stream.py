@@ -34,6 +34,7 @@ from triage.checks import (
     SkillMonitor,
     SurpriseMonitor,
 )
+from triage.experts import FixedShareBank
 from triage.models import row_entropy, row_log_loss
 
 H = 10  # label horizon in rows (1 s)
@@ -63,6 +64,12 @@ class Policy:
     champ_ref_ks: bool = False     # champion-reference KS grouped across the 5 orthogonal feature families
     l1_t_escalate: float = 1.8     # if L1 inflates T > this (or skill collapses), diagnose broken booster -> L2/L3
     skill_floor_frac: float = 0.2  # skill collapse floor = max(0.0, skill_floor_frac * val_skill)
+    # Optional v4 Batch 2 extensions (Multi-head regime bank + Fixed-Share Online Hedge)
+    use_hedge: bool = False        # combine Calm + Stressed + Adapted + Defensive heads via Fixed-Share Hedge
+    hedge_only: bool = False       # ablation: Fixed-Share Hedge over [Calm, Stressed, Defensive] with L1-L3 disabled
+    hedge_eta: float = 0.8         # tempered log-loss learning rate (selected strictly on dev episodes)
+    hedge_alpha: float = 0.005     # fixed-share mixing rate (selected strictly on dev episodes)
+    def_trust_thresh: float = 0.40 # flag low_trust whenever Hedge places >= this weight on Defensive head
 
     @classmethod
     def v4(cls, name: str = "triage_v4", **overrides) -> Policy:
@@ -76,6 +83,23 @@ class Policy:
             rescale_adwin=True,
             trim_l1_window=True,
             champ_ref_ks=True,
+        )
+        kw.update(overrides)
+        return cls(**kw)
+
+    @classmethod
+    def v4_hedge(cls, name: str = "triage_v4_hedge", **overrides) -> Policy:
+        """Full TRIAGE v4: Fixed-Share Multi-Head Bank + Batch 1 anti-anesthesia L1+/L2/L3."""
+        kw = dict(use_hedge=True)
+        kw.update(overrides)
+        return cls.v4(name=name, **kw)
+
+    @classmethod
+    def v4_hedge_only(cls, name: str = "hedge_only", **overrides) -> Policy:
+        """Ablation: Fixed-Share Hedge over [Calm, Stressed, Defensive] with L1-L3 disabled."""
+        kw = dict(
+            name=name, kind="frozen", use_ks=False, use_surprise=True,
+            use_hedge=True, hedge_only=True,
         )
         kw.update(overrides)
         return cls(**kw)
@@ -94,7 +118,8 @@ class RunLog:
 
 def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.ndarray, tau: float,
              cfg: dict, policy: Policy, prior_tau: float | None = None,
-             v4_calib: dict | None = None) -> RunLog:
+             v4_calib: dict | None = None,
+             stressed_head: Champion | None = None) -> RunLog:
     a = cfg["adapt"]
     n_sec = len(y) // RPS
     n = n_sec * RPS
@@ -103,9 +128,20 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
     lowt = np.zeros(n, bool)
     sec = {k: np.zeros(n_sec, np.float32) for k in
            ("ks_n", "input_alarm", "model_wrong", "ewma", "minute_mean", "prior_tv", "prior_alarm",
-            "raw_minute_mean", "skill", "underconfident", "l1_anesthesia")}
+            "raw_minute_mean", "skill", "underconfident", "l1_anesthesia",
+            "w_calm", "w_stressed", "w_adapted", "w_defensive")}
     log = RunLog(P, vidx, lowt, sec)
     versions = [champ.version]
+
+    bank: FixedShareBank | None = None
+    if policy.use_hedge:
+        bank = FixedShareBank(
+            calm=champ,
+            stressed=stressed_head,
+            eta=policy.hedge_eta,
+            alpha=policy.hedge_alpha,
+            include_adapted=not policy.hedge_only,
+        )
 
     use_champ_ref = policy.champ_ref_ks and (v4_calib is not None) and ("ks_ref" in v4_calib)
     if use_champ_ref:
@@ -151,6 +187,8 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
     underconf_streak = 0
     ks_onset_s: int | None = None
     p_raw_prev: np.ndarray | None = None
+    p_ad_cal_prev: np.ndarray | None = None
+    prev_head_P: dict[str, np.ndarray] | None = None
 
     def event(s, kind, **kw):
         log.events.append(dict(second=int(s), kind=kind, version=champ.version, **kw))
@@ -179,6 +217,8 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
     def promote(s, cand, level, info):
         nonlocal champ, cooling_until, last_fix, rejected_level, ks_rejected_at, l1_anesthesia
         champ = cand
+        if bank is not None:
+            bank.set_adapted(champ)
         versions.append(champ.version)
         # Keep up_flag on L1 and L2 so if a cheap fix didn't actually restore surprise below tau,
         # escalation climbs to the next level; only clear on full L3 retrain.
@@ -283,23 +323,38 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
                 promote(s, payload, info["level"], {k: v for k, v in info.items() if k != "level"} | {"gated": False})
             else:
                 shadow = dict(cands=payload, decays=info["decays"], start=r0,
-                              end=r0 + a["gate"]["shadow_s"] * RPS, P=[[] for _ in payload], level=info["level"],
+                              end=r0 + a["gate"]["shadow_s"] * RPS, P=[[] for _ in payload],
+                              champ_P=[], level=info["level"],
                               train_sec=info.get("train_sec"))
                 event(s, "shadow_start", level=info["level"])
 
         # 2) fast path: predict this second's rows (logged before outcomes exist)
         Xs = X[r0:r1]
-        if policy.raw_surprise:
-            p_raw_cur, p_cal_cur = champ.raw_and_proba(Xs)
-            P[r0:r1] = p_cal_cur
+        if bank is not None:
+            p_ens_cur, p_raw_cur, p_ad_cal_cur = bank.predict(Xs)
+            cur_head_P = bank._last_head_P
+            P[r0:r1] = p_ens_cur
+            wd = bank.weight_dict()
+            sec["w_calm"][s] = wd["calm"]
+            sec["w_stressed"][s] = wd["stressed"]
+            sec["w_adapted"][s] = wd["adapted"]
+            sec["w_defensive"][s] = wd["defensive"]
+        elif policy.raw_surprise:
+            p_raw_cur, p_ad_cal_cur = champ.raw_and_proba(Xs)
+            cur_head_P = None
+            P[r0:r1] = p_ad_cal_cur
         else:
-            P[r0:r1] = champ.proba(Xs)
+            p_ad_cal_cur = champ.proba(Xs)
+            cur_head_P = None
+            P[r0:r1] = p_ad_cal_cur
         vidx[r0:r1] = len(versions) - 1
         cur_anesthesia = policy.raw_surprise and (
             l1_anesthesia or champ.T > policy.l1_t_escalate or model_wrong
         )
-        lowt[r0:r1] = sm.model_wrong() or cur_anesthesia  # low trust when surprise or L1-anesthesia/skill-collapse confirms failure
+        def_high = (bank is not None) and (bank.defensive_weight >= policy.def_trust_thresh)
+        lowt[r0:r1] = sm.model_wrong() or cur_anesthesia or def_high
         if shadow is not None and r0 < shadow["end"]:
+            shadow["champ_P"].append(p_ad_cal_cur)
             for k, c in enumerate(shadow["cands"]):
                 shadow["P"][k].append(c.proba(Xs))
 
@@ -307,7 +362,11 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
         ks.push(Xs[0])
         if s >= 1:
             m0, m1 = r0 - H, r1 - H
-            pm, ym = P[m0:m1].astype(np.float64), y[m0:m1].astype(int)
+            ym = y[m0:m1].astype(int)
+            # When Hedge is active, monitors watch the active `adapted` head so Hedge shifting
+            # to Defensive cannot anesthetize TRIAGE's slow-path L2/L3 escalation.
+            pm = (p_ad_cal_prev if (bank is not None and p_ad_cal_prev is not None)
+                  else P[m0:m1].astype(np.float64))
             ll = row_log_loss(ym, pm)
             sig = ll - row_entropy(pm) if policy.use_surprise else ll
             sm.update(float(sig.mean()))
@@ -319,19 +378,26 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
             if policy.prior_check:
                 yf = np.bincount(ym, minlength=3) / len(ym)
                 pmon.update(pm.mean(0), yf)
-        if policy.raw_surprise:
+            if bank is not None and prev_head_P is not None:
+                bank.update(ym, prev_head_P=prev_head_P)
+        if policy.raw_surprise or bank is not None:
             p_raw_prev = p_raw_cur
+            p_ad_cal_prev = p_ad_cal_cur
+            prev_head_P = cur_head_P
         m = r1 - H  # rows [0, m) have known outcomes
 
         # 4) shadow gate once the whole shadow block has matured
         if shadow is not None and m >= shadow["end"]:
             st, en = shadow["start"], shadow["end"]
+            champ_shadow_p = (np.vstack(shadow["champ_P"]).astype(np.float64)
+                              if (bank is not None and shadow["champ_P"])
+                              else P[st:en].astype(np.float64))
             # every candidate is judged on the same unseen block; the best one that passes wins
             best = None
             for k, c in enumerate(shadow["cands"]):
                 cp = np.vstack(shadow["P"][k]).astype(np.float64)
                 ok_k, info_k = gate(
-                    P[st:en].astype(np.float64), cp, y[st:en].astype(int), champ.train_prior,
+                    champ_shadow_p, cp, y[st:en].astype(int), champ.train_prior,
                     a["gate"]["margin"], a["gate"]["recall_tol"],
                     fair_prior=policy.fair_gate, cand_prior=c.train_prior,
                 )

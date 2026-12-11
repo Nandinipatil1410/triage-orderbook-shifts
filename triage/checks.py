@@ -330,18 +330,19 @@ class SkillMonitor:
     """
 
     def __init__(self, skill_floor: float = 0.0, window_s: int = 180, consecutive: int = 2,
-                 min_entropy: float = 0.05):
+                 min_entropy: float = 0.22, min_nonflat_frac: float = 0.05):
         self.skill_floor = float(skill_floor)
         self.window_s = window_s
         self.consecutive = consecutive
         self.min_entropy = float(min_entropy)
+        self.min_nonflat_frac = float(min_nonflat_frac)
         self.ll_hist: deque = deque(maxlen=window_s)
         self.y_counts: deque = deque(maxlen=window_s)
         self.streak = 0
 
     @staticmethod
     def calibrate_val_skill(P_val: np.ndarray, y_val: np.ndarray, window_rows: int = 1800,
-                            min_entropy: float = 0.05) -> float:
+                            min_entropy: float = 0.22, min_nonflat_frac: float = 0.05) -> float:
         """Median rolling normalized skill 1 - NLL_w / H(pi_w) on the champion's validation block."""
         from triage.models import row_log_loss
         ll = row_log_loss(y_val, P_val)
@@ -353,6 +354,8 @@ class SkillMonitor:
             sl = slice(i * window_rows, (i + 1) * window_rows)
             cnt = np.bincount(y_val[sl].astype(int), minlength=3).astype(np.float64)
             pi = cnt / cnt.sum()
+            if (1.0 - pi[1]) < min_nonflat_frac:
+                continue
             nz = pi[pi > 0]
             h_pi = float(-(nz * np.log(nz)).sum())
             if h_pi >= min_entropy:
@@ -372,6 +375,8 @@ class SkillMonitor:
         if s <= 0:
             return 0.0
         pi = tot / s
+        if (1.0 - pi[1]) < self.min_nonflat_frac:
+            return float("nan")
         nz = pi[pi > 0]
         h_pi = float(-(nz * np.log(nz)).sum())
         if h_pi < self.min_entropy:

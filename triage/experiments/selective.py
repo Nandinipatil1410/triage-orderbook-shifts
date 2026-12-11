@@ -7,10 +7,18 @@ model-wrong states) interacts with online adaptation across:
   1. Injected shifts (covariate_splice, concept_invert, prior_shift)
   2. Real Binance events (2 CPI releases, FOMC, 3-day Dec crash)
 
-Compares three causal gating strategies (zero lookahead):
+Compares three risk-scoring strategies:
   * Frozen + Entropy Gate   (abstention only, no adaptation)
   * TRIAGE + Entropy Gate   (adaptation + aleatoric uncertainty gating)
   * TRIAGE + Combined Gate  (abstain during low_trust first, then rank by entropy)
+
+IMPORTANT CAUSALITY DISTINCTION:
+  * `risk_coverage_curve` (AURC) ranks causal per-tick risk scores at retrospective
+    coverage quantiles (`argsort` over the full evaluation hour) — standard offline oracle
+    ranking bound for comparing risk-score quality across coverages.
+  * `online_threshold_metrics` evaluates strictly causal ONLINE abstention using a fixed
+    entropy threshold calibrated solely on the champion's validation block (zero future
+    lookahead in either the risk score or the abstention threshold).
 
 Also tests the binary low_trust flag at matched coverage against unfiltered predictions,
 random abstention, and causal volatility (vol_30s) abstention.
@@ -65,7 +73,13 @@ def selective_metrics(y: np.ndarray, P: np.ndarray, prior: np.ndarray, mask: np.
 
 def risk_coverage_curve(y: np.ndarray, P: np.ndarray, prior: np.ndarray,
                         risk_score: np.ndarray, coverages=COVERAGES) -> tuple[list[dict], float]:
-    """Accept the lowest `cov` fraction of rows by `risk_score` (higher = more uncertain)."""
+    """Offline retrospective risk-coverage curve (AURC ranking bound).
+
+    Ranks causal per-tick `risk_score` values across the full evaluation window via
+    `argsort` to measure ranking quality at exact target coverages (analogous to ROC-AUC).
+    For strictly causal online thresholding with zero future quantile lookahead, see
+    `online_threshold_metrics` below.
+    """
     n = len(y)
     order = np.argsort(risk_score, kind="mergesort")
     pts = []
@@ -81,6 +95,26 @@ def risk_coverage_curve(y: np.ndarray, P: np.ndarray, prior: np.ndarray,
     ls = np.array([p["log_loss"] for p in reversed(pts)])
     aurc = float(np.trapezoid(ls, cs) / (cs[-1] - cs[0])) if hasattr(np, "trapezoid") else float(np.trapz(ls, cs) / (cs[-1] - cs[0]))
     return pts, aurc
+
+
+def calibrate_online_entropy_threshold(P_val: np.ndarray, target_cov: float = 0.70) -> float:
+    """Calibrate a strictly causal online entropy cutoff on the champion's validation block."""
+    return float(np.quantile(row_entropy(np.asarray(P_val, dtype=np.float64)), target_cov))
+
+
+def online_threshold_metrics(y: np.ndarray, P: np.ndarray, prior: np.ndarray,
+                             ent_threshold: float, low_trust: np.ndarray | None = None) -> dict:
+    """Strictly causal online selective prediction (zero lookahead in score or threshold).
+
+    Accepts tick t iff entropy(P[t]) <= ent_threshold and (if provided) not low_trust[t].
+    """
+    ent = row_entropy(np.asarray(P, dtype=np.float64))
+    mask = ent <= float(ent_threshold)
+    if low_trust is not None:
+        mask = mask & (~np.asarray(low_trust, dtype=bool))
+    m = selective_metrics(y, P, prior, mask)
+    m["ent_threshold"] = round(float(ent_threshold), 4)
+    return m
 
 
 def eval_stream(name: str, kind: str, X: np.ndarray, y: np.ndarray, t0: int,

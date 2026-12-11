@@ -1,0 +1,28 @@
+{
+ "single_lgbm_model": {
+  "p50_ms": 0.0574,
+  "p99_ms": 0.1636,
+  "max_ms": 0.4472,
+  "n": 3000
+ },
+ "bank_4head_shared_pre_l2": {
+  "p50_ms": 0.2662,
+  "p99_ms": 0.5979,
+  "max_ms": 0.8564,
+  "n": 3000
+ },
+ "bank_4head_distinct_post_l2": {
+  "p50_ms": 0.3221,
+  "p99_ms": 0.6457,
+  "max_ms": 0.8876,
+  "n": 3000
+ },
+ "overhead_p99_pre_l2_ms": 0.4343,
+ "overhead_p99_post_l2_ms": 0.4821,
+ "stressed_days": [
+  "2025-12-01",
+  "2026-02-01"
+ ],
+ "selected_eta": 0.8,
+ "selected_alpha": 0.005
+}
