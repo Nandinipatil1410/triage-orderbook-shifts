@@ -679,8 +679,8 @@ def _hero_preview_payload(d: dict, tab_label: str, caption: str) -> dict:
 
 
 def _arch_diagram_svg() -> str:
-    """Publication-grade dual-speed system architecture SVG (theme-adaptive via CSS vars)."""
-    return """<svg class="arch-svg" viewBox="0 0 1080 238" width="100%" role="img" aria-label="TRIAGE v4 Dual-Speed Architecture">
+    """Clean animated dual-speed system architecture SVG (theme-adaptive via CSS vars)."""
+    return """<svg class="arch-svg" viewBox="0 0 1080 246" width="100%" role="img" aria-label="TRIAGE v4 Dual-Speed Architecture">
   <defs>
     <marker id="arrT" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--triage)"/>
@@ -693,584 +693,571 @@ def _arch_diagram_svg() -> str:
     </marker>
   </defs>
 
-  <!-- Lane Labels -->
-  <text x="14" y="18" class="svg-lane" fill="var(--triage)">FAST PATH · SYNCHRONOUS 100 ms TICK (&lt; 2 ms p99)</text>
-  <line x1="14" y1="118" x2="1066" y2="118" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="4 4"/>
-  <text x="14" y="135" class="svg-lane" fill="var(--muted)">SLOW PATH · MATURED t-1s LABELS &amp; ASYNC GATED ADAPTATION</text>
+  <text x="14" y="18" class="svg-lane" fill="var(--triage)">FAST PATH · SYNCHRONOUS 100 MS TICK (&lt; 2 MS P99)</text>
+  <line x1="14" y1="122" x2="1066" y2="122" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="14" y="140" class="svg-lane" fill="var(--muted)">SLOW PATH · MATURED t-1s LABELS &amp; ASYNC GATED ADAPTATION</text>
 
   <!-- FAST PATH NODES -->
-  <!-- 1: L2 Order Book -->
-  <rect x="14" y="30" width="186" height="72" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
-  <text x="28" y="51" class="svg-kicker" fill="var(--triage)">01 · L2 FEED</text>
-  <text x="28" y="70" class="svg-title" fill="var(--text)">Two-tier order book</text>
-  <text x="28" y="88" class="svg-sub" fill="var(--muted)">100 ms snapshots · 0 diff err</text>
+  <rect x="14" y="32" width="188" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2"/>
+  <text x="28" y="53" class="svg-kicker" fill="var(--triage)">01 · L2 FEED</text>
+  <text x="28" y="73" class="svg-title" fill="var(--text)">Two-tier order book</text>
+  <text x="28" y="92" class="svg-sub" fill="var(--muted)">100 ms snapshots · 0 errors</text>
 
-  <!-- 2: Features -->
-  <rect x="234" y="30" width="194" height="72" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
-  <text x="248" y="51" class="svg-kicker" fill="var(--triage)">02 · FEATURES</text>
-  <text x="248" y="70" class="svg-title" fill="var(--text)">20 causal LOB signals</text>
-  <text x="248" y="88" class="svg-sub" fill="var(--muted)">Zero-alloc buffer · 5 families</text>
+  <rect x="236" y="32" width="194" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2"/>
+  <text x="250" y="53" class="svg-kicker" fill="var(--triage)">02 · FEATURES</text>
+  <text x="250" y="73" class="svg-title" fill="var(--text)">20 causal LOB signals</text>
+  <text x="250" y="92" class="svg-sub" fill="var(--muted)">Zero-alloc buffer · 5 families</text>
 
-  <!-- 3: 4-Head Fixed-Share Hedge (Highlighted Core) -->
-  <rect x="462" y="26" width="352" height="80" rx="7" fill="var(--surface)" stroke="var(--triage)" stroke-width="1.8"/>
-  <text x="478" y="46" class="svg-kicker" fill="var(--triage)">03 · 4-HEAD FIXED-SHARE ONLINE HEDGE (0.40 ms)</text>
-  <rect x="478" y="55" width="72" height="24" rx="4" fill="var(--calm)" fill-opacity="0.16" stroke="var(--calm)" stroke-width="1"/>
-  <text x="514" y="71" text-anchor="middle" class="svg-chip" fill="var(--calm-ink)">Calm</text>
-  <rect x="558" y="55" width="78" height="24" rx="4" fill="var(--stressed)" fill-opacity="0.16" stroke="var(--stressed)" stroke-width="1"/>
-  <text x="597" y="71" text-anchor="middle" class="svg-chip" fill="var(--stressed-ink)">Stressed</text>
-  <rect x="644" y="55" width="78" height="24" rx="4" fill="var(--triage)" fill-opacity="0.16" stroke="var(--triage)" stroke-width="1.3"/>
-  <text x="683" y="71" text-anchor="middle" class="svg-chip" fill="var(--triage)">Adapted</text>
-  <rect x="730" y="55" width="72" height="24" rx="4" fill="var(--defensive)" fill-opacity="0.15" stroke="var(--defensive)" stroke-width="1"/>
-  <text x="766" y="71" text-anchor="middle" class="svg-chip" fill="var(--defensive-ink)">Defensive</text>
-  <text x="478" y="97" class="svg-sub" fill="var(--muted)">Instant shock rotation &amp; calm rollback every 1 s</text>
+  <rect x="464" y="28" width="352" height="82" rx="9" fill="var(--surface-2)" stroke="var(--triage)" stroke-width="1.8"/>
+  <text x="480" y="48" class="svg-kicker" fill="var(--triage)">03 · 4-HEAD FIXED-SHARE HEDGE (0.40 MS)</text>
+  <rect x="480" y="57" width="72" height="24" rx="5" fill="var(--calm)" fill-opacity="0.16" stroke="var(--calm)" stroke-width="1"/>
+  <text x="516" y="73" text-anchor="middle" class="svg-chip" fill="var(--calm-ink)">Calm</text>
+  <rect x="560" y="57" width="78" height="24" rx="5" fill="var(--stressed)" fill-opacity="0.16" stroke="var(--stressed)" stroke-width="1"/>
+  <text x="599" y="73" text-anchor="middle" class="svg-chip" fill="var(--stressed-ink)">Stressed</text>
+  <rect x="646" y="57" width="78" height="24" rx="5" fill="var(--triage)" fill-opacity="0.16" stroke="var(--triage)" stroke-width="1.3"/>
+  <text x="685" y="73" text-anchor="middle" class="svg-chip" fill="var(--triage)">Adapted</text>
+  <rect x="732" y="57" width="72" height="24" rx="5" fill="var(--defensive)" fill-opacity="0.15" stroke="var(--defensive)" stroke-width="1"/>
+  <text x="768" y="73" text-anchor="middle" class="svg-chip" fill="var(--defensive-ink)">Defensive</text>
+  <text x="480" y="99" class="svg-sub" fill="var(--muted)">Instant shock rotation &amp; calm rollback every 1 s</text>
 
-  <!-- 4: Output -->
-  <rect x="850" y="30" width="216" height="72" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
-  <text x="864" y="51" class="svg-kicker" fill="var(--triage)">04 · EXECUTION OUTPUT</text>
-  <text x="864" y="70" class="svg-title" fill="var(--text)">P(Down, Flat, Up)</text>
-  <text x="864" y="88" class="svg-sub" fill="var(--muted)">+ Low-trust quote shield · 1.75 ms</text>
+  <rect x="850" y="32" width="216" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2"/>
+  <text x="864" y="53" class="svg-kicker" fill="var(--triage)">04 · EXECUTION</text>
+  <text x="864" y="73" class="svg-title" fill="var(--text)">P(Down, Flat, Up)</text>
+  <text x="864" y="92" class="svg-sub" fill="var(--muted)">+ Low-trust shield · 1.75 ms</text>
 
-  <!-- Fast Path Arrows -->
-  <line x1="200" y1="66" x2="230" y2="66" stroke="var(--triage)" stroke-width="1.6" marker-end="url(#arrT)"/>
-  <line x1="428" y1="66" x2="458" y2="66" stroke="var(--triage)" stroke-width="1.6" marker-end="url(#arrT)"/>
-  <line x1="814" y1="66" x2="846" y2="66" stroke="var(--triage)" stroke-width="1.6" marker-end="url(#arrT)"/>
+  <!-- Fast Path Animated Flow Arrows -->
+  <line x1="202" y1="69" x2="232" y2="69" class="flow-fast" stroke="var(--triage)" stroke-width="1.8" marker-end="url(#arrT)"/>
+  <line x1="430" y1="69" x2="460" y2="69" class="flow-fast" stroke="var(--triage)" stroke-width="1.8" marker-end="url(#arrT)"/>
+  <line x1="816" y1="69" x2="846" y2="69" class="flow-fast" stroke="var(--triage)" stroke-width="1.8" marker-end="url(#arrT)"/>
 
   <!-- SLOW PATH NODES -->
-  <!-- S1: Matured Labels -->
-  <rect x="14" y="150" width="206" height="72" rx="6" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.2"/>
-  <text x="28" y="170" class="svg-kicker" fill="var(--muted)">MATURED FEEDBACK</text>
-  <text x="28" y="189" class="svg-title" fill="var(--text)">Strict t-1s label queue</text>
-  <text x="28" y="207" class="svg-sub" fill="var(--muted)">Zero lookahead · 1 s Hedge loss</text>
+  <rect x="14" y="156" width="206" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.2"/>
+  <text x="28" y="177" class="svg-kicker" fill="var(--muted)">MATURED LABELS</text>
+  <text x="28" y="197" class="svg-title" fill="var(--text)">Strict t-1s queue</text>
+  <text x="28" y="216" class="svg-sub" fill="var(--muted)">Zero lookahead · 1 s loss</text>
 
-  <!-- S2: Anti-Anesthesia Checks -->
-  <rect x="256" y="150" width="248" height="72" rx="6" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.2"/>
-  <text x="270" y="170" class="svg-kicker" fill="var(--stressed-ink)">ANTI-ANESTHESIA MONITORS</text>
-  <text x="270" y="189" class="svg-title" fill="var(--text)">Raw + Cal surprise · Skill</text>
-  <text x="270" y="207" class="svg-sub" fill="var(--muted)">+ 5-family KS · catches flat &amp; invert</text>
+  <rect x="256" y="156" width="248" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.2"/>
+  <text x="270" y="177" class="svg-kicker" fill="var(--stressed-ink)">ANTI-ANESTHESIA</text>
+  <text x="270" y="197" class="svg-title" fill="var(--text)">Raw + Cal surprise · Skill</text>
+  <text x="270" y="216" class="svg-sub" fill="var(--muted)">+ 5-family KS · catches invert</text>
 
-  <!-- S3: Tiered Response -->
-  <rect x="540" y="150" width="234" height="72" rx="6" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.2"/>
-  <text x="554" y="170" class="svg-kicker" fill="var(--muted)">TIERED ADAPTATION</text>
-  <text x="554" y="189" class="svg-title" fill="var(--text)">L1+ · L2 refit · L3 async</text>
-  <text x="554" y="207" class="svg-sub" fill="var(--muted)">1.5 ms / 40 ms / 0.2 s OS worker</text>
+  <rect x="540" y="156" width="234" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.2"/>
+  <text x="554" y="177" class="svg-kicker" fill="var(--muted)">TIERED RESPONSE</text>
+  <text x="554" y="197" class="svg-title" fill="var(--text)">L1+ · L2 refit · L3 async</text>
+  <text x="554" y="216" class="svg-sub" fill="var(--muted)">1.5 ms / 40 ms / 0.2 s worker</text>
 
-  <!-- S4: Fair Shadow Gate -->
-  <rect x="810" y="150" width="256" height="72" rx="6" fill="var(--surface-subtle)" stroke="var(--triage)" stroke-width="1.4"/>
-  <text x="824" y="170" class="svg-kicker" fill="var(--triage)">FAIR SHADOW GATE</text>
-  <text x="824" y="189" class="svg-title" fill="var(--text)">Recent-prior LL + recall</text>
-  <text x="824" y="207" class="svg-sub" fill="var(--muted)">Blocks noise · promotes Adapted head</text>
+  <rect x="810" y="156" width="256" height="74" rx="8" fill="var(--surface-2)" stroke="var(--triage)" stroke-width="1.4"/>
+  <text x="824" y="177" class="svg-kicker" fill="var(--triage)">FAIR SHADOW GATE</text>
+  <text x="824" y="197" class="svg-title" fill="var(--text)">Recent-prior LL + recall</text>
+  <text x="824" y="216" class="svg-sub" fill="var(--muted)">Blocks noise · updates Adapted</text>
 
-  <!-- Slow Path Arrows -->
-  <line x1="220" y1="186" x2="252" y2="186" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
-  <line x1="504" y1="186" x2="536" y2="186" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
-  <line x1="774" y1="186" x2="806" y2="186" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
+  <line x1="220" y1="193" x2="252" y2="193" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
+  <line x1="504" y1="193" x2="536" y2="193" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
+  <line x1="774" y1="193" x2="806" y2="193" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
 
-  <!-- Feedback Arrow: Fair Shadow Gate -> Adapted Head -->
-  <path d="M 938 150 L 938 128 L 683 128 L 683 84" fill="none" stroke="var(--triage)" stroke-width="1.7" marker-end="url(#arrT)"/>
-  <text x="810" y="124" text-anchor="middle" class="svg-tag" fill="var(--triage)">atomic swap on gate pass</text>
-
-  <!-- Fast-loss Feedback Arrow: Matured Labels -> Hedge -->
-  <path d="M 117 150 L 117 128 L 514 128 L 514 110" fill="none" stroke="var(--stressed)" stroke-width="1.35" stroke-dasharray="3 2.5" marker-end="url(#arrA)"/>
+  <!-- Feedback Loops -->
+  <path d="M 938 156 L 938 132 L 685 132 L 685 86" fill="none" class="flow-loop" stroke="var(--triage)" stroke-width="1.7" marker-end="url(#arrT)"/>
+  <text x="812" y="128" text-anchor="middle" class="svg-tag" fill="var(--triage)">atomic swap on gate pass</text>
+  <path d="M 117 156 L 117 132 L 516 132 L 516 114" fill="none" class="flow-loss" stroke="var(--stressed)" stroke-width="1.4" marker-end="url(#arrA)"/>
 </svg>"""
 
 
 _INDEX_HTML = r"""<!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TRIAGE · Order Book Forecasting Under Regime Shifts</title>
 <style>
-:root, [data-theme="light"] {
-  --bg: #F3F1EC;
-  --bg-dot: #DFDBD0;
-  --surface: #FFFFFF;
-  --surface-subtle: #F8F7F4;
-  --masthead: #0B1220;
-  --masthead-card: #10192B;
-  --masthead-border: #1E2B42;
-  --masthead-text: #F8FAFC;
-  --masthead-muted: #94A3B8;
-  --border: #E4E0D7;
-  --border-strong: #CCC6B8;
-  --text: #0F172A;
-  --muted: #5A6475;
-  --dim: #94A3B8;
-  --triage: #0D7A6F;
-  --triage-bright: #0F9488;
-  --frozen: #8C96A8;
-  --calm: #5496D8;
-  --calm-ink: #1D4ED8;
-  --stressed: #E59824;
-  --stressed-ink: #B45309;
-  --adapted: #14A899;
-  --defensive: #D93855;
-  --defensive-ink: #BE123C;
-  --ink-btn: #0F172A;
-  --ink-btn-fg: #FFFFFF;
-  --bar-track: #ECE8DF;
-  --elev: 0 1px 2px rgba(15, 23, 42, 0.045), 0 8px 24px rgba(15, 23, 42, 0.04);
-}
-[data-theme="dark"] {
-  --bg: #0A0E15;
-  --bg-dot: #18202F;
-  --surface: #111722;
-  --surface-subtle: #161E2C;
-  --masthead: #070B12;
-  --masthead-card: #0D1422;
-  --masthead-border: #1D283C;
-  --masthead-text: #E6EDF3;
-  --masthead-muted: #8B949E;
-  --border: #202938;
-  --border-strong: #2F3C52;
-  --text: #E6EDF3;
-  --muted: #8B949E;
-  --dim: #636E7B;
-  --triage: #2DD4BF;
-  --triage-bright: #5EEAD4;
-  --frozen: #7D8590;
+:root, [data-theme="dark"] {
+  --bg: #06090F;
+  --bg-glow: radial-gradient(960px 520px at 50% -10%, rgba(16, 185, 129, 0.12), transparent 70%);
+  --surface: #0C121D;
+  --surface-2: #111927;
+  --surface-3: #182336;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+  --dim: #5E6E85;
+  --triage: #34D399;
+  --triage-solid: #10B981;
+  --frozen: #7B8AA3;
   --calm: #60A5FA;
   --calm-ink: #60A5FA;
   --stressed: #F59E0B;
   --stressed-ink: #FBBF24;
   --adapted: #14B8A6;
-  --defensive: #E11D48;
+  --defensive: #F43F5E;
   --defensive-ink: #FB7185;
-  --ink-btn: #E6EDF3;
-  --ink-btn-fg: #0A0E15;
-  --bar-track: #1F2837;
-  --elev: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 26px rgba(0, 0, 0, 0.28);
+  --hero-grad: linear-gradient(95deg, #FFFFFF 0%, #A7F3D0 55%, #34D399 100%);
+  --elev: 0 2px 4px rgba(0, 0, 0, 0.42), 0 18px 42px rgba(0, 0, 0, 0.36);
 }
+[data-theme="light"] {
+  --bg: #F8FAFC;
+  --bg-glow: radial-gradient(960px 480px at 50% -12%, rgba(5, 150, 105, 0.075), transparent 70%);
+  --surface: #FFFFFF;
+  --surface-2: #F8FAFC;
+  --surface-3: #F1F5F9;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text: #090D16;
+  --muted: #526075;
+  --dim: #94A3B8;
+  --triage: #059669;
+  --triage-solid: #059669;
+  --frozen: #94A3B8;
+  --calm: #3B82F6;
+  --calm-ink: #1D4ED8;
+  --stressed: #D97706;
+  --stressed-ink: #B45309;
+  --adapted: #0D9488;
+  --defensive: #E11D48;
+  --defensive-ink: #BE123C;
+  --hero-grad: linear-gradient(95deg, #090D16 0%, #0F766E 65%, #059669 100%);
+  --elev: 0 1px 3px rgba(15, 23, 42, 0.045), 0 14px 34px rgba(15, 23, 42, 0.055);
+}
+
 * { box-sizing: border-box; }
 body {
   margin: 0;
   background-color: var(--bg);
-  background-image: radial-gradient(var(--bg-dot) 0.85px, transparent 0.85px);
-  background-size: 18px 18px;
+  background-image: var(--bg-glow);
+  background-repeat: no-repeat;
   color: var(--text);
-  font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, sans-serif;
+  font: 14px/1.55 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-.serif { font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif; }
+.disp { font-family: "Bahnschrift", "Segoe UI Variable Display", "SF Pro Display", -apple-system, sans-serif; }
 .mono {
-  font-family: "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
+  font-family: "Cascadia Mono", "Ubuntu Sans Mono", "SF Mono", Consolas, ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Architectural Top Rule + Full-Bleed Obsidian Hero Stage ---------- */
-.accent-rule {
-  height: 3px;
-  background: linear-gradient(90deg, #0D9488 0%, #0D9488 68%, #D97706 100%);
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
-.hero-stage {
-  background-color: var(--masthead);
-  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 0.9px, transparent 0.9px);
-  background-size: 20px 20px;
-  color: var(--masthead-text);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.82); }
 }
-.hero-inner {
+@keyframes flowDash {
+  to { stroke-dashoffset: -28; }
+}
+.rise { animation: riseIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rise-2 { animation: riseIn 620ms 90ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rise-3 { animation: riseIn 640ms 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .rise-2, .rise-3 { animation: none; }
+}
+
+.wrap {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 0 32px 34px;
+  padding: 0 32px 68px;
 }
+
+/* ---------- Minimal Navigation ---------- */
 .topbar {
-  height: 56px;
+  height: 66px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
 }
 .brand {
   font-weight: 700;
-  font-size: 17px;
-  letter-spacing: 0.07em;
+  font-size: 19px;
+  letter-spacing: 0.1em;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  color: var(--masthead-text);
+  gap: 10px;
+  color: var(--text);
 }
 .brand-mark {
-  width: 8px;
-  height: 8px;
-  border-radius: 1.5px;
-  background: #14B8A6;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--triage-solid);
   transform: rotate(45deg);
   display: inline-block;
 }
-.top-right { display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: var(--masthead-muted); }
+.top-right { display: flex; align-items: center; gap: 18px; font-size: 12.5px; color: var(--muted); }
 .theme-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 5px;
-  padding: 4px 11px;
-  color: var(--masthead-text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 12px;
+  color: var(--text);
   font: 12px/1.2 inherit;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
 }
-.theme-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.theme-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
 
-.hero-grid {
+/* ---------- Asymmetric Cinematic Hero ---------- */
+.hero {
+  padding: 46px 0 44px;
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  gap: 34px;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: 44px;
   align-items: center;
 }
-.eyebrow {
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
   font-size: 11px;
   font-weight: 650;
-  color: #2DD4BF;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  margin-bottom: 10px;
+  color: var(--triage);
+  letter-spacing: 0.06em;
+  margin-bottom: 18px;
 }
-.hero-copy h1 {
-  margin: 0 0 14px;
-  font-size: 38px;
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--triage);
+  animation: livePulse 2s ease-in-out infinite;
+}
+.hero h1 {
+  margin: 0 0 16px;
+  font-size: 50px;
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.09;
-  color: #FFFFFF;
+  letter-spacing: -0.03em;
+  line-height: 1.03;
+  color: var(--text);
 }
-.hero-copy p {
-  margin: 0 0 22px;
-  font-size: 14.5px;
+.hl-grad {
+  background: var(--hero-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero p {
+  margin: 0 0 28px;
+  font-size: 15.5px;
   line-height: 1.6;
-  color: #CBD5E1;
-  max-width: 540px;
+  color: var(--muted);
+  max-width: 470px;
 }
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 11px;
-  margin-bottom: 22px;
-}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn-hero {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 10px 18px;
-  border-radius: 6px;
-  font-size: 13px;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 7px;
+  font-size: 13.5px;
   font-weight: 650;
   text-decoration: none;
-  transition: background 130ms ease, border-color 130ms ease, transform 90ms ease;
+  transition: transform 120ms ease, filter 140ms ease, background 140ms ease, border-color 140ms ease;
 }
-.btn-hero:active { transform: translateY(0.5px); }
+.btn-hero:hover { transform: translateY(-1px); }
 .btn-hero.primary {
-  background: #0D9488;
+  background: var(--triage-solid);
   color: #FFFFFF;
-  border: 1px solid #14B8A6;
+  border: 1px solid var(--triage-solid);
 }
-.btn-hero.primary:hover { background: #0F766E; }
+.btn-hero.primary:hover { filter: brightness(1.08); }
 .btn-hero.secondary {
-  background: rgba(255, 255, 255, 0.05);
-  color: #F8FAFC;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
 }
-.btn-hero.secondary:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.34); }
+.btn-hero.secondary:hover { background: var(--surface-3); }
 
-.proof-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  font-size: 11.5px;
-  color: var(--masthead-muted);
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-.proof-strip strong { color: #F8FAFC; font-weight: 650; }
-
-/* ---------- Interactive Real-Data Hero Monitor ---------- */
+/* ---------- Live Real-Data Preview Monitor ---------- */
 .monitor {
-  background: var(--masthead-card);
-  border: 1px solid var(--masthead-border);
-  border-radius: 8px;
+  background: #0B111C;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+  box-shadow: var(--elev);
+  color: #F8FAFC;
 }
 .mon-hdr {
-  padding: 9px 14px;
+  padding: 11px 16px;
   background: rgba(255, 255, 255, 0.025);
-  border-bottom: 1px solid var(--masthead-border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 .mon-tabs { display: inline-flex; gap: 4px; }
 .mon-tab {
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 4px;
-  padding: 4px 9px;
-  color: var(--masthead-muted);
-  font: 11.5px/1.2 inherit;
-  font-weight: 550;
+  border-radius: 6px;
+  padding: 5px 10px;
+  color: #94A3B8;
+  font: 12px/1.2 inherit;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
 }
 .mon-tab:hover { color: #F8FAFC; background: rgba(255, 255, 255, 0.06); }
 .mon-tab.on {
-  background: rgba(20, 184, 166, 0.16);
-  border-color: rgba(45, 212, 191, 0.45);
-  color: #5EEAD4;
-  font-weight: 650;
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #34D399;
 }
-.mon-ctrl { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; color: #E2E8F0; }
+.mon-ctrl { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; color: #E2E8F0; }
 .mon-play {
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #F8FAFC;
-  border-radius: 4px;
-  padding: 3px 8px;
+  border-radius: 5px;
+  padding: 3px 9px;
   font: 11px/1.2 inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 .mon-play:hover { background: rgba(255, 255, 255, 0.15); }
-.mon-body { padding: 10px 14px 8px; }
+.mon-body { padding: 12px 16px 10px; }
 .mon-lbl-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 10.5px;
-  color: var(--masthead-muted);
-  margin-bottom: 3px;
+  color: #94A3B8;
+  margin-bottom: 4px;
 }
-.mon-leg { display: inline-flex; gap: 10px; }
+.mon-leg { display: inline-flex; gap: 11px; }
 .mon-leg span { display: inline-flex; align-items: center; gap: 4px; }
-.mon-sw { width: 8px; height: 2px; display: inline-block; }
+.mon-sw { width: 9px; height: 2px; display: inline-block; }
 .mon-sw.sq { height: 7px; border-radius: 1.5px; }
 .mon-svg { display: block; width: 100%; cursor: crosshair; user-select: none; }
-.mon-div { height: 1px; background: var(--masthead-border); margin: 7px 0 6px; }
+.mon-div { height: 1px; background: rgba(255, 255, 255, 0.07); margin: 9px 0 8px; }
 .mon-foot {
-  padding: 9px 14px;
+  padding: 11px 16px;
   background: rgba(255, 255, 255, 0.025);
-  border-top: 1px solid var(--masthead-border);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
-.mon-metrics { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.mon-k { color: var(--masthead-muted); margin-right: 4px; }
-.mon-v { color: #2DD4BF; font-weight: 700; }
-.mon-v.amber { color: #FBBF24; }
-.mon-open {
-  color: #5EEAD4;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
+.mon-metrics { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.mon-k { color: #94A3B8; margin-right: 5px; }
+.mon-v { color: #34D399; font-weight: 700; }
+.mon-open { color: #34D399; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .mon-open:hover { text-decoration: underline; }
 
-/* ---------- Main Paper Content ---------- */
-.wrap {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 28px 32px 54px;
-}
-
-/* 4 Editorial Headline Metrics on Elevated Paper Strip */
-.headlines {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  box-shadow: var(--elev);
+/* ---------- Iconic Borderless Swiss KPI Strip ---------- */
+.kpi-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 20px 24px;
-  margin-bottom: 32px;
+  padding: 34px 0;
+  margin-bottom: 48px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
-.hl {
-  padding: 0 22px;
+.kpi {
+  padding: 0 26px;
   border-right: 1px solid var(--border);
 }
-.hl:first-child { padding-left: 0; }
-.hl:last-child { border-right: 0; padding-right: 0; }
-.hl-val {
-  font-size: 29px;
+.kpi:first-child { padding-left: 0; }
+.kpi:last-child { border-right: 0; padding-right: 0; }
+.kpi-val {
+  font-size: 42px;
   font-weight: 700;
-  color: var(--text);
   letter-spacing: -0.03em;
-  line-height: 1.08;
-}
-.hl-val.accent { color: var(--triage); }
-.hl-lbl { margin-top: 5px; font-size: 12.5px; font-weight: 650; color: var(--text); }
-.hl-sub { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
-
-/* Section Heading */
-.sec-title {
-  margin: 0 0 13px;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.sec-title h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  line-height: 1.02;
   color: var(--text);
 }
-.sec-sub { font-size: 12.5px; color: var(--muted); }
+.kpi-val.accent { color: var(--triage); }
+.kpi-lbl { margin-top: 8px; font-size: 13px; font-weight: 650; color: var(--text); }
+.kpi-sub { margin-top: 2px; font-size: 12px; color: var(--muted); }
 
-/* Bespoke Dual-Speed Architecture Card */
-.arch-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  box-shadow: var(--elev);
-  padding: 18px 20px 14px;
-  margin-bottom: 34px;
-  overflow-x: auto;
+/* ---------- Featured 2-Minute Demo Pair ---------- */
+.sec-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
 }
-.arch-svg { display: block; min-width: 780px; height: auto; }
-.svg-lane { font: 700 10.5px/1 "Cascadia Mono", Consolas, ui-monospace, monospace; letter-spacing: 0.05em; }
-.svg-kicker { font: 700 10px/1 "Cascadia Mono", Consolas, ui-monospace, monospace; letter-spacing: 0.04em; }
-.svg-title { font: 650 13.5px/1.2 "Segoe UI Variable Text", "Segoe UI", -apple-system, sans-serif; }
-.svg-sub { font: 500 11px/1.2 "Segoe UI Variable Text", "Segoe UI", -apple-system, sans-serif; }
-.svg-chip { font: 700 11px/1 "Cascadia Mono", Consolas, ui-monospace, monospace; }
-.svg-tag { font: 650 10px/1 "Cascadia Mono", Consolas, ui-monospace, monospace; }
+.sec-hdr h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.sec-sub { font-size: 13px; color: var(--muted); }
 
-/* Featured 2-Minute Live Demo Pair */
 .demo-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin-bottom: 34px;
+  gap: 24px;
+  margin-bottom: 52px;
 }
 .demo-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-top: 2.5px solid var(--triage);
-  border-radius: 7px;
+  border-radius: 11px;
   box-shadow: var(--elev);
-  padding: 22px 24px;
+  padding: 26px 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 15px;
-  transition: border-color 140ms ease, transform 140ms ease;
+  gap: 18px;
+  transition: border-color 150ms ease, transform 150ms ease;
 }
-.demo-card.alt { border-top-color: var(--calm); }
-.demo-card:hover { border-color: var(--border-strong); border-top-color: var(--triage); transform: translateY(-1px); }
-.demo-card.alt:hover { border-top-color: var(--calm); }
-.demo-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.demo-idx { font-size: 22px; font-weight: 700; color: var(--border-strong); line-height: 1; }
-.demo-kicker { font-size: 11.5px; font-weight: 650; color: var(--triage); margin-bottom: 4px; }
+.demo-card:hover { border-color: var(--triage); transform: translateY(-2px); }
+.demo-card.alt:hover { border-color: var(--calm); }
+.demo-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--triage);
+  margin-bottom: 6px;
+}
 .demo-card.alt .demo-kicker { color: var(--calm-ink); }
-.demo-card h3 { margin: 0 0 7px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; }
-.demo-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
-
-.demo-spark-box {
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 8px 10px 6px;
+.demo-card h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
-.demo-spark-hdr {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10.5px;
+.demo-card p {
+  margin: 0;
+  font-size: 13.5px;
   color: var(--muted);
-  margin-bottom: 4px;
+  line-height: 1.55;
 }
 .spark-svg { display: block; width: 100%; }
-
-.mini-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  padding-top: 13px;
+.demo-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
   border-top: 1px solid var(--border);
 }
-.ms-lbl { font-size: 11px; color: var(--muted); }
-.ms-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
-.demo-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.demo-pair-stats { display: flex; gap: 26px; }
+.ds-lbl { font-size: 11px; color: var(--muted); }
+.ds-val { font-size: 20px; font-weight: 700; margin-top: 1px; letter-spacing: -0.02em; }
 .cta {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 15px;
-  border-radius: 5px;
-  background: var(--ink-btn);
-  color: var(--ink-btn-fg);
+  padding: 8px 16px;
+  border-radius: 7px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 650;
   text-decoration: none;
-  transition: opacity 120ms ease;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
 }
-.cta:hover { opacity: 0.86; }
+.cta:hover { background: var(--triage-solid); border-color: var(--triage-solid); color: #FFFFFF; }
 
-/* Visual Evaluations Table */
-.tbl-card {
+/* ---------- Clean Tabbed Lower Showcase (Replays | Architecture) ---------- */
+.seg-tabs {
+  display: inline-flex;
+  padding: 3px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 7px;
-  box-shadow: var(--elev);
-  overflow-x: auto;
-  margin-bottom: 18px;
+  border-radius: 8px;
+  gap: 3px;
 }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.seg-tabs button {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 14px;
+  color: var(--muted);
+  font: 13px/1.2 inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.seg-tabs button:hover { color: var(--text); }
+.seg-tabs button.on { background: var(--surface-3); color: var(--text); }
+
+.filter-pills { display: inline-flex; gap: 6px; }
+.fpill {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 5px 12px;
+  color: var(--muted);
+  font: 12px/1.2 inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fpill:hover { color: var(--text); border-color: var(--border-strong); }
+.fpill.on { color: var(--triage); border-color: var(--triage); background: rgba(16, 185, 129, 0.10); }
+
+.panel-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  box-shadow: var(--elev);
+  overflow: hidden;
+}
+.panel-card.hidden { display: none; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 th {
   text-align: left;
-  padding: 10px 14px;
+  padding: 13px 20px;
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--muted);
-  background: var(--surface-subtle);
+  background: var(--surface-2);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 td {
-  padding: 9px 14px;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
   vertical-align: middle;
 }
 tr:last-child td { border-bottom: 0; }
-tbody tr:hover { background: var(--surface-subtle); }
-.ep-name a { color: var(--text); font-weight: 600; text-decoration: none; }
+tbody tr { transition: background 110ms ease; }
+tbody tr:hover { background: var(--surface-2); }
+tbody.hidden { display: none; }
+
+.ep-name a { color: var(--text); font-weight: 650; text-decoration: none; display: block; }
 .ep-name a:hover { color: var(--triage); }
-.spark-cell { width: 126px; }
-.spark-cell .spark-svg { width: 114px; height: 28px; }
+.ep-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+.spark-cell { width: 144px; }
+.spark-cell .spark-svg { width: 126px; height: 28px; }
 .row-link { color: var(--triage); font-size: 12.5px; font-weight: 650; text-decoration: none; }
 .row-link:hover { text-decoration: underline; }
-.pos { color: var(--triage); font-weight: 650; }
-.neg { color: var(--defensive-ink); font-weight: 650; }
-.muted { color: var(--muted); }
-.dim { color: var(--dim); font-size: 11.5px; }
+.pos { color: var(--triage); font-weight: 700; }
+.neg { color: var(--defensive-ink); font-weight: 700; }
+.dim { color: var(--dim); font-size: 11.5px; margin-left: 4px; }
 
-.bar-cell { display: flex; flex-direction: column; gap: 3px; }
-.mbar { width: 76px; height: 3px; background: var(--bar-track); border-radius: 2px; overflow: hidden; display: block; }
-.mbar.sm { width: 50px; }
-.mbar i { display: block; height: 100%; border-radius: 2px; }
-
-details.stress {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  box-shadow: var(--elev);
-  overflow: hidden;
-}
-details.stress summary {
-  padding: 12px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-  cursor: pointer;
-  user-select: none;
-}
-details.stress summary:hover { color: var(--text); }
-details.stress[open] summary { border-bottom: 1px solid var(--border); color: var(--text); }
+/* Architecture SVG */
+.arch-pad { padding: 26px 28px 22px; overflow-x: auto; }
+.arch-svg { display: block; min-width: 780px; height: auto; }
+.svg-lane { font: 700 10.5px/1 "Cascadia Mono", Consolas, monospace; letter-spacing: 0.06em; }
+.svg-kicker { font: 700 10px/1 "Cascadia Mono", Consolas, monospace; letter-spacing: 0.05em; }
+.svg-title { font: 700 14.5px/1.2 "Bahnschrift", "Segoe UI Variable Display", sans-serif; }
+.svg-sub { font: 500 11px/1.2 "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+.svg-chip { font: 700 11px/1 "Cascadia Mono", Consolas, monospace; }
+.svg-tag { font: 650 10px/1 "Cascadia Mono", Consolas, monospace; }
+.flow-fast { stroke-dasharray: 8 6; animation: flowDash 1.1s linear infinite; }
+.flow-loop { stroke-dasharray: 9 5; animation: flowDash 1.9s linear infinite; }
+.flow-loss { stroke-dasharray: 5 5; animation: flowDash 1.5s linear infinite; }
 
 footer {
-  margin-top: 28px;
-  padding-top: 14px;
+  margin-top: 38px;
+  padding-top: 18px;
   border-top: 1px solid var(--border);
   font-size: 12px;
   color: var(--muted);
@@ -1281,182 +1268,154 @@ footer {
 }
 
 @media (max-width: 980px) {
-  .hero-grid, .demo-grid { grid-template-columns: 1fr; }
-  .headlines { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .hl { border-right: 0; padding: 0; }
+  .hero, .demo-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 38px; }
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .kpi { border-right: 0; padding: 0; }
 }
 @media (max-width: 600px) {
-  .headlines { grid-template-columns: 1fr; }
+  .kpi-strip { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 <body>
-<div class="accent-rule"></div>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand disp"><span class="brand-mark"></span>TRIAGE</div>
+    <div class="top-right">
+      <span>Team Anvesha · IIT Bombay Finals 2026</span>
+      <button class="theme-btn" id="themeBtn" title="Toggle Dark / Light projector mode (L)">Light</button>
+    </div>
+  </header>
 
-<section class="hero-stage">
-  <div class="hero-inner">
-    <header class="topbar">
-      <div class="brand serif"><span class="brand-mark"></span>TRIAGE</div>
-      <div class="top-right">
-        <span>Team Anvesha · Perceptron Hackathon Finals 2026</span>
-        <button class="theme-btn" id="themeBtn" title="Toggle Dark / Light theme (L)">Dark</button>
-      </div>
-    </header>
-
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <div class="eyebrow mono">Theme 3 · Problem 4 · Binance &amp; Bybit BTCUSDT Perpetuals</div>
-        <h1 class="serif">Order book forecasting under regime shifts</h1>
-        <p>Sub-2ms 4-head Fixed-Share Online Hedge for instant macro-shock protection and calm rollback, coupled with an anti-anesthesia tiered slow path behind a fair shadow gate.</p>
-        <div class="hero-actions">
-          <a class="btn-hero primary" href="/*__SPOT1_ID__*/.html">Launch CPI live demo -&gt;</a>
-          <a class="btn-hero secondary" href="/*__SPOT2_ID__*/.html">Concept inversion -&gt;</a>
-        </div>
-        <div class="proof-strip mono">
-          <span><strong>11/11</strong> real macro shocks</span>
-          <span><strong>-80.7%</strong> 60m extra error</span>
-          <span><strong>1.75 ms</strong> 4-head p99</span>
-          <span><strong>100%</strong> offline terminal</span>
-        </div>
-      </div>
-
-      <!-- Interactive Live Real-Data Preview Monitor -->
-      <div class="monitor">
-        <div class="mon-hdr">
-          <div class="mon-tabs" id="monTabs">
-            <button class="mon-tab on" data-i="0">US CPI Dec 10 · 9d</button>
-            <button class="mon-tab" data-i="1">Concept Inversion · Dec 1</button>
-          </div>
-          <div class="mon-ctrl mono">
-            <span id="monClock">t = +00:00</span>
-            <button class="mon-play" id="monPlay">Pause</button>
-          </div>
-        </div>
-        <div class="mon-body">
-          <div class="mon-lbl-row">
-            <span id="monTopLbl">TRIAGE v4 vs Frozen (rolling 5m)</span>
-            <div class="mon-leg">
-              <span><i class="mon-sw" style="background:#2DD4BF"></i>v4</span>
-              <span><i class="mon-sw" style="background:#64748B"></i>Frozen</span>
-            </div>
-          </div>
-          <svg class="mon-svg" id="monErr" viewBox="0 0 460 112" height="112"></svg>
-          <div class="mon-div"></div>
-          <div class="mon-lbl-row">
-            <span>4-Head Fixed-Share Regime Allocation</span>
-            <div class="mon-leg">
-              <span><i class="mon-sw sq" style="background:#60A5FA"></i>C</span>
-              <span><i class="mon-sw sq" style="background:#F59E0B"></i>S</span>
-              <span><i class="mon-sw sq" style="background:#14B8A6"></i>A</span>
-              <span><i class="mon-sw sq" style="background:#E11D48"></i>D</span>
-            </div>
-          </div>
-          <svg class="mon-svg" id="monW" viewBox="0 0 460 64" height="64"></svg>
-        </div>
-        <div class="mon-foot mono">
-          <div class="mon-metrics">
-            <span><span class="mon-k">Head</span><span class="mon-v amber" id="monHead">--</span></span>
-            <span><span class="mon-k">MM</span><span class="mon-v" id="monMM">--</span></span>
-          </div>
-          <a class="mon-open" id="monOpen" href="/*__SPOT1_ID__*/.html">Open full terminal -&gt;</a>
-        </div>
+  <section class="hero">
+    <div class="rise">
+      <div class="live-pill mono"><span class="live-dot"></span>BINANCE &amp; BYBIT · 100 MS ORDER BOOK</div>
+      <h1 class="disp">Stay calibrated<br><span class="hl-grad">when the book breaks.</span></h1>
+      <p>Sub-2ms 4-head Fixed-Share Online Hedge paired with an anti-anesthesia tiered slow path and a fair shadow gate.</p>
+      <div class="hero-actions">
+        <a class="btn-hero primary" href="/*__SPOT1_ID__*/.html">Launch CPI shock demo -&gt;</a>
+        <a class="btn-hero secondary" href="/*__SPOT2_ID__*/.html">Concept inversion -&gt;</a>
       </div>
     </div>
-  </div>
-</section>
 
-<main class="wrap">
-  <section class="headlines">
-    <div class="hl">
-      <div class="hl-val mono accent">11 / 11</div>
-      <div class="hl-lbl">Real macro shocks won</div>
-      <div class="hl-sub">Binance &amp; Bybit, incl. fresh 1d, 8d, 9d champions</div>
-    </div>
-    <div class="hl">
-      <div class="hl-val mono">-80.7%</div>
-      <div class="hl-lbl">60m extra error cut</div>
-      <div class="hl-sub">-64.5% in first 10m (17x vs v2) on 28 held-out</div>
-    </div>
-    <div class="hl">
-      <div class="hl-val mono">-92.9%</div>
-      <div class="hl-lbl">Full L3 retrains cut</div>
-      <div class="hl-sub">6 retrains vs 84 scheduled · 3.8x faster recovery</div>
-    </div>
-    <div class="hl">
-      <div class="hl-val mono">1.75 ms</div>
-      <div class="hl-lbl">Idle 4-head fast-path p99</div>
-      <div class="hl-sub">0.40 ms inference · 5.6x faster than ARF</div>
+    <div class="monitor rise-2">
+      <div class="mon-hdr">
+        <div class="mon-tabs" id="monTabs">
+          <button class="mon-tab on" data-i="0">US CPI · Dec 10</button>
+          <button class="mon-tab" data-i="1">Concept Flip · Dec 1</button>
+        </div>
+        <div class="mon-ctrl mono">
+          <span id="monClock">+00:00</span>
+          <button class="mon-play" id="monPlay">Pause</button>
+        </div>
+      </div>
+      <div class="mon-body">
+        <div class="mon-lbl-row">
+          <span id="monTopLbl">TRIAGE v4 vs Frozen</span>
+          <div class="mon-leg">
+            <span><i class="mon-sw" style="background:#34D399"></i>v4</span>
+            <span><i class="mon-sw" style="background:#64748B"></i>Frozen</span>
+          </div>
+        </div>
+        <svg class="mon-svg" id="monErr" viewBox="0 0 460 124" height="124"></svg>
+        <div class="mon-div"></div>
+        <div class="mon-lbl-row">
+          <span>4-Head Regime Allocation</span>
+          <div class="mon-leg">
+            <span><i class="mon-sw sq" style="background:#60A5FA"></i>Calm</span>
+            <span><i class="mon-sw sq" style="background:#F59E0B"></i>Stressed</span>
+            <span><i class="mon-sw sq" style="background:#14B8A6"></i>Adapted</span>
+            <span><i class="mon-sw sq" style="background:#F43F5E"></i>Def</span>
+          </div>
+        </div>
+        <svg class="mon-svg" id="monW" viewBox="0 0 460 66" height="66"></svg>
+      </div>
+      <div class="mon-foot mono">
+        <div class="mon-metrics">
+          <span><span class="mon-k">Head</span><span class="mon-v" id="monHead">--</span></span>
+          <span><span class="mon-k">MM</span><span class="mon-v" id="monMM">--</span></span>
+        </div>
+        <a class="mon-open" id="monOpen" href="/*__SPOT1_ID__*/.html">Open terminal -&gt;</a>
+      </div>
     </div>
   </section>
 
-  <div class="sec-title">
-    <h2 class="serif">Dual-speed system architecture</h2>
-    <span class="sec-sub">Sub-2ms synchronous Hedge hot path decoupled from matured-label tiered adaptation</span>
-  </div>
-  <section class="arch-card">
-    /*__ARCH_SVG__*/
+  <section class="kpi-strip rise-3">
+    <div class="kpi">
+      <div class="kpi-val disp accent" data-count="11" data-fmt="11 / 11">11 / 11</div>
+      <div class="kpi-lbl">Real macro shocks won</div>
+      <div class="kpi-sub">Binance &amp; Bybit, fresh 1d–9d champions</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val disp" data-count="-80.7" data-fmt="-80.7%">-80.7%</div>
+      <div class="kpi-lbl">60m extra error cut</div>
+      <div class="kpi-sub">-64.5% first 10m (17x vs v2) on 28 held-out</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val disp" data-count="-92.9" data-fmt="-92.9%">-92.9%</div>
+      <div class="kpi-lbl">Full L3 retrains cut</div>
+      <div class="kpi-sub">6 retrains vs 84 scheduled · 3.8x faster</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val disp" data-count="1.75" data-fmt="1.75 ms">1.75 ms</div>
+      <div class="kpi-lbl">Idle 4-head p99 latency</div>
+      <div class="kpi-sub">0.40 ms inference · 5.6x faster than ARF</div>
+    </div>
   </section>
 
-  <div class="sec-title">
-    <h2 class="serif">Featured 2-minute live demo pair</h2>
-    <span class="sec-sub">Double dissociation: fast transient shock protection + novel structural shift relearning</span>
+  <div class="sec-hdr">
+    <h2 class="disp">Featured 2-minute live demo pair</h2>
+    <span class="sec-sub">Fast transient shock protection paired with novel structural relearning</span>
   </div>
   <section class="demo-grid">
     /*__DEMO_CARDS__*/
   </section>
 
-  <div class="sec-title">
-    <h2 class="serif">Primary evaluations</h2>
-    <span class="sec-sub">Fresh champions &amp; controlled shifts (/*__N_PRIM__*/ episodes · real trajectories)</span>
-  </div>
-  <div class="tbl-card">
-    <table>
-      <thead>
-        <tr>
-          <th>Episode</th>
-          <th>Trajectory</th>
-          <th>Champion</th>
-          <th>First-10m error</th>
-          <th>60m error</th>
-          <th>MM saved vs frozen</th>
-          <th>Uptime</th>
-          <th style="text-align:right"></th>
-        </tr>
-      </thead>
-      <tbody>
-        /*__PRIM_ROWS__*/
-      </tbody>
-    </table>
+  <div class="sec-hdr">
+    <div class="seg-tabs" id="mainTabs">
+      <button data-t="replays" class="on">All 12 replays</button>
+      <button data-t="arch">System architecture</button>
+    </div>
+    <div class="filter-pills" id="epFilter">
+      <button class="fpill on" data-f="primary">Primary (/*__N_PRIM__*/)</button>
+      <button class="fpill" data-f="stress">Stress tests (/*__N_STRESS__*/)</button>
+    </div>
   </div>
 
-  <details class="stress">
-    <summary>Additional stale-champion &amp; extreme-shock stress tests (/*__N_STRESS__*/ episodes)</summary>
+  <section class="panel-card" id="panelReplays">
     <div style="overflow-x:auto">
       <table>
         <thead>
           <tr>
             <th>Episode</th>
             <th>Trajectory</th>
-            <th>Champion</th>
-            <th>First-10m error</th>
-            <th>60m error</th>
+            <th>First-10m</th>
             <th>MM saved vs frozen</th>
-            <th>Uptime</th>
             <th style="text-align:right"></th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="tbPrimary">
+          /*__PRIM_ROWS__*/
+        </tbody>
+        <tbody id="tbStress" class="hidden">
           /*__STRESS_ROWS__*/
         </tbody>
       </table>
     </div>
-  </details>
+  </section>
+
+  <section class="panel-card hidden" id="panelArch">
+    <div class="arch-pad">
+      /*__ARCH_SVG__*/
+    </div>
+  </section>
 
   <footer>
-    <span>100% offline self-contained HTML · strictly causal online predictions &amp; validation-fixed MM thresholds.</span>
-    <span class="mono">Press L to toggle Dark / Light theme · Drag hero chart to scrub</span>
+    <span>100% offline self-contained terminal · strictly causal online predictions &amp; validation-fixed MM thresholds.</span>
+    <span class="mono">Press L for Light projector mode · Drag hero chart to scrub</span>
   </footer>
-</main>
+</div>
 
 <script>
 const HERO_DATA = /*__HERO_JSON__*/[];
@@ -1465,29 +1424,67 @@ const $ = id => document.getElementById(id);
 
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
-  try { localStorage.setItem("triage_theme", t); } catch (_) {}
-  $("themeBtn").textContent = t === "light" ? "Dark" : "Light";
+  try { localStorage.setItem("triage_theme_v5", t); } catch (_) {}
+  $("themeBtn").textContent = t === "dark" ? "Light" : "Dark";
 }
-let initTheme = "light";
+let initTheme = "dark";
 const qt = QP.get("theme");
 if (qt === "light" || qt === "dark") {
   initTheme = qt;
 } else {
   try {
-    const s = localStorage.getItem("triage_theme");
+    const s = localStorage.getItem("triage_theme_v5");
     if (s === "light" || s === "dark") initTheme = s;
   } catch (_) {}
 }
 applyTheme(initTheme);
 $("themeBtn").onclick = () => {
-  applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 };
 document.addEventListener("keydown", e => {
-  if (e.key === "l" || e.key === "L") {
-    e.preventDefault();
-    $("themeBtn").click();
-  }
+  if (e.key === "l" || e.key === "L") { e.preventDefault(); $("themeBtn").click(); }
 });
+
+// Main section tabs (Replays vs Architecture)
+$("mainTabs").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    const isArch = b.dataset.t === "arch";
+    $("mainTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    $("panelReplays").classList.toggle("hidden", isArch);
+    $("panelArch").classList.toggle("hidden", !isArch);
+    $("epFilter").style.display = isArch ? "none" : "inline-flex";
+  };
+});
+
+// Primary vs Stress filter pills
+$("epFilter").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    const isStress = b.dataset.f === "stress";
+    $("epFilter").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    $("tbPrimary").classList.toggle("hidden", isStress);
+    $("tbStress").classList.toggle("hidden", !isStress);
+  };
+});
+
+// Subtle KPI count-up on initial load
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reducedMotion) {
+  document.querySelectorAll(".kpi-val[data-count]").forEach(el => {
+    const target = Number(el.dataset.count), finalTxt = el.dataset.fmt;
+    const t0 = performance.now(), dur = 720;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      if (p >= 1) { el.textContent = finalTxt; return; }
+      const v = target * ease;
+      if (finalTxt.includes("/ 11")) el.textContent = Math.round(v) + " / 11";
+      else if (finalTxt.endsWith("%")) el.textContent = v.toFixed(1) + "%";
+      else el.textContent = v.toFixed(2) + " ms";
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
 
 // ---------- Interactive Live Real-Data Hero Monitor
 const NS = "http://www.w3.org/2000/svg";
@@ -1502,15 +1499,13 @@ function fmtRel(sec) {
   return (x < 0 ? "-" : "+") + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0");
 }
 
-let activeIdx = 0;
 let curI = 0;
-let monPlaying = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let monPlaying = !reducedMotion;
 let monDrag = false;
 let pauseAtEnd = 0;
 let M = null;
 
 function buildHeroChart(idx) {
-  activeIdx = idx;
   const d = HERO_DATA[idx];
   if (!d) return;
   const m = d.t.length;
@@ -1519,14 +1514,13 @@ function buildHeroChart(idx) {
   pauseAtEnd = 0;
 
   $("monTabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.i === idx));
-  $("monTopLbl").textContent = d.is_real ? "TRIAGE v4 vs Frozen (5m delta)" : "Extra log loss vs Oracle (lower is better)";
+  $("monTopLbl").textContent = d.is_real ? "TRIAGE v4 vs Frozen (5m delta)" : "Extra log loss vs Oracle";
   $("monOpen").href = d.id + ".html";
 
-  const W = 460, H1 = 112, H2 = 64;
-  const pl = 10, pr = 10, pt1 = 14, pb1 = 10;
+  const W = 460, H1 = 124, H2 = 66;
+  const pl = 10, pr = 10, pt1 = 16, pb1 = 10;
   const x = i => pl + (i / (m - 1)) * (W - pl - pr);
 
-  // Panel 1: Error
   const svg1 = $("monErr");
   svg1.innerHTML = "";
   let lo = Infinity, hi = -Infinity;
@@ -1542,16 +1536,15 @@ function buildHeroChart(idx) {
 
   const defs1 = el("defs", {}, svg1);
   const grad = el("linearGradient", { id: "hGrad", x1: "0", y1: "0", x2: "0", y2: "1" }, defs1);
-  el("stop", { offset: "0%", "stop-color": "rgba(45, 212, 191, 0.34)" }, grad);
-  el("stop", { offset: "100%", "stop-color": "rgba(45, 212, 191, 0.02)" }, grad);
+  el("stop", { offset: "0%", "stop-color": "rgba(16, 185, 129, 0.36)" }, grad);
+  el("stop", { offset: "100%", "stop-color": "rgba(16, 185, 129, 0.02)" }, grad);
   const cp1 = el("clipPath", { id: "hClip1" }, defs1);
   const clip1 = el("rect", { x: 0, y: 0, width: x(curI), height: H1 }, cp1);
 
-  // Subtle horizontal guide + zero line
-  el("line", { x1: pl, x2: W - pr, y1: y1(0), y2: y1(0), stroke: "#28354C", "stroke-width": 1 }, svg1);
+  el("line", { x1: pl, x2: W - pr, y1: y1(0), y2: y1(0), stroke: "rgba(255,255,255,0.12)", "stroke-width": 1 }, svg1);
   const xt0 = x(d.t0_idx);
-  el("line", { x1: xt0, x2: xt0, y1: 4, y2: H1 - 4, stroke: "#F59E0B", "stroke-width": 1.2, "stroke-dasharray": "3 2.5", opacity: 0.85 }, svg1);
-  const t0t = el("text", { x: xt0 + 5, y: 12, fill: "#FBBF24", style: "font:650 9.5px/1 Cascadia Mono,Consolas,monospace" }, svg1);
+  el("line", { x1: xt0, x2: xt0, y1: 4, y2: H1 - 4, stroke: "#F59E0B", "stroke-width": 1.3, "stroke-dasharray": "3 2.5", opacity: 0.9 }, svg1);
+  const t0t = el("text", { x: xt0 + 6, y: 13, fill: "#FBBF24", style: "font:700 9.5px/1 Cascadia Mono,Consolas,monospace" }, svg1);
   t0t.textContent = d.is_real ? "CPI t0" : "Invert t0";
 
   const mkPath = arr => {
@@ -1566,10 +1559,9 @@ function buildHeroChart(idx) {
   };
   const dRef = mkPath(d.ref), dTri = mkPath(d.tri);
 
-  // Ribbon wherever tri < ref
-  const gGhost1 = el("g", { opacity: 0.20 }, svg1);
+  const gGhost1 = el("g", { opacity: 0.18 }, svg1);
   el("path", { d: dRef, fill: "none", stroke: "#64748B", "stroke-width": 1.3, "stroke-dasharray": "4 3" }, gGhost1);
-  el("path", { d: dTri, fill: "none", stroke: "#2DD4BF", "stroke-width": 2.0 }, gGhost1);
+  el("path", { d: dTri, fill: "none", stroke: "#34D399", "stroke-width": 2.0 }, gGhost1);
 
   const gLive1 = el("g", { "clip-path": "url(#hClip1)" }, svg1);
   let seg = [];
@@ -1586,18 +1578,18 @@ function buildHeroChart(idx) {
     else flushRib();
   }
   flushRib();
-  el("path", { d: dRef, fill: "none", stroke: "#94A3B8", "stroke-width": 1.3, "stroke-dasharray": "4 3" }, gLive1);
-  el("path", { d: dTri, fill: "none", stroke: "#2DD4BF", "stroke-width": 2.1, "stroke-linejoin": "round" }, gLive1);
+  el("path", { d: dRef, fill: "none", stroke: "#94A3B8", "stroke-width": 1.35, "stroke-dasharray": "4 3" }, gLive1);
+  el("path", { d: dTri, fill: "none", stroke: "#34D399", "stroke-width": 2.3, "stroke-linejoin": "round" }, gLive1);
 
   for (const p of (d.pins || [])) {
     const px = x(p.idx);
-    el("line", { x1: px, x2: px, y1: 3, y2: 11, stroke: "#5EEAD4", "stroke-width": 1.2 }, gLive1);
-    const pt = el("text", { x: px, y: 20, "text-anchor": "middle", fill: "#5EEAD4", style: "font:700 9px/1 Cascadia Mono,Consolas,monospace" }, gLive1);
+    el("line", { x1: px, x2: px, y1: 3, y2: 11, stroke: "#6EE7B7", "stroke-width": 1.2 }, gLive1);
+    const pt = el("text", { x: px, y: 20, "text-anchor": "middle", fill: "#6EE7B7", style: "font:700 9px/1 Cascadia Mono,Consolas,monospace" }, gLive1);
     pt.textContent = p.label;
   }
 
-  const curLine1 = el("line", { x1: x(curI), x2: x(curI), y1: 4, y2: H1 - 4, stroke: "#F8FAFC", "stroke-width": 1, opacity: 0.45 }, svg1);
-  const dot1 = el("circle", { r: 3.8, fill: "#2DD4BF", stroke: "#0B1220", "stroke-width": 1.6 }, svg1);
+  const curLine1 = el("line", { x1: x(curI), x2: x(curI), y1: 4, y2: H1 - 4, stroke: "#F8FAFC", "stroke-width": 1, opacity: 0.4 }, svg1);
+  const dot1 = el("circle", { r: 4.1, fill: "#34D399", stroke: "#0B111C", "stroke-width": 1.8 }, svg1);
 
   // Panel 2: 4-Head Stacked Wave
   const svg2 = $("monW");
@@ -1607,14 +1599,14 @@ function buildHeroChart(idx) {
   const defs2 = el("defs", {}, svg2);
   const cp2 = el("clipPath", { id: "hClip2" }, defs2);
   const clip2 = el("rect", { x: 0, y: 0, width: x(curI), height: H2 }, cp2);
-  const gGhost2 = el("g", { opacity: 0.18 }, svg2);
+  const gGhost2 = el("g", { opacity: 0.16 }, svg2);
   const gLive2 = el("g", { "clip-path": "url(#hClip2)" }, svg2);
 
   const layers = [
-    { k: "wc", fill: "#60A5FA", op: 0.65 },
-    { k: "ws", fill: "#F59E0B", op: 0.72 },
+    { k: "wc", fill: "#60A5FA", op: 0.68 },
+    { k: "ws", fill: "#F59E0B", op: 0.74 },
     { k: "wa", fill: "#14B8A6", op: 0.78 },
-    { k: "wd", fill: "#E11D48", op: 0.68 },
+    { k: "wd", fill: "#F43F5E", op: 0.68 },
   ];
   const cumPrev = new Float64Array(m);
   for (const lay of layers) {
@@ -1629,8 +1621,8 @@ function buildHeroChart(idx) {
     el("path", { d: pd, fill: lay.fill, "fill-opacity": lay.op }, gLive2);
     cumPrev.set(cumNext);
   }
-  el("line", { x1: xt0, x2: xt0, y1: 2, y2: H2 - 2, stroke: "#F59E0B", "stroke-width": 1.1, "stroke-dasharray": "3 2.5", opacity: 0.85 }, svg2);
-  const curLine2 = el("line", { x1: x(curI), x2: x(curI), y1: 2, y2: H2 - 2, stroke: "#F8FAFC", "stroke-width": 1, opacity: 0.45 }, svg2);
+  el("line", { x1: xt0, x2: xt0, y1: 2, y2: H2 - 2, stroke: "#F59E0B", "stroke-width": 1.15, "stroke-dasharray": "3 2.5", opacity: 0.9 }, svg2);
+  const curLine2 = el("line", { x1: x(curI), x2: x(curI), y1: 2, y2: H2 - 2, stroke: "#F8FAFC", "stroke-width": 1, opacity: 0.4 }, svg2);
 
   M = { d, m, x, y1, clip1, clip2, curLine1, curLine2, dot1, startI };
   updateHeroFrame();
@@ -1651,7 +1643,7 @@ function updateHeroFrame() {
     M.dot1.setAttribute("visibility", "visible");
   } else M.dot1.setAttribute("visibility", "hidden");
 
-  $("monClock").textContent = "t = " + fmtRel(M.d.t[i]);
+  $("monClock").textContent = fmtRel(M.d.t[i]);
   const heads = [
     ["Calm", M.d.wc[i] ?? 0, "#60A5FA"],
     ["Stressed", M.d.ws[i] ?? 0, "#FBBF24"],
@@ -1664,7 +1656,7 @@ function updateHeroFrame() {
 
   const mmv = M.d.mm[i] ?? 0;
   $("monMM").textContent = (mmv >= 0 ? "+" : "") + mmv.toFixed(1) + " bps";
-  $("monMM").style.color = mmv >= 0 ? "#2DD4BF" : "#FB7185";
+  $("monMM").style.color = mmv >= 0 ? "#34D399" : "#FB7185";
 }
 
 function setMonPlay(p) {
@@ -1672,9 +1664,7 @@ function setMonPlay(p) {
   $("monPlay").textContent = p ? "Pause" : "Play";
 }
 $("monPlay").onclick = () => setMonPlay(!monPlaying);
-$("monTabs").querySelectorAll("button").forEach(b => {
-  b.onclick = () => buildHeroChart(+b.dataset.i);
-});
+$("monTabs").querySelectorAll("button").forEach(b => { b.onclick = () => buildHeroChart(+b.dataset.i); });
 
 for (const sid of ["monErr", "monW"]) {
   const s = $(sid);
@@ -1697,10 +1687,7 @@ function tick(ts) {
       if (pauseAtEnd <= 0) curI = M.startI;
     } else {
       curI += dt * 7.5;
-      if (curI >= M.m - 1) {
-        curI = M.m - 1;
-        pauseAtEnd = 2.6;
-      }
+      if (curI >= M.m - 1) { curI = M.m - 1; pauseAtEnd = 2.6; }
       updateHeroFrame();
     }
   }
@@ -1718,52 +1705,35 @@ requestAnimationFrame(tick);
 
 
 def _render_index(items: list[dict]) -> str:
-    """Render bespoke architectural showcase cover page (100% offline, zero CDNs)."""
+    """Render uncluttered, modern dark-stage showcase cover page (100% offline, zero CDNs)."""
     by_id = {d["id"]: d for d in items}
     spot1 = by_id.get("real_cpi_2026-12-10_fresh", items[0])
     spot2 = by_id.get("unseen_invert", by_id.get("concept_invert", items[-1]))
 
     primary_items = [d for d in items if d.get("is_primary", True)]
     stress_items = [d for d in items if not d.get("is_primary", True)]
-    max_mm_prim = max([abs(d["summary"]["mm_saved_vs_fr"]) for d in primary_items] + [1.0])
-    max_mm_str = max([abs(d["summary"]["mm_saved_vs_fr"]) for d in stress_items] + [1.0])
 
-    def fmt_rows(subset: list[dict], scale_mm: float) -> str:
+    def fmt_rows(subset: list[dict]) -> str:
         out = []
         for d in subset:
             sm = d["summary"]
             if d["is_real"]:
-                c10 = f'<span class="{"pos" if sm["v4_10m_vs_fr"] <= 0 else "neg"}">{sm["v4_10m_vs_fr"]:+.4f}</span> <span class="dim">vs fr</span>'
-                c60 = f'<span class="{"pos" if sm["v4_60m_vs_fr"] <= 0 else "neg"}">{sm["v4_60m_vs_fr"]:+.4f}</span> <span class="dim">vs fr</span>'
+                c10 = f'<span class="{"pos" if sm["v4_10m_vs_fr"] <= 0 else "neg"}">{sm["v4_10m_vs_fr"]:+.4f}</span><span class="dim">vs fr</span>'
             else:
                 red10 = (1.0 - sm["v4_ex10"] / sm["fr_ex10"]) * 100.0 if sm["fr_ex10"] > 1e-6 else 0.0
-                red60 = (1.0 - sm["v4_ex60"] / sm["fr_ex60"]) * 100.0 if sm["fr_ex60"] > 1e-6 else 0.0
-                c10 = f'<span class="pos">{sm["v4_ex10"]:+.4f}</span> <span class="dim">({-red10:+.0f}%)</span>'
-                c60 = f'<span class="pos">{sm["v4_ex60"]:+.4f}</span> <span class="dim">({-red60:+.0f}%)</span>'
+                c10 = f'<span class="pos">{-red10:+.0f}%</span><span class="dim">extra LL</span>'
             mm_v = sm["mm_saved_vs_fr"]
             mm_cls = "pos" if mm_v >= 0 else "neg"
-            bar_w = min(100, int(round(abs(mm_v) / max(scale_mm, 1.0) * 100)))
-            bar_col = "var(--triage)" if mm_v >= 0 else "var(--defensive)"
-            mm_txt = (
-                f'<div class="bar-cell"><span class="{mm_cls}">{mm_v:+.1f} bps</span>'
-                f'<span class="mbar"><i style="width:{bar_w}%;background:{bar_col}"></i></span></div>'
-            )
             up_pct = sm["mm_uptime"] * 100.0
-            up_txt = (
-                f'<div class="bar-cell"><span class="muted">{up_pct:4.1f}%</span>'
-                f'<span class="mbar sm"><i style="width:{min(100, int(round(up_pct)))}%;background:var(--calm)"></i></span></div>'
-            )
-            spark = _mini_spark_svg(d, w=114, h=28, detailed=False)
+            spark = _mini_spark_svg(d, w=126, h=28, detailed=False)
             out.append(
                 f'<tr>'
-                f'<td class="ep-name"><a href="{d["id"]}.html">{d["short_title"]}</a></td>'
+                f'<td class="ep-name"><a href="{d["id"]}.html">{d["short_title"]}</a>'
+                f'<div class="ep-sub mono">{d["champ_label"]}</div></td>'
                 f'<td class="spark-cell">{spark}</td>'
-                f'<td class="mono muted">{d["champ_label"]}</td>'
                 f'<td class="mono">{c10}</td>'
-                f'<td class="mono">{c60}</td>'
-                f'<td class="mono">{mm_txt}</td>'
-                f'<td class="mono">{up_txt}</td>'
-                f'<td style="text-align:right"><a class="row-link" href="{d["id"]}.html">Open -&gt;</a></td>'
+                f'<td class="mono"><span class="{mm_cls}">{mm_v:+.1f} bps</span><span class="dim">{up_pct:.0f}% up</span></td>'
+                f'<td style="text-align:right"><a class="row-link" href="{d["id"]}.html">Replay -&gt;</a></td>'
                 f'</tr>'
             )
         return "\n".join(out)
@@ -1773,79 +1743,57 @@ def _render_index(items: list[dict]) -> str:
     s2_red10 = (1.0 - s2["v4_ex10"] / s2["fr_ex10"]) * 100.0 if s2.get("fr_ex10", 0) > 1e-6 else 0.0
     s2_red60 = (1.0 - s2["v4_ex60"] / s2["fr_ex60"]) * 100.0 if s2.get("fr_ex60", 0) > 1e-6 else 0.0
 
-    spark1 = _mini_spark_svg(spot1, w=460, h=58, detailed=True)
-    spark2 = _mini_spark_svg(spot2, w=460, h=58, detailed=True)
+    spark1 = _mini_spark_svg(spot1, w=480, h=64, detailed=True)
+    spark2 = _mini_spark_svg(spot2, w=480, h=64, detailed=True)
 
     demo_cards = f"""
     <article class="demo-card">
       <div>
-        <div class="demo-top">
-          <div class="demo-kicker">Demo 1 · Real macro shock</div>
-          <span class="demo-idx serif">01</span>
-        </div>
-        <h3 class="serif">{spot1["short_title"]}</h3>
-        <p>Fixed-Share Hedge rotates to the pre-event Stressed head seconds after the 13:30 UTC CPI release, cutting first-10m error and avoiding toxic fills while scheduled retraining and ARF degrade.</p>
+        <div class="demo-kicker mono">01 · REAL MACRO SHOCK</div>
+        <h3 class="disp">{spot1["short_title"]}</h3>
+        <p>Fixed-Share Hedge rotates to the pre-event Stressed head within seconds of the 13:30 UTC CPI release, avoiding toxic fills while scheduled retraining and ARF degrade.</p>
       </div>
-      <div class="demo-spark-box">
-        <div class="demo-spark-hdr mono"><span>TRIAGE v4 vs Frozen (5m delta)</span><span>teal fill = error saved</span></div>
-        {spark1}
-      </div>
-      <div class="mini-stats mono">
-        <div>
-          <div class="ms-lbl">First-10m vs frozen</div>
-          <div class="ms-val pos">{s1["v4_10m_vs_fr"]:+.4f}</div>
-        </div>
-        <div>
-          <div class="ms-lbl">MM saved vs frozen</div>
-          <div class="ms-val pos">{s1["mm_saved_vs_fr"]:+.1f} bps</div>
-        </div>
-        <div>
-          <div class="ms-lbl">Quoting uptime</div>
-          <div class="ms-val">{s1["mm_uptime"] * 100:.1f}%</div>
-        </div>
-      </div>
+      {spark1}
       <div class="demo-foot">
-        <span class="muted mono" style="font-size:11.5px">{spot1["champ_label"]}</span>
+        <div class="demo-pair-stats">
+          <div>
+            <div class="ds-lbl">First-10m vs frozen</div>
+            <div class="ds-val disp pos">{s1["v4_10m_vs_fr"]:+.4f}</div>
+          </div>
+          <div>
+            <div class="ds-lbl">MM adverse selection</div>
+            <div class="ds-val disp pos">{s1["mm_saved_vs_fr"]:+.1f} bps</div>
+          </div>
+        </div>
         <a class="cta" href="{spot1["id"]}.html">Open replay -&gt;</a>
       </div>
     </article>
 
     <article class="demo-card alt">
       <div>
-        <div class="demo-top">
-          <div class="demo-kicker">Demo 2 · Novel structural shift</div>
-          <span class="demo-idx serif">02</span>
-        </div>
-        <h3 class="serif">{spot2["short_title"]}</h3>
-        <p>The Defensive prior head shields the first 10 minutes while raw-surprise anti-anesthesia escalates through the fair shadow gate to L2/L3, lifting passive MM efficiency from 0.70x to 1.42x.</p>
+        <div class="demo-kicker mono">02 · NOVEL STRUCTURAL SHIFT</div>
+        <h3 class="disp">{spot2["short_title"]}</h3>
+        <p>Defensive shielding protects the first 10 minutes while raw-surprise anti-anesthesia escalates through the fair shadow gate to L2/L3, lifting MM efficiency from 0.70x to 1.42x.</p>
       </div>
-      <div class="demo-spark-box">
-        <div class="demo-spark-hdr mono"><span>Extra log loss vs Oracle</span><span>dashed = frozen · solid = v4</span></div>
-        {spark2}
-      </div>
-      <div class="mini-stats mono">
-        <div>
-          <div class="ms-lbl">First-10m / 60m cut</div>
-          <div class="ms-val pos">{-s2_red10:+.0f}% / {-s2_red60:+.0f}%</div>
-        </div>
-        <div>
-          <div class="ms-lbl">MM saved vs frozen</div>
-          <div class="ms-val pos">{s2["mm_saved_vs_fr"]:+.1f} bps</div>
-        </div>
-        <div>
-          <div class="ms-lbl">Quoting uptime</div>
-          <div class="ms-val">{s2["mm_uptime"] * 100:.1f}%</div>
-        </div>
-      </div>
+      {spark2}
       <div class="demo-foot">
-        <span class="muted mono" style="font-size:11.5px">{spot2["champ_label"]}</span>
+        <div class="demo-pair-stats">
+          <div>
+            <div class="ds-lbl">10m / 60m error cut</div>
+            <div class="ds-val disp pos">{-s2_red10:+.0f}% / {-s2_red60:+.0f}%</div>
+          </div>
+          <div>
+            <div class="ds-lbl">MM adverse selection</div>
+            <div class="ds-val disp pos">{s2["mm_saved_vs_fr"]:+.1f} bps</div>
+          </div>
+        </div>
         <a class="cta" href="{spot2["id"]}.html">Open replay -&gt;</a>
       </div>
     </article>"""
 
     hero_payload = [
-        _hero_preview_payload(spot1, "US CPI Dec 10 · 9d", "Real Binance CPI release"),
-        _hero_preview_payload(spot2, "Concept Inversion · Dec 1", "Unseen structural flip"),
+        _hero_preview_payload(spot1, "US CPI · Dec 10", "Real Binance CPI release"),
+        _hero_preview_payload(spot2, "Concept Flip · Dec 1", "Unseen structural flip"),
     ]
 
     html = _INDEX_HTML
@@ -1854,9 +1802,9 @@ def _render_index(items: list[dict]) -> str:
     html = html.replace("/*__ARCH_SVG__*/", _arch_diagram_svg())
     html = html.replace("/*__DEMO_CARDS__*/", demo_cards)
     html = html.replace("/*__N_PRIM__*/", str(len(primary_items)))
-    html = html.replace("/*__PRIM_ROWS__*/", fmt_rows(primary_items, max_mm_prim))
+    html = html.replace("/*__PRIM_ROWS__*/", fmt_rows(primary_items))
     html = html.replace("/*__N_STRESS__*/", str(len(stress_items)))
-    html = html.replace("/*__STRESS_ROWS__*/", fmt_rows(stress_items, max_mm_str))
+    html = html.replace("/*__STRESS_ROWS__*/", fmt_rows(stress_items))
     html = html.replace("/*__HERO_JSON__*/[]", json.dumps(hero_payload, separators=(",", ":")))
     return html
 

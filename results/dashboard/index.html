@@ -1,500 +1,499 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TRIAGE · Order Book Forecasting Under Regime Shifts</title>
 <style>
-:root, [data-theme="light"] {
-  --bg: #F3F1EC;
-  --bg-dot: #DFDBD0;
-  --surface: #FFFFFF;
-  --surface-subtle: #F8F7F4;
-  --masthead: #0B1220;
-  --masthead-card: #10192B;
-  --masthead-border: #1E2B42;
-  --masthead-text: #F8FAFC;
-  --masthead-muted: #94A3B8;
-  --border: #E4E0D7;
-  --border-strong: #CCC6B8;
-  --text: #0F172A;
-  --muted: #5A6475;
-  --dim: #94A3B8;
-  --triage: #0D7A6F;
-  --triage-bright: #0F9488;
-  --frozen: #8C96A8;
-  --calm: #5496D8;
-  --calm-ink: #1D4ED8;
-  --stressed: #E59824;
-  --stressed-ink: #B45309;
-  --adapted: #14A899;
-  --defensive: #D93855;
-  --defensive-ink: #BE123C;
-  --ink-btn: #0F172A;
-  --ink-btn-fg: #FFFFFF;
-  --bar-track: #ECE8DF;
-  --elev: 0 1px 2px rgba(15, 23, 42, 0.045), 0 8px 24px rgba(15, 23, 42, 0.04);
-}
-[data-theme="dark"] {
-  --bg: #0A0E15;
-  --bg-dot: #18202F;
-  --surface: #111722;
-  --surface-subtle: #161E2C;
-  --masthead: #070B12;
-  --masthead-card: #0D1422;
-  --masthead-border: #1D283C;
-  --masthead-text: #E6EDF3;
-  --masthead-muted: #8B949E;
-  --border: #202938;
-  --border-strong: #2F3C52;
-  --text: #E6EDF3;
-  --muted: #8B949E;
-  --dim: #636E7B;
-  --triage: #2DD4BF;
-  --triage-bright: #5EEAD4;
-  --frozen: #7D8590;
+:root, [data-theme="dark"] {
+  --bg: #06090F;
+  --bg-glow: radial-gradient(960px 520px at 50% -10%, rgba(16, 185, 129, 0.12), transparent 70%);
+  --surface: #0C121D;
+  --surface-2: #111927;
+  --surface-3: #182336;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+  --dim: #5E6E85;
+  --triage: #34D399;
+  --triage-solid: #10B981;
+  --frozen: #7B8AA3;
   --calm: #60A5FA;
   --calm-ink: #60A5FA;
   --stressed: #F59E0B;
   --stressed-ink: #FBBF24;
   --adapted: #14B8A6;
-  --defensive: #E11D48;
+  --defensive: #F43F5E;
   --defensive-ink: #FB7185;
-  --ink-btn: #E6EDF3;
-  --ink-btn-fg: #0A0E15;
-  --bar-track: #1F2837;
-  --elev: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 26px rgba(0, 0, 0, 0.28);
+  --hero-grad: linear-gradient(95deg, #FFFFFF 0%, #A7F3D0 55%, #34D399 100%);
+  --elev: 0 2px 4px rgba(0, 0, 0, 0.42), 0 18px 42px rgba(0, 0, 0, 0.36);
 }
+[data-theme="light"] {
+  --bg: #F8FAFC;
+  --bg-glow: radial-gradient(960px 480px at 50% -12%, rgba(5, 150, 105, 0.075), transparent 70%);
+  --surface: #FFFFFF;
+  --surface-2: #F8FAFC;
+  --surface-3: #F1F5F9;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text: #090D16;
+  --muted: #526075;
+  --dim: #94A3B8;
+  --triage: #059669;
+  --triage-solid: #059669;
+  --frozen: #94A3B8;
+  --calm: #3B82F6;
+  --calm-ink: #1D4ED8;
+  --stressed: #D97706;
+  --stressed-ink: #B45309;
+  --adapted: #0D9488;
+  --defensive: #E11D48;
+  --defensive-ink: #BE123C;
+  --hero-grad: linear-gradient(95deg, #090D16 0%, #0F766E 65%, #059669 100%);
+  --elev: 0 1px 3px rgba(15, 23, 42, 0.045), 0 14px 34px rgba(15, 23, 42, 0.055);
+}
+
 * { box-sizing: border-box; }
 body {
   margin: 0;
   background-color: var(--bg);
-  background-image: radial-gradient(var(--bg-dot) 0.85px, transparent 0.85px);
-  background-size: 18px 18px;
+  background-image: var(--bg-glow);
+  background-repeat: no-repeat;
   color: var(--text);
-  font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, sans-serif;
+  font: 14px/1.55 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-.serif { font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif; }
+.disp { font-family: "Bahnschrift", "Segoe UI Variable Display", "SF Pro Display", -apple-system, sans-serif; }
 .mono {
-  font-family: "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
+  font-family: "Cascadia Mono", "Ubuntu Sans Mono", "SF Mono", Consolas, ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Architectural Top Rule + Full-Bleed Obsidian Hero Stage ---------- */
-.accent-rule {
-  height: 3px;
-  background: linear-gradient(90deg, #0D9488 0%, #0D9488 68%, #D97706 100%);
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
-.hero-stage {
-  background-color: var(--masthead);
-  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 0.9px, transparent 0.9px);
-  background-size: 20px 20px;
-  color: var(--masthead-text);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.82); }
 }
-.hero-inner {
+@keyframes flowDash {
+  to { stroke-dashoffset: -28; }
+}
+.rise { animation: riseIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rise-2 { animation: riseIn 620ms 90ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rise-3 { animation: riseIn 640ms 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .rise-2, .rise-3 { animation: none; }
+}
+
+.wrap {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 0 32px 34px;
+  padding: 0 32px 68px;
 }
+
+/* ---------- Minimal Navigation ---------- */
 .topbar {
-  height: 56px;
+  height: 66px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
 }
 .brand {
   font-weight: 700;
-  font-size: 17px;
-  letter-spacing: 0.07em;
+  font-size: 19px;
+  letter-spacing: 0.1em;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  color: var(--masthead-text);
+  gap: 10px;
+  color: var(--text);
 }
 .brand-mark {
-  width: 8px;
-  height: 8px;
-  border-radius: 1.5px;
-  background: #14B8A6;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--triage-solid);
   transform: rotate(45deg);
   display: inline-block;
 }
-.top-right { display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: var(--masthead-muted); }
+.top-right { display: flex; align-items: center; gap: 18px; font-size: 12.5px; color: var(--muted); }
 .theme-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 5px;
-  padding: 4px 11px;
-  color: var(--masthead-text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 12px;
+  color: var(--text);
   font: 12px/1.2 inherit;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
 }
-.theme-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.theme-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
 
-.hero-grid {
+/* ---------- Asymmetric Cinematic Hero ---------- */
+.hero {
+  padding: 46px 0 44px;
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  gap: 34px;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: 44px;
   align-items: center;
 }
-.eyebrow {
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
   font-size: 11px;
   font-weight: 650;
-  color: #2DD4BF;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  margin-bottom: 10px;
+  color: var(--triage);
+  letter-spacing: 0.06em;
+  margin-bottom: 18px;
 }
-.hero-copy h1 {
-  margin: 0 0 14px;
-  font-size: 38px;
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--triage);
+  animation: livePulse 2s ease-in-out infinite;
+}
+.hero h1 {
+  margin: 0 0 16px;
+  font-size: 50px;
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.09;
-  color: #FFFFFF;
+  letter-spacing: -0.03em;
+  line-height: 1.03;
+  color: var(--text);
 }
-.hero-copy p {
-  margin: 0 0 22px;
-  font-size: 14.5px;
+.hl-grad {
+  background: var(--hero-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero p {
+  margin: 0 0 28px;
+  font-size: 15.5px;
   line-height: 1.6;
-  color: #CBD5E1;
-  max-width: 540px;
+  color: var(--muted);
+  max-width: 470px;
 }
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 11px;
-  margin-bottom: 22px;
-}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn-hero {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 10px 18px;
-  border-radius: 6px;
-  font-size: 13px;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 7px;
+  font-size: 13.5px;
   font-weight: 650;
   text-decoration: none;
-  transition: background 130ms ease, border-color 130ms ease, transform 90ms ease;
+  transition: transform 120ms ease, filter 140ms ease, background 140ms ease, border-color 140ms ease;
 }
-.btn-hero:active { transform: translateY(0.5px); }
+.btn-hero:hover { transform: translateY(-1px); }
 .btn-hero.primary {
-  background: #0D9488;
+  background: var(--triage-solid);
   color: #FFFFFF;
-  border: 1px solid #14B8A6;
+  border: 1px solid var(--triage-solid);
 }
-.btn-hero.primary:hover { background: #0F766E; }
+.btn-hero.primary:hover { filter: brightness(1.08); }
 .btn-hero.secondary {
-  background: rgba(255, 255, 255, 0.05);
-  color: #F8FAFC;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
 }
-.btn-hero.secondary:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.34); }
+.btn-hero.secondary:hover { background: var(--surface-3); }
 
-.proof-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  font-size: 11.5px;
-  color: var(--masthead-muted);
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-.proof-strip strong { color: #F8FAFC; font-weight: 650; }
-
-/* ---------- Interactive Real-Data Hero Monitor ---------- */
+/* ---------- Live Real-Data Preview Monitor ---------- */
 .monitor {
-  background: var(--masthead-card);
-  border: 1px solid var(--masthead-border);
-  border-radius: 8px;
+  background: #0B111C;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+  box-shadow: var(--elev);
+  color: #F8FAFC;
 }
 .mon-hdr {
-  padding: 9px 14px;
+  padding: 11px 16px;
   background: rgba(255, 255, 255, 0.025);
-  border-bottom: 1px solid var(--masthead-border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 .mon-tabs { display: inline-flex; gap: 4px; }
 .mon-tab {
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 4px;
-  padding: 4px 9px;
-  color: var(--masthead-muted);
-  font: 11.5px/1.2 inherit;
-  font-weight: 550;
+  border-radius: 6px;
+  padding: 5px 10px;
+  color: #94A3B8;
+  font: 12px/1.2 inherit;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
 }
 .mon-tab:hover { color: #F8FAFC; background: rgba(255, 255, 255, 0.06); }
 .mon-tab.on {
-  background: rgba(20, 184, 166, 0.16);
-  border-color: rgba(45, 212, 191, 0.45);
-  color: #5EEAD4;
-  font-weight: 650;
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #34D399;
 }
-.mon-ctrl { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; color: #E2E8F0; }
+.mon-ctrl { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; color: #E2E8F0; }
 .mon-play {
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #F8FAFC;
-  border-radius: 4px;
-  padding: 3px 8px;
+  border-radius: 5px;
+  padding: 3px 9px;
   font: 11px/1.2 inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 .mon-play:hover { background: rgba(255, 255, 255, 0.15); }
-.mon-body { padding: 10px 14px 8px; }
+.mon-body { padding: 12px 16px 10px; }
 .mon-lbl-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 10.5px;
-  color: var(--masthead-muted);
-  margin-bottom: 3px;
+  color: #94A3B8;
+  margin-bottom: 4px;
 }
-.mon-leg { display: inline-flex; gap: 10px; }
+.mon-leg { display: inline-flex; gap: 11px; }
 .mon-leg span { display: inline-flex; align-items: center; gap: 4px; }
-.mon-sw { width: 8px; height: 2px; display: inline-block; }
+.mon-sw { width: 9px; height: 2px; display: inline-block; }
 .mon-sw.sq { height: 7px; border-radius: 1.5px; }
 .mon-svg { display: block; width: 100%; cursor: crosshair; user-select: none; }
-.mon-div { height: 1px; background: var(--masthead-border); margin: 7px 0 6px; }
+.mon-div { height: 1px; background: rgba(255, 255, 255, 0.07); margin: 9px 0 8px; }
 .mon-foot {
-  padding: 9px 14px;
+  padding: 11px 16px;
   background: rgba(255, 255, 255, 0.025);
-  border-top: 1px solid var(--masthead-border);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
-.mon-metrics { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.mon-k { color: var(--masthead-muted); margin-right: 4px; }
-.mon-v { color: #2DD4BF; font-weight: 700; }
-.mon-v.amber { color: #FBBF24; }
-.mon-open {
-  color: #5EEAD4;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
+.mon-metrics { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.mon-k { color: #94A3B8; margin-right: 5px; }
+.mon-v { color: #34D399; font-weight: 700; }
+.mon-open { color: #34D399; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .mon-open:hover { text-decoration: underline; }
 
-/* ---------- Main Paper Content ---------- */
-.wrap {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 28px 32px 54px;
-}
-
-/* 4 Editorial Headline Metrics on Elevated Paper Strip */
-.headlines {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  box-shadow: var(--elev);
+/* ---------- Iconic Borderless Swiss KPI Strip ---------- */
+.kpi-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 20px 24px;
-  margin-bottom: 32px;
+  padding: 34px 0;
+  margin-bottom: 48px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
-.hl {
-  padding: 0 22px;
+.kpi {
+  padding: 0 26px;
   border-right: 1px solid var(--border);
 }
-.hl:first-child { padding-left: 0; }
-.hl:last-child { border-right: 0; padding-right: 0; }
-.hl-val {
-  font-size: 29px;
+.kpi:first-child { padding-left: 0; }
+.kpi:last-child { border-right: 0; padding-right: 0; }
+.kpi-val {
+  font-size: 42px;
   font-weight: 700;
-  color: var(--text);
   letter-spacing: -0.03em;
-  line-height: 1.08;
-}
-.hl-val.accent { color: var(--triage); }
-.hl-lbl { margin-top: 5px; font-size: 12.5px; font-weight: 650; color: var(--text); }
-.hl-sub { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
-
-/* Section Heading */
-.sec-title {
-  margin: 0 0 13px;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.sec-title h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  line-height: 1.02;
   color: var(--text);
 }
-.sec-sub { font-size: 12.5px; color: var(--muted); }
+.kpi-val.accent { color: var(--triage); }
+.kpi-lbl { margin-top: 8px; font-size: 13px; font-weight: 650; color: var(--text); }
+.kpi-sub { margin-top: 2px; font-size: 12px; color: var(--muted); }
 
-/* Bespoke Dual-Speed Architecture Card */
-.arch-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  box-shadow: var(--elev);
-  padding: 18px 20px 14px;
-  margin-bottom: 34px;
-  overflow-x: auto;
+/* ---------- Featured 2-Minute Demo Pair ---------- */
+.sec-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
 }
-.arch-svg { display: block; min-width: 780px; height: auto; }
-.svg-lane { font: 700 10.5px/1 "Cascadia Mono", Consolas, ui-monospace, monospace; letter-spacing: 0.05em; }
-.svg-kicker { font: 700 10px/1 "Cascadia Mono", Consolas, ui-monospace, monospace; letter-spacing: 0.04em; }
-.svg-title { font: 650 13.5px/1.2 "Segoe UI Variable Text", "Segoe UI", -apple-system, sans-serif; }
-.svg-sub { font: 500 11px/1.2 "Segoe UI Variable Text", "Segoe UI", -apple-system, sans-serif; }
-.svg-chip { font: 700 11px/1 "Cascadia Mono", Consolas, ui-monospace, monospace; }
-.svg-tag { font: 650 10px/1 "Cascadia Mono", Consolas, ui-monospace, monospace; }
+.sec-hdr h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.sec-sub { font-size: 13px; color: var(--muted); }
 
-/* Featured 2-Minute Live Demo Pair */
 .demo-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin-bottom: 34px;
+  gap: 24px;
+  margin-bottom: 52px;
 }
 .demo-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-top: 2.5px solid var(--triage);
-  border-radius: 7px;
+  border-radius: 11px;
   box-shadow: var(--elev);
-  padding: 22px 24px;
+  padding: 26px 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 15px;
-  transition: border-color 140ms ease, transform 140ms ease;
+  gap: 18px;
+  transition: border-color 150ms ease, transform 150ms ease;
 }
-.demo-card.alt { border-top-color: var(--calm); }
-.demo-card:hover { border-color: var(--border-strong); border-top-color: var(--triage); transform: translateY(-1px); }
-.demo-card.alt:hover { border-top-color: var(--calm); }
-.demo-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.demo-idx { font-size: 22px; font-weight: 700; color: var(--border-strong); line-height: 1; }
-.demo-kicker { font-size: 11.5px; font-weight: 650; color: var(--triage); margin-bottom: 4px; }
+.demo-card:hover { border-color: var(--triage); transform: translateY(-2px); }
+.demo-card.alt:hover { border-color: var(--calm); }
+.demo-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--triage);
+  margin-bottom: 6px;
+}
 .demo-card.alt .demo-kicker { color: var(--calm-ink); }
-.demo-card h3 { margin: 0 0 7px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; }
-.demo-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
-
-.demo-spark-box {
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 8px 10px 6px;
+.demo-card h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
-.demo-spark-hdr {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10.5px;
+.demo-card p {
+  margin: 0;
+  font-size: 13.5px;
   color: var(--muted);
-  margin-bottom: 4px;
+  line-height: 1.55;
 }
 .spark-svg { display: block; width: 100%; }
-
-.mini-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  padding-top: 13px;
+.demo-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
   border-top: 1px solid var(--border);
 }
-.ms-lbl { font-size: 11px; color: var(--muted); }
-.ms-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
-.demo-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.demo-pair-stats { display: flex; gap: 26px; }
+.ds-lbl { font-size: 11px; color: var(--muted); }
+.ds-val { font-size: 20px; font-weight: 700; margin-top: 1px; letter-spacing: -0.02em; }
 .cta {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 15px;
-  border-radius: 5px;
-  background: var(--ink-btn);
-  color: var(--ink-btn-fg);
+  padding: 8px 16px;
+  border-radius: 7px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 650;
   text-decoration: none;
-  transition: opacity 120ms ease;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
 }
-.cta:hover { opacity: 0.86; }
+.cta:hover { background: var(--triage-solid); border-color: var(--triage-solid); color: #FFFFFF; }
 
-/* Visual Evaluations Table */
-.tbl-card {
+/* ---------- Clean Tabbed Lower Showcase (Replays | Architecture) ---------- */
+.seg-tabs {
+  display: inline-flex;
+  padding: 3px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 7px;
-  box-shadow: var(--elev);
-  overflow-x: auto;
-  margin-bottom: 18px;
+  border-radius: 8px;
+  gap: 3px;
 }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.seg-tabs button {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 14px;
+  color: var(--muted);
+  font: 13px/1.2 inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.seg-tabs button:hover { color: var(--text); }
+.seg-tabs button.on { background: var(--surface-3); color: var(--text); }
+
+.filter-pills { display: inline-flex; gap: 6px; }
+.fpill {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 5px 12px;
+  color: var(--muted);
+  font: 12px/1.2 inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fpill:hover { color: var(--text); border-color: var(--border-strong); }
+.fpill.on { color: var(--triage); border-color: var(--triage); background: rgba(16, 185, 129, 0.10); }
+
+.panel-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  box-shadow: var(--elev);
+  overflow: hidden;
+}
+.panel-card.hidden { display: none; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 th {
   text-align: left;
-  padding: 10px 14px;
+  padding: 13px 20px;
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--muted);
-  background: var(--surface-subtle);
+  background: var(--surface-2);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 td {
-  padding: 9px 14px;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
   vertical-align: middle;
 }
 tr:last-child td { border-bottom: 0; }
-tbody tr:hover { background: var(--surface-subtle); }
-.ep-name a { color: var(--text); font-weight: 600; text-decoration: none; }
+tbody tr { transition: background 110ms ease; }
+tbody tr:hover { background: var(--surface-2); }
+tbody.hidden { display: none; }
+
+.ep-name a { color: var(--text); font-weight: 650; text-decoration: none; display: block; }
 .ep-name a:hover { color: var(--triage); }
-.spark-cell { width: 126px; }
-.spark-cell .spark-svg { width: 114px; height: 28px; }
+.ep-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+.spark-cell { width: 144px; }
+.spark-cell .spark-svg { width: 126px; height: 28px; }
 .row-link { color: var(--triage); font-size: 12.5px; font-weight: 650; text-decoration: none; }
 .row-link:hover { text-decoration: underline; }
-.pos { color: var(--triage); font-weight: 650; }
-.neg { color: var(--defensive-ink); font-weight: 650; }
-.muted { color: var(--muted); }
-.dim { color: var(--dim); font-size: 11.5px; }
+.pos { color: var(--triage); font-weight: 700; }
+.neg { color: var(--defensive-ink); font-weight: 700; }
+.dim { color: var(--dim); font-size: 11.5px; margin-left: 4px; }
 
-.bar-cell { display: flex; flex-direction: column; gap: 3px; }
-.mbar { width: 76px; height: 3px; background: var(--bar-track); border-radius: 2px; overflow: hidden; display: block; }
-.mbar.sm { width: 50px; }
-.mbar i { display: block; height: 100%; border-radius: 2px; }
-
-details.stress {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  box-shadow: var(--elev);
-  overflow: hidden;
-}
-details.stress summary {
-  padding: 12px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-  cursor: pointer;
-  user-select: none;
-}
-details.stress summary:hover { color: var(--text); }
-details.stress[open] summary { border-bottom: 1px solid var(--border); color: var(--text); }
+/* Architecture SVG */
+.arch-pad { padding: 26px 28px 22px; overflow-x: auto; }
+.arch-svg { display: block; min-width: 780px; height: auto; }
+.svg-lane { font: 700 10.5px/1 "Cascadia Mono", Consolas, monospace; letter-spacing: 0.06em; }
+.svg-kicker { font: 700 10px/1 "Cascadia Mono", Consolas, monospace; letter-spacing: 0.05em; }
+.svg-title { font: 700 14.5px/1.2 "Bahnschrift", "Segoe UI Variable Display", sans-serif; }
+.svg-sub { font: 500 11px/1.2 "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+.svg-chip { font: 700 11px/1 "Cascadia Mono", Consolas, monospace; }
+.svg-tag { font: 650 10px/1 "Cascadia Mono", Consolas, monospace; }
+.flow-fast { stroke-dasharray: 8 6; animation: flowDash 1.1s linear infinite; }
+.flow-loop { stroke-dasharray: 9 5; animation: flowDash 1.9s linear infinite; }
+.flow-loss { stroke-dasharray: 5 5; animation: flowDash 1.5s linear infinite; }
 
 footer {
-  margin-top: 28px;
-  padding-top: 14px;
+  margin-top: 38px;
+  padding-top: 18px;
   border-top: 1px solid var(--border);
   font-size: 12px;
   color: var(--muted);
@@ -505,120 +504,199 @@ footer {
 }
 
 @media (max-width: 980px) {
-  .hero-grid, .demo-grid { grid-template-columns: 1fr; }
-  .headlines { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .hl { border-right: 0; padding: 0; }
+  .hero, .demo-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 38px; }
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .kpi { border-right: 0; padding: 0; }
 }
 @media (max-width: 600px) {
-  .headlines { grid-template-columns: 1fr; }
+  .kpi-strip { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 <body>
-<div class="accent-rule"></div>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand disp"><span class="brand-mark"></span>TRIAGE</div>
+    <div class="top-right">
+      <span>Team Anvesha · IIT Bombay Finals 2026</span>
+      <button class="theme-btn" id="themeBtn" title="Toggle Dark / Light projector mode (L)">Light</button>
+    </div>
+  </header>
 
-<section class="hero-stage">
-  <div class="hero-inner">
-    <header class="topbar">
-      <div class="brand serif"><span class="brand-mark"></span>TRIAGE</div>
-      <div class="top-right">
-        <span>Team Anvesha · Perceptron Hackathon Finals 2026</span>
-        <button class="theme-btn" id="themeBtn" title="Toggle Dark / Light theme (L)">Dark</button>
-      </div>
-    </header>
-
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <div class="eyebrow mono">Theme 3 · Problem 4 · Binance &amp; Bybit BTCUSDT Perpetuals</div>
-        <h1 class="serif">Order book forecasting under regime shifts</h1>
-        <p>Sub-2ms 4-head Fixed-Share Online Hedge for instant macro-shock protection and calm rollback, coupled with an anti-anesthesia tiered slow path behind a fair shadow gate.</p>
-        <div class="hero-actions">
-          <a class="btn-hero primary" href="real_cpi_2026-12-10_fresh.html">Launch CPI live demo -&gt;</a>
-          <a class="btn-hero secondary" href="unseen_invert.html">Concept inversion -&gt;</a>
-        </div>
-        <div class="proof-strip mono">
-          <span><strong>11/11</strong> real macro shocks</span>
-          <span><strong>-80.7%</strong> 60m extra error</span>
-          <span><strong>1.75 ms</strong> 4-head p99</span>
-          <span><strong>100%</strong> offline terminal</span>
-        </div>
-      </div>
-
-      <!-- Interactive Live Real-Data Preview Monitor -->
-      <div class="monitor">
-        <div class="mon-hdr">
-          <div class="mon-tabs" id="monTabs">
-            <button class="mon-tab on" data-i="0">US CPI Dec 10 · 9d</button>
-            <button class="mon-tab" data-i="1">Concept Inversion · Dec 1</button>
-          </div>
-          <div class="mon-ctrl mono">
-            <span id="monClock">t = +00:00</span>
-            <button class="mon-play" id="monPlay">Pause</button>
-          </div>
-        </div>
-        <div class="mon-body">
-          <div class="mon-lbl-row">
-            <span id="monTopLbl">TRIAGE v4 vs Frozen (rolling 5m)</span>
-            <div class="mon-leg">
-              <span><i class="mon-sw" style="background:#2DD4BF"></i>v4</span>
-              <span><i class="mon-sw" style="background:#64748B"></i>Frozen</span>
-            </div>
-          </div>
-          <svg class="mon-svg" id="monErr" viewBox="0 0 460 112" height="112"></svg>
-          <div class="mon-div"></div>
-          <div class="mon-lbl-row">
-            <span>4-Head Fixed-Share Regime Allocation</span>
-            <div class="mon-leg">
-              <span><i class="mon-sw sq" style="background:#60A5FA"></i>C</span>
-              <span><i class="mon-sw sq" style="background:#F59E0B"></i>S</span>
-              <span><i class="mon-sw sq" style="background:#14B8A6"></i>A</span>
-              <span><i class="mon-sw sq" style="background:#E11D48"></i>D</span>
-            </div>
-          </div>
-          <svg class="mon-svg" id="monW" viewBox="0 0 460 64" height="64"></svg>
-        </div>
-        <div class="mon-foot mono">
-          <div class="mon-metrics">
-            <span><span class="mon-k">Head</span><span class="mon-v amber" id="monHead">--</span></span>
-            <span><span class="mon-k">MM</span><span class="mon-v" id="monMM">--</span></span>
-          </div>
-          <a class="mon-open" id="monOpen" href="real_cpi_2026-12-10_fresh.html">Open full terminal -&gt;</a>
-        </div>
+  <section class="hero">
+    <div class="rise">
+      <div class="live-pill mono"><span class="live-dot"></span>BINANCE &amp; BYBIT · 100 MS ORDER BOOK</div>
+      <h1 class="disp">Stay calibrated<br><span class="hl-grad">when the book breaks.</span></h1>
+      <p>Sub-2ms 4-head Fixed-Share Online Hedge paired with an anti-anesthesia tiered slow path and a fair shadow gate.</p>
+      <div class="hero-actions">
+        <a class="btn-hero primary" href="real_cpi_2026-12-10_fresh.html">Launch CPI shock demo -&gt;</a>
+        <a class="btn-hero secondary" href="unseen_invert.html">Concept inversion -&gt;</a>
       </div>
     </div>
-  </div>
-</section>
 
-<main class="wrap">
-  <section class="headlines">
-    <div class="hl">
-      <div class="hl-val mono accent">11 / 11</div>
-      <div class="hl-lbl">Real macro shocks won</div>
-      <div class="hl-sub">Binance &amp; Bybit, incl. fresh 1d, 8d, 9d champions</div>
-    </div>
-    <div class="hl">
-      <div class="hl-val mono">-80.7%</div>
-      <div class="hl-lbl">60m extra error cut</div>
-      <div class="hl-sub">-64.5% in first 10m (17x vs v2) on 28 held-out</div>
-    </div>
-    <div class="hl">
-      <div class="hl-val mono">-92.9%</div>
-      <div class="hl-lbl">Full L3 retrains cut</div>
-      <div class="hl-sub">6 retrains vs 84 scheduled · 3.8x faster recovery</div>
-    </div>
-    <div class="hl">
-      <div class="hl-val mono">1.75 ms</div>
-      <div class="hl-lbl">Idle 4-head fast-path p99</div>
-      <div class="hl-sub">0.40 ms inference · 5.6x faster than ARF</div>
+    <div class="monitor rise-2">
+      <div class="mon-hdr">
+        <div class="mon-tabs" id="monTabs">
+          <button class="mon-tab on" data-i="0">US CPI · Dec 10</button>
+          <button class="mon-tab" data-i="1">Concept Flip · Dec 1</button>
+        </div>
+        <div class="mon-ctrl mono">
+          <span id="monClock">+00:00</span>
+          <button class="mon-play" id="monPlay">Pause</button>
+        </div>
+      </div>
+      <div class="mon-body">
+        <div class="mon-lbl-row">
+          <span id="monTopLbl">TRIAGE v4 vs Frozen</span>
+          <div class="mon-leg">
+            <span><i class="mon-sw" style="background:#34D399"></i>v4</span>
+            <span><i class="mon-sw" style="background:#64748B"></i>Frozen</span>
+          </div>
+        </div>
+        <svg class="mon-svg" id="monErr" viewBox="0 0 460 124" height="124"></svg>
+        <div class="mon-div"></div>
+        <div class="mon-lbl-row">
+          <span>4-Head Regime Allocation</span>
+          <div class="mon-leg">
+            <span><i class="mon-sw sq" style="background:#60A5FA"></i>Calm</span>
+            <span><i class="mon-sw sq" style="background:#F59E0B"></i>Stressed</span>
+            <span><i class="mon-sw sq" style="background:#14B8A6"></i>Adapted</span>
+            <span><i class="mon-sw sq" style="background:#F43F5E"></i>Def</span>
+          </div>
+        </div>
+        <svg class="mon-svg" id="monW" viewBox="0 0 460 66" height="66"></svg>
+      </div>
+      <div class="mon-foot mono">
+        <div class="mon-metrics">
+          <span><span class="mon-k">Head</span><span class="mon-v" id="monHead">--</span></span>
+          <span><span class="mon-k">MM</span><span class="mon-v" id="monMM">--</span></span>
+        </div>
+        <a class="mon-open" id="monOpen" href="real_cpi_2026-12-10_fresh.html">Open terminal -&gt;</a>
+      </div>
     </div>
   </section>
 
-  <div class="sec-title">
-    <h2 class="serif">Dual-speed system architecture</h2>
-    <span class="sec-sub">Sub-2ms synchronous Hedge hot path decoupled from matured-label tiered adaptation</span>
+  <section class="kpi-strip rise-3">
+    <div class="kpi">
+      <div class="kpi-val disp accent" data-count="11" data-fmt="11 / 11">11 / 11</div>
+      <div class="kpi-lbl">Real macro shocks won</div>
+      <div class="kpi-sub">Binance &amp; Bybit, fresh 1d–9d champions</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val disp" data-count="-80.7" data-fmt="-80.7%">-80.7%</div>
+      <div class="kpi-lbl">60m extra error cut</div>
+      <div class="kpi-sub">-64.5% first 10m (17x vs v2) on 28 held-out</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val disp" data-count="-92.9" data-fmt="-92.9%">-92.9%</div>
+      <div class="kpi-lbl">Full L3 retrains cut</div>
+      <div class="kpi-sub">6 retrains vs 84 scheduled · 3.8x faster</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val disp" data-count="1.75" data-fmt="1.75 ms">1.75 ms</div>
+      <div class="kpi-lbl">Idle 4-head p99 latency</div>
+      <div class="kpi-sub">0.40 ms inference · 5.6x faster than ARF</div>
+    </div>
+  </section>
+
+  <div class="sec-hdr">
+    <h2 class="disp">Featured 2-minute live demo pair</h2>
+    <span class="sec-sub">Fast transient shock protection paired with novel structural relearning</span>
   </div>
-  <section class="arch-card">
-    <svg class="arch-svg" viewBox="0 0 1080 238" width="100%" role="img" aria-label="TRIAGE v4 Dual-Speed Architecture">
+  <section class="demo-grid">
+    
+    <article class="demo-card">
+      <div>
+        <div class="demo-kicker mono">01 · REAL MACRO SHOCK</div>
+        <h3 class="disp">Binance US CPI (10 Dec · Fresh 9d)</h3>
+        <p>Fixed-Share Hedge rotates to the pre-event Stressed head within seconds of the 13:30 UTC CPI release, avoiding toxic fills while scheduled retraining and ARF degrade.</p>
+      </div>
+      <svg class="spark-svg" width="480" height="64" viewBox="0 0 480 64" preserveAspectRatio="none" aria-hidden="true"><line x1="4.0" x2="476.0" y1="15.7" y2="15.7" stroke="var(--border-strong)" stroke-width="0.9"/><text x="196.8" y="11" fill="var(--stressed)" style="font:650 9.5px/1 Cascadia Mono,Consolas,monospace">t0</text><line x1="192.8" x2="192.8" y1="2" y2="62" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M4.0,15.7L9.4,15.7L14.8,15.7L20.2,15.7L25.6,15.7L31.1,15.7L36.5,15.7L41.9,15.7L47.4,15.7L52.8,15.7L58.2,15.7L63.6,15.7L69.1,15.7L74.5,15.7L79.9,15.7L85.4,15.7L90.8,15.7L96.2,15.7L101.6,15.7L107.1,15.7L112.5,15.7L117.9,15.7L123.3,15.7L128.7,15.7L134.1,15.7L139.6,15.7L145.0,15.7L150.4,15.7L155.9,15.7L161.3,15.7L166.7,15.7L172.1,15.7L177.6,15.7L177.6,16.1L172.1,15.9L166.7,16.7L161.3,17.3L155.9,17.4L150.4,17.1L145.0,16.8L139.6,16.5L134.1,16.7L128.7,17.3L123.3,16.5L117.9,16.3L112.5,19.2L107.1,19.7L101.6,19.9L96.2,22.2L90.8,19.5L85.4,18.5L79.9,19.0L74.5,17.9L69.1,17.4L63.6,16.6L58.2,16.6L52.8,16.8L47.4,17.6L41.9,18.1L36.5,18.9L31.1,18.4L25.6,18.5L20.2,17.6L14.8,15.8L9.4,15.8L4.0,15.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M188.4,15.7L193.9,15.7L199.3,15.7L204.7,15.7L210.1,15.7L215.6,15.7L221.0,15.7L226.4,15.7L231.9,15.7L237.3,15.7L242.6,15.7L248.1,15.7L248.1,17.5L242.6,20.2L237.3,32.4L231.9,47.2L226.4,52.1L221.0,53.0L215.6,42.1L210.1,26.0L204.7,19.7L199.3,17.8L193.9,16.3L188.4,15.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M258.9,15.7L264.4,15.7L269.8,15.7L275.2,15.7L280.6,15.7L286.1,15.7L291.5,15.7L296.9,15.7L302.4,15.7L307.8,15.7L313.2,15.7L318.6,15.7L324.1,15.7L329.5,15.7L334.9,15.7L340.4,15.7L345.8,15.7L351.2,15.7L356.6,15.7L362.0,15.7L367.4,15.7L372.9,15.7L378.3,15.7L383.7,15.7L389.1,15.7L394.6,15.7L400.0,15.7L405.4,15.7L410.9,15.7L416.3,15.7L421.7,15.7L427.1,15.7L432.6,15.7L438.0,15.7L443.4,15.7L448.9,15.7L448.9,16.8L443.4,18.3L438.0,19.6L432.6,21.6L427.1,21.2L421.7,18.3L416.3,17.9L410.9,16.1L405.4,16.0L400.0,15.9L394.6,16.2L389.1,17.1L383.7,15.9L378.3,16.4L372.9,18.2L367.4,18.9L362.0,19.9L356.6,21.4L351.2,21.8L345.8,18.1L340.4,19.2L334.9,16.8L329.5,17.0L324.1,17.1L318.6,17.2L313.2,16.6L307.8,17.7L302.4,17.1L296.9,17.3L291.5,17.1L286.1,17.0L280.6,17.0L275.2,17.0L269.8,17.2L264.4,16.9L258.9,16.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M4.0,15.7L9.4,15.7L14.8,15.7L20.2,15.7L25.6,15.7L31.1,15.7L36.5,15.7L41.9,15.7L47.4,15.7L52.8,15.7L58.2,15.7L63.6,15.7L69.1,15.7L74.5,15.7L79.9,15.7L85.4,15.7L90.8,15.7L96.2,15.7L101.6,15.7L107.1,15.7L112.5,15.7L117.9,15.7L123.3,15.7L128.7,15.7L134.1,15.7L139.6,15.7L145.0,15.7L150.4,15.7L155.9,15.7L161.3,15.7L166.7,15.7L172.1,15.7L177.6,15.7L183.0,15.7L188.4,15.7L193.9,15.7L199.3,15.7L204.7,15.7L210.1,15.7L215.6,15.7L221.0,15.7L226.4,15.7L231.9,15.7L237.3,15.7L242.6,15.7L248.1,15.7L253.5,15.7L258.9,15.7L264.4,15.7L269.8,15.7L275.2,15.7L280.6,15.7L286.1,15.7L291.5,15.7L296.9,15.7L302.4,15.7L307.8,15.7L313.2,15.7L318.6,15.7L324.1,15.7L329.5,15.7L334.9,15.7L340.4,15.7L345.8,15.7L351.2,15.7L356.6,15.7L362.0,15.7L367.4,15.7L372.9,15.7L378.3,15.7L383.7,15.7L389.1,15.7L394.6,15.7L400.0,15.7L405.4,15.7L410.9,15.7L416.3,15.7L421.7,15.7L427.1,15.7L432.6,15.7L438.0,15.7L443.4,15.7L448.9,15.7L454.3,15.7L459.7,15.7L465.1,15.7L470.6,15.7L476.0,15.7" fill="none" stroke="var(--frozen)" stroke-width="1.25" stroke-dasharray="3 2.5"/><path d="M4.0,15.9L9.4,15.8L14.8,15.8L20.2,17.6L25.6,18.5L31.1,18.4L36.5,18.9L41.9,18.1L47.4,17.6L52.8,16.8L58.2,16.6L63.6,16.6L69.1,17.4L74.5,17.9L79.9,19.0L85.4,18.5L90.8,19.5L96.2,22.2L101.6,19.9L107.1,19.7L112.5,19.2L117.9,16.3L123.3,16.5L128.7,17.3L134.1,16.7L139.6,16.5L145.0,16.8L150.4,17.1L155.9,17.4L161.3,17.3L166.7,16.7L172.1,15.9L177.6,16.1L183.0,15.6L188.4,15.9L193.9,16.3L199.3,17.8L204.7,19.7L210.1,26.0L215.6,42.1L221.0,53.0L226.4,52.1L231.9,47.2L237.3,32.4L242.6,20.2L248.1,17.5L253.5,15.6L258.9,16.8L264.4,16.9L269.8,17.2L275.2,17.0L280.6,17.0L286.1,17.0L291.5,17.1L296.9,17.3L302.4,17.1L307.8,17.7L313.2,16.6L318.6,17.2L324.1,17.1L329.5,17.0L334.9,16.8L340.4,19.2L345.8,18.1L351.2,21.8L356.6,21.4L362.0,19.9L367.4,18.9L372.9,18.2L378.3,16.4L383.7,15.9L389.1,17.1L394.6,16.2L400.0,15.9L405.4,16.0L410.9,16.1L416.3,17.9L421.7,18.3L427.1,21.2L432.6,21.6L438.0,19.6L443.4,18.3L448.9,16.8L454.3,15.6L459.7,15.4L465.1,15.3L470.6,15.4L476.0,16.0" fill="none" stroke="var(--triage)" stroke-width="1.9" stroke-linejoin="round"/><circle cx="476.0" cy="16.0" r="2.8" fill="var(--triage)"/></svg>
+      <div class="demo-foot">
+        <div class="demo-pair-stats">
+          <div>
+            <div class="ds-lbl">First-10m vs frozen</div>
+            <div class="ds-val disp pos">-0.0499</div>
+          </div>
+          <div>
+            <div class="ds-lbl">MM adverse selection</div>
+            <div class="ds-val disp pos">+609.5 bps</div>
+          </div>
+        </div>
+        <a class="cta" href="real_cpi_2026-12-10_fresh.html">Open replay -&gt;</a>
+      </div>
+    </article>
+
+    <article class="demo-card alt">
+      <div>
+        <div class="demo-kicker mono">02 · NOVEL STRUCTURAL SHIFT</div>
+        <h3 class="disp">Unseen concept inversion (Dec 1)</h3>
+        <p>Defensive shielding protects the first 10 minutes while raw-surprise anti-anesthesia escalates through the fair shadow gate to L2/L3, lifting MM efficiency from 0.70x to 1.42x.</p>
+      </div>
+      <svg class="spark-svg" width="480" height="64" viewBox="0 0 480 64" preserveAspectRatio="none" aria-hidden="true"><line x1="4.0" x2="476.0" y1="51.4" y2="51.4" stroke="var(--border-strong)" stroke-width="0.9"/><text x="196.8" y="11" fill="var(--stressed)" style="font:650 9.5px/1 Cascadia Mono,Consolas,monospace">t0</text><line x1="192.8" x2="192.8" y1="2" y2="62" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M74.5,51.4L79.9,51.4L79.9,51.6L74.5,51.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M107.1,51.4L112.5,51.4L117.9,51.4L123.3,51.4L128.7,51.4L128.7,51.5L123.3,51.5L117.9,51.7L112.5,51.5L107.1,51.5Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M155.9,51.4L161.3,51.4L166.7,51.4L172.1,51.4L177.6,51.4L183.0,51.4L188.4,51.4L193.9,50.9L199.3,47.5L204.7,44.5L210.1,39.6L215.6,35.0L221.0,31.9L226.4,28.4L231.9,19.6L237.3,14.9L242.6,11.8L248.1,11.9L253.5,15.8L258.9,23.1L264.4,26.8L269.8,29.1L275.2,29.9L280.6,25.8L286.1,20.6L291.5,21.0L296.9,27.3L302.4,28.4L307.8,32.1L313.2,27.9L318.6,26.2L324.1,22.9L329.5,19.9L334.9,26.8L340.4,29.8L345.8,28.6L351.2,30.8L356.6,25.7L362.0,22.8L367.4,22.0L372.9,20.4L378.3,23.9L383.7,26.8L389.1,30.3L394.6,32.0L400.0,30.5L405.4,29.8L410.9,30.3L416.3,28.2L421.7,31.0L427.1,30.0L432.6,27.7L438.0,29.0L443.4,30.2L448.9,26.6L454.3,33.0L459.7,29.5L465.1,27.8L470.6,26.2L476.0,28.4L476.0,48.4L470.6,49.4L465.1,49.6L459.7,49.5L454.3,50.1L448.9,49.7L443.4,49.2L438.0,49.1L432.6,49.5L427.1,50.4L421.7,49.4L416.3,49.5L410.9,48.4L405.4,48.4L400.0,48.6L394.6,48.9L389.1,49.6L383.7,49.4L378.3,49.0L372.9,48.8L367.4,49.1L362.0,49.0L356.6,48.9L351.2,49.8L345.8,49.4L340.4,49.9L334.9,49.7L329.5,49.3L324.1,49.8L318.6,50.1L313.2,50.3L307.8,50.7L302.4,50.3L296.9,50.1L291.5,49.4L286.1,49.2L280.6,49.5L275.2,49.6L269.8,47.2L264.4,43.7L258.9,41.1L253.5,37.5L248.1,36.8L242.6,37.3L237.3,38.4L231.9,41.0L226.4,43.5L221.0,43.2L215.6,43.0L210.1,45.1L204.7,46.7L199.3,48.7L193.9,52.1L188.4,52.4L183.0,53.0L177.6,52.7L172.1,52.6L166.7,52.4L161.3,51.9L155.9,51.6Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M4.0,51.4L9.4,51.4L14.8,51.4L20.2,51.4L25.6,51.4L31.1,51.4L36.5,51.4L41.9,51.4L47.4,51.4L52.8,51.4L58.2,51.4L63.6,51.4L69.1,51.4L74.5,51.4L79.9,51.4L85.4,51.4L90.8,51.4L96.2,51.4L101.6,51.4L107.1,51.4L112.5,51.4L117.9,51.4L123.3,51.4L128.7,51.4L134.1,51.4L139.6,51.4L145.0,51.4L150.4,51.4L155.9,51.4L161.3,51.4L166.7,51.4L172.1,51.4L177.6,51.4L183.0,51.4L188.4,51.4L193.9,50.9L199.3,47.5L204.7,44.5L210.1,39.6L215.6,35.0L221.0,31.9L226.4,28.4L231.9,19.6L237.3,14.9L242.6,11.8L248.1,11.9L253.5,15.8L258.9,23.1L264.4,26.8L269.8,29.1L275.2,29.9L280.6,25.8L286.1,20.6L291.5,21.0L296.9,27.3L302.4,28.4L307.8,32.1L313.2,27.9L318.6,26.2L324.1,22.9L329.5,19.9L334.9,26.8L340.4,29.8L345.8,28.6L351.2,30.8L356.6,25.7L362.0,22.8L367.4,22.0L372.9,20.4L378.3,23.9L383.7,26.8L389.1,30.3L394.6,32.0L400.0,30.5L405.4,29.8L410.9,30.3L416.3,28.2L421.7,31.0L427.1,30.0L432.6,27.7L438.0,29.0L443.4,30.2L448.9,26.6L454.3,33.0L459.7,29.5L465.1,27.8L470.6,26.2L476.0,28.4" fill="none" stroke="var(--frozen)" stroke-width="1.25" stroke-dasharray="3 2.5"/><path d="M4.0,51.4L9.4,51.4L14.8,51.4L20.2,51.4L25.6,51.5L31.1,51.3L36.5,51.4L41.9,51.4L47.4,51.2L52.8,51.3L58.2,51.2L63.6,51.4L69.1,51.4L74.5,51.9L79.9,51.6L85.4,51.4L90.8,51.4L96.2,51.2L101.6,51.4L107.1,51.5L112.5,51.5L117.9,51.7L123.3,51.5L128.7,51.5L134.1,51.0L139.6,50.9L145.0,51.0L150.4,51.3L155.9,51.6L161.3,51.9L166.7,52.4L172.1,52.6L177.6,52.7L183.0,53.0L188.4,52.4L193.9,52.1L199.3,48.7L204.7,46.7L210.1,45.1L215.6,43.0L221.0,43.2L226.4,43.5L231.9,41.0L237.3,38.4L242.6,37.3L248.1,36.8L253.5,37.5L258.9,41.1L264.4,43.7L269.8,47.2L275.2,49.6L280.6,49.5L286.1,49.2L291.5,49.4L296.9,50.1L302.4,50.3L307.8,50.7L313.2,50.3L318.6,50.1L324.1,49.8L329.5,49.3L334.9,49.7L340.4,49.9L345.8,49.4L351.2,49.8L356.6,48.9L362.0,49.0L367.4,49.1L372.9,48.8L378.3,49.0L383.7,49.4L389.1,49.6L394.6,48.9L400.0,48.6L405.4,48.4L410.9,48.4L416.3,49.5L421.7,49.4L427.1,50.4L432.6,49.5L438.0,49.1L443.4,49.2L448.9,49.7L454.3,50.1L459.7,49.5L465.1,49.6L470.6,49.4L476.0,48.4" fill="none" stroke="var(--triage)" stroke-width="1.9" stroke-linejoin="round"/><circle cx="476.0" cy="48.4" r="2.8" fill="var(--triage)"/></svg>
+      <div class="demo-foot">
+        <div class="demo-pair-stats">
+          <div>
+            <div class="ds-lbl">10m / 60m error cut</div>
+            <div class="ds-val disp pos">-59% / -84%</div>
+          </div>
+          <div>
+            <div class="ds-lbl">MM adverse selection</div>
+            <div class="ds-val disp pos">+239.9 bps</div>
+          </div>
+        </div>
+        <a class="cta" href="unseen_invert.html">Open replay -&gt;</a>
+      </div>
+    </article>
+  </section>
+
+  <div class="sec-hdr">
+    <div class="seg-tabs" id="mainTabs">
+      <button data-t="replays" class="on">All 12 replays</button>
+      <button data-t="arch">System architecture</button>
+    </div>
+    <div class="filter-pills" id="epFilter">
+      <button class="fpill on" data-f="primary">Primary (7)</button>
+      <button class="fpill" data-f="stress">Stress tests (5)</button>
+    </div>
+  </div>
+
+  <section class="panel-card" id="panelReplays">
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Episode</th>
+            <th>Trajectory</th>
+            <th>First-10m</th>
+            <th>MM saved vs frozen</th>
+            <th style="text-align:right"></th>
+          </tr>
+        </thead>
+        <tbody id="tbPrimary">
+          <tr><td class="ep-name"><a href="real_cpi_2026-12-10_fresh.html">Binance US CPI (10 Dec · Fresh 9d)</a><div class="ep-sub mono">lgbm_2026-12-01 (9d)</div></td><td class="spark-cell"><svg class="spark-svg" width="126" height="28" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true"><line x1="50.8" x2="50.8" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M6.1,7.2L8.2,7.2L10.3,7.2L12.3,7.2L14.4,7.2L16.5,7.2L18.5,7.2L20.6,7.2L22.7,7.2L24.7,7.2L26.8,7.2L28.9,7.2L30.9,7.2L33.0,7.2L35.1,7.2L37.1,7.2L39.2,7.2L41.3,7.2L43.3,7.2L45.4,7.2L47.5,7.2L49.5,7.2L51.6,7.2L53.7,7.2L55.7,7.2L57.8,7.2L59.9,7.2L62.0,7.2L64.0,7.2L66.1,7.2L68.2,7.2L70.2,7.2L72.3,7.2L74.4,7.2L76.4,7.2L78.5,7.2L80.6,7.2L82.6,7.2L84.7,7.2L86.8,7.2L88.8,7.2L90.9,7.2L93.0,7.2L95.0,7.2L97.1,7.2L99.2,7.2L101.2,7.2L103.3,7.2L105.4,7.2L107.4,7.2L109.5,7.2L111.6,7.2L113.6,7.2L115.7,7.2L117.8,7.2L117.8,7.3L115.7,8.5L113.6,9.0L111.6,9.7L109.5,8.5L107.4,7.9L105.4,7.3L103.3,7.4L101.2,7.8L99.2,7.4L97.1,8.6L95.0,8.2L93.0,9.7L90.9,8.7L88.8,9.0L86.8,7.6L84.7,8.0L82.6,7.7L80.6,8.4L78.5,8.0L76.4,8.0L74.4,7.5L72.3,7.9L70.2,8.0L68.2,7.6L66.1,7.5L64.0,9.1L62.0,17.2L59.9,22.9L57.8,22.4L55.7,14.3L53.7,8.8L51.6,7.6L49.5,7.3L47.5,7.6L45.4,7.3L43.3,7.7L41.3,8.0L39.2,8.0L37.1,7.7L35.1,7.6L33.0,7.7L30.9,8.4L28.9,9.3L26.8,9.4L24.7,9.2L22.7,8.7L20.6,8.7L18.5,7.9L16.5,7.8L14.4,7.8L12.3,8.1L10.3,8.8L8.2,8.7L6.1,8.1Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,7.2L4.1,7.2L6.1,7.2L8.2,7.2L10.3,7.2L12.3,7.2L14.4,7.2L16.5,7.2L18.5,7.2L20.6,7.2L22.7,7.2L24.7,7.2L26.8,7.2L28.9,7.2L30.9,7.2L33.0,7.2L35.1,7.2L37.1,7.2L39.2,7.2L41.3,7.2L43.3,7.2L45.4,7.2L47.5,7.2L49.5,7.2L51.6,7.2L53.7,7.2L55.7,7.2L57.8,7.2L59.9,7.2L62.0,7.2L64.0,7.2L66.1,7.2L68.2,7.2L70.2,7.2L72.3,7.2L74.4,7.2L76.4,7.2L78.5,7.2L80.6,7.2L82.6,7.2L84.7,7.2L86.8,7.2L88.8,7.2L90.9,7.2L93.0,7.2L95.0,7.2L97.1,7.2L99.2,7.2L101.2,7.2L103.3,7.2L105.4,7.2L107.4,7.2L109.5,7.2L111.6,7.2L113.6,7.2L115.7,7.2L117.8,7.2L119.9,7.2L121.9,7.2L124.0,7.2" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,7.3L4.1,7.0L6.1,8.1L8.2,8.7L10.3,8.8L12.3,8.1L14.4,7.8L16.5,7.8L18.5,7.9L20.6,8.7L22.7,8.7L24.7,9.2L26.8,9.4L28.9,9.3L30.9,8.4L33.0,7.7L35.1,7.6L37.1,7.7L39.2,8.0L41.3,8.0L43.3,7.7L45.4,7.3L47.5,7.6L49.5,7.3L51.6,7.6L53.7,8.8L55.7,14.3L57.8,22.4L59.9,22.9L62.0,17.2L64.0,9.1L66.1,7.5L68.2,7.6L70.2,8.0L72.3,7.9L74.4,7.5L76.4,8.0L78.5,8.0L80.6,8.4L82.6,7.7L84.7,8.0L86.8,7.6L88.8,9.0L90.9,8.7L93.0,9.7L95.0,8.2L97.1,8.6L99.2,7.4L101.2,7.8L103.3,7.4L105.4,7.3L107.4,7.9L109.5,8.5L111.6,9.7L113.6,9.0L115.7,8.5L117.8,7.3L119.9,6.9L121.9,7.2L124.0,7.4" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124.0" cy="7.4" r="2.0" fill="var(--triage)"/></svg></td><td class="mono"><span class="pos">-0.0499</span><span class="dim">vs fr</span></td><td class="mono"><span class="pos">+609.5 bps</span><span class="dim">52% up</span></td><td style="text-align:right"><a class="row-link" href="real_cpi_2026-12-10_fresh.html">Replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="real_bybit_cpi_2026-12-10_1d.html">Bybit US CPI (10 Dec · Fresh 1d)</a><div class="ep-sub mono">bybit_2026-12-09 (1d)</div></td><td class="spark-cell"><svg class="spark-svg" width="126" height="28" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true"><line x1="50.8" x2="50.8" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M2.0,12.0L4.1,12.0L6.1,12.0L6.1,16.7L4.1,19.4L2.0,22.1Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M12.3,12.0L14.4,12.0L16.5,12.0L16.5,15.4L14.4,16.3L12.3,15.0Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M22.7,12.0L24.7,12.0L26.8,12.0L28.9,12.0L28.9,12.7L26.8,12.2L24.7,12.6L22.7,12.2Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M43.3,12.0L45.4,12.0L47.5,12.0L47.5,12.4L45.4,12.4L43.3,12.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M51.6,12.0L53.7,12.0L55.7,12.0L57.8,12.0L59.9,12.0L62.0,12.0L62.0,16.0L59.9,16.2L57.8,22.1L55.7,22.3L53.7,22.9L51.6,15.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M72.3,12.0L74.4,12.0L76.4,12.0L78.5,12.0L80.6,12.0L80.6,15.6L78.5,17.4L76.4,19.2L74.4,13.8L72.3,12.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M90.9,12.0L93.0,12.0L95.0,12.0L97.1,12.0L97.1,13.7L95.0,14.2L93.0,14.8L90.9,12.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M101.2,12.0L103.3,12.0L103.3,12.6L101.2,12.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M107.4,12.0L109.5,12.0L111.6,12.0L113.6,12.0L115.7,12.0L117.8,12.0L119.9,12.0L121.9,12.0L121.9,13.9L119.9,13.6L117.8,14.2L115.7,16.1L113.6,15.4L111.6,19.2L109.5,15.2L107.4,14.2Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,12.0L4.1,12.0L6.1,12.0L8.2,12.0L10.3,12.0L12.3,12.0L14.4,12.0L16.5,12.0L18.5,12.0L20.6,12.0L22.7,12.0L24.7,12.0L26.8,12.0L28.9,12.0L30.9,12.0L33.0,12.0L35.1,12.0L37.1,12.0L39.2,12.0L41.3,12.0L43.3,12.0L45.4,12.0L47.5,12.0L49.5,12.0L51.6,12.0L53.7,12.0L55.7,12.0L57.8,12.0L59.9,12.0L62.0,12.0L64.0,12.0L66.1,12.0L68.2,12.0L70.2,12.0L72.3,12.0L74.4,12.0L76.4,12.0L78.5,12.0L80.6,12.0L82.6,12.0L84.7,12.0L86.8,12.0L88.8,12.0L90.9,12.0L93.0,12.0L95.0,12.0L97.1,12.0L99.2,12.0L101.2,12.0L103.3,12.0L105.4,12.0L107.4,12.0L109.5,12.0L111.6,12.0L113.6,12.0L115.7,12.0L117.8,12.0L119.9,12.0L121.9,12.0L124.0,12.0" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,22.1L4.1,19.4L6.1,16.7L8.2,11.7L10.3,10.5L12.3,15.0L14.4,16.3L16.5,15.4L18.5,11.1L20.6,11.0L22.7,12.2L24.7,12.6L26.8,12.2L28.9,12.7L30.9,11.9L33.0,10.0L35.1,11.1L37.1,11.5L39.2,12.1L41.3,11.6L43.3,12.3L45.4,12.4L47.5,12.4L49.5,11.3L51.6,15.8L53.7,22.9L55.7,22.3L57.8,22.1L59.9,16.2L62.0,16.0L64.0,10.5L66.1,11.2L68.2,11.5L70.2,12.0L72.3,12.4L74.4,13.8L76.4,19.2L78.5,17.4L80.6,15.6L82.6,9.1L84.7,10.2L86.8,9.9L88.8,11.2L90.9,12.4L93.0,14.8L95.0,14.2L97.1,13.7L99.2,11.9L101.2,12.4L103.3,12.6L105.4,11.7L107.4,14.2L109.5,15.2L111.6,19.2L113.6,15.4L115.7,16.1L117.8,14.2L119.9,13.6L121.9,13.9L124.0,11.1" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124.0" cy="11.1" r="2.0" fill="var(--triage)"/></svg></td><td class="mono"><span class="pos">-0.0110</span><span class="dim">vs fr</span></td><td class="mono"><span class="pos">+1034.8 bps</span><span class="dim">58% up</span></td><td style="text-align:right"><a class="row-link" href="real_bybit_cpi_2026-12-10_1d.html">Replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="unseen_invert.html">Unseen concept inversion (Dec 1)</a><div class="ep-sub mono">lgbm_2026-12-01</div></td><td class="spark-cell"><svg class="spark-svg" width="126" height="28" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true"><line x1="50.8" x2="50.8" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M18.5,22.3L20.6,22.3L22.7,22.3L24.7,22.3L24.7,22.4L22.7,22.3L20.6,22.4L18.5,22.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M28.9,22.3L30.9,22.3L33.0,22.3L33.0,22.3L30.9,22.4L28.9,22.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M41.3,22.3L43.3,22.3L45.4,22.3L47.5,22.3L49.5,22.3L51.6,21.4L53.7,19.3L55.7,17.0L57.8,13.9L59.9,10.5L62.0,5.5L64.0,5.4L66.1,5.6L68.2,11.1L70.2,12.6L72.3,12.9L74.4,10.0L76.4,9.2L78.5,12.1L80.6,13.9L82.6,12.3L84.7,9.9L86.8,10.0L88.8,12.1L90.9,13.8L93.0,11.2L95.0,9.0L97.1,8.8L99.2,11.0L101.2,12.5L103.3,13.8L105.4,12.6L107.4,13.3L109.5,13.2L111.6,12.9L113.6,12.2L115.7,12.5L117.8,12.5L119.9,12.8L121.9,11.6L124.0,12.2L124.0,21.0L121.9,21.3L119.9,21.6L117.8,21.3L115.7,21.3L113.6,21.5L111.6,21.9L109.5,21.6L107.4,21.0L105.4,20.8L103.3,21.3L101.2,21.5L99.2,21.5L97.1,21.3L95.0,21.2L93.0,21.4L90.9,21.7L88.8,21.5L86.8,21.5L84.7,21.6L82.6,21.8L80.6,22.0L78.5,21.7L76.4,21.7L74.4,21.4L72.3,21.6L70.2,20.0L68.2,18.6L66.1,15.8L64.0,16.2L62.0,16.3L59.9,18.5L57.8,18.5L55.7,19.5L53.7,20.3L51.6,21.9L49.5,22.8L47.5,22.9L45.4,22.9L43.3,22.7L41.3,22.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,22.3L4.1,22.3L6.1,22.3L8.2,22.3L10.3,22.3L12.3,22.3L14.4,22.3L16.5,22.3L18.5,22.3L20.6,22.3L22.7,22.3L24.7,22.3L26.8,22.3L28.9,22.3L30.9,22.3L33.0,22.3L35.1,22.3L37.1,22.3L39.2,22.3L41.3,22.3L43.3,22.3L45.4,22.3L47.5,22.3L49.5,22.3L51.6,21.4L53.7,19.3L55.7,17.0L57.8,13.9L59.9,10.5L62.0,5.5L64.0,5.4L66.1,5.6L68.2,11.1L70.2,12.6L72.3,12.9L74.4,10.0L76.4,9.2L78.5,12.1L80.6,13.9L82.6,12.3L84.7,9.9L86.8,10.0L88.8,12.1L90.9,13.8L93.0,11.2L95.0,9.0L97.1,8.8L99.2,11.0L101.2,12.5L103.3,13.8L105.4,12.6L107.4,13.3L109.5,13.2L111.6,12.9L113.6,12.2L115.7,12.5L117.8,12.5L119.9,12.8L121.9,11.6L124.0,12.2" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,22.3L4.1,22.3L6.1,22.3L8.2,22.3L10.3,22.3L12.3,22.3L14.4,22.3L16.5,22.3L18.5,22.4L20.6,22.4L22.7,22.3L24.7,22.4L26.8,22.3L28.9,22.3L30.9,22.4L33.0,22.3L35.1,22.2L37.1,22.1L39.2,22.2L41.3,22.4L43.3,22.7L45.4,22.9L47.5,22.9L49.5,22.8L51.6,21.9L53.7,20.3L55.7,19.5L57.8,18.5L59.9,18.5L62.0,16.3L64.0,16.2L66.1,15.8L68.2,18.6L70.2,20.0L72.3,21.6L74.4,21.4L76.4,21.7L78.5,21.7L80.6,22.0L82.6,21.8L84.7,21.6L86.8,21.5L88.8,21.5L90.9,21.7L93.0,21.4L95.0,21.2L97.1,21.3L99.2,21.5L101.2,21.5L103.3,21.3L105.4,20.8L107.4,21.0L109.5,21.6L111.6,21.9L113.6,21.5L115.7,21.3L117.8,21.3L119.9,21.6L121.9,21.3L124.0,21.0" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124.0" cy="21.0" r="2.0" fill="var(--triage)"/></svg></td><td class="mono"><span class="pos">-59%</span><span class="dim">extra LL</span></td><td class="mono"><span class="pos">+239.9 bps</span><span class="dim">73% up</span></td><td style="text-align:right"><a class="row-link" href="unseen_invert.html">Replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="concept_invert.html">Concept inversion (Oct 1 dev)</a><div class="ep-sub mono">lgbm_2026-10-01</div></td><td class="spark-cell"><svg class="spark-svg" width="126" height="28" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true"><line x1="50.8" x2="50.8" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M26.8,20.8L28.9,20.8L30.9,20.8L33.0,20.8L35.1,20.8L37.1,20.8L37.1,20.9L35.1,21.0L33.0,21.4L30.9,20.9L28.9,21.0L26.8,20.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M51.6,19.9L53.7,13.8L55.7,10.3L57.8,9.3L59.9,13.5L62.0,10.7L64.0,11.7L66.1,10.4L68.2,14.7L70.2,11.8L72.3,13.6L74.4,15.0L76.4,18.1L78.5,13.5L80.6,11.5L82.6,8.1L84.7,8.6L86.8,10.8L88.8,5.4L90.9,10.4L93.0,8.6L95.0,8.7L97.1,8.3L99.2,8.1L101.2,15.0L103.3,15.0L105.4,16.2L107.4,17.9L109.5,17.5L111.6,19.1L113.6,16.4L115.7,15.6L117.8,15.2L119.9,17.5L121.9,17.4L124.0,16.7L124.0,21.5L121.9,21.9L119.9,22.9L117.8,22.3L115.7,22.5L113.6,21.5L111.6,22.1L109.5,21.1L107.4,21.9L105.4,20.8L103.3,20.7L101.2,20.6L99.2,18.5L97.1,18.2L95.0,18.4L93.0,18.3L90.9,18.9L88.8,17.6L86.8,20.9L84.7,20.2L82.6,19.5L80.6,19.5L78.5,19.7L76.4,20.5L74.4,19.0L72.3,18.7L70.2,18.8L68.2,18.8L66.1,16.5L64.0,15.6L62.0,17.0L59.9,18.5L57.8,17.4L55.7,16.3L53.7,17.7L51.6,20.2Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,20.8L4.1,20.8L6.1,20.8L8.2,20.8L10.3,20.8L12.3,20.8L14.4,20.8L16.5,20.8L18.5,20.8L20.6,20.8L22.7,20.8L24.7,20.8L26.8,20.8L28.9,20.8L30.9,20.8L33.0,20.8L35.1,20.8L37.1,20.8L39.2,20.8L41.3,20.8L43.3,20.8L45.4,20.8L47.5,20.8L49.5,20.8L51.6,19.9L53.7,13.8L55.7,10.3L57.8,9.3L59.9,13.5L62.0,10.7L64.0,11.7L66.1,10.4L68.2,14.7L70.2,11.8L72.3,13.6L74.4,15.0L76.4,18.1L78.5,13.5L80.6,11.5L82.6,8.1L84.7,8.6L86.8,10.8L88.8,5.4L90.9,10.4L93.0,8.6L95.0,8.7L97.1,8.3L99.2,8.1L101.2,15.0L103.3,15.0L105.4,16.2L107.4,17.9L109.5,17.5L111.6,19.1L113.6,16.4L115.7,15.6L117.8,15.2L119.9,17.5L121.9,17.4L124.0,16.7" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,20.8L4.1,20.8L6.1,20.8L8.2,20.7L10.3,20.7L12.3,20.8L14.4,20.8L16.5,20.8L18.5,20.7L20.6,20.7L22.7,20.7L24.7,20.8L26.8,20.9L28.9,21.0L30.9,20.9L33.0,21.4L35.1,21.0L37.1,20.9L39.2,20.2L41.3,20.8L43.3,20.7L45.4,20.7L47.5,20.6L49.5,20.7L51.6,20.2L53.7,17.7L55.7,16.3L57.8,17.4L59.9,18.5L62.0,17.0L64.0,15.6L66.1,16.5L68.2,18.8L70.2,18.8L72.3,18.7L74.4,19.0L76.4,20.5L78.5,19.7L80.6,19.5L82.6,19.5L84.7,20.2L86.8,20.9L88.8,17.6L90.9,18.9L93.0,18.3L95.0,18.4L97.1,18.2L99.2,18.5L101.2,20.6L103.3,20.7L105.4,20.8L107.4,21.9L109.5,21.1L111.6,22.1L113.6,21.5L115.7,22.5L117.8,22.3L119.9,22.9L121.9,21.9L124.0,21.5" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124.0" cy="21.5" r="2.0" fill="var(--triage)"/></svg></td><td class="mono"><span class="pos">-59%</span><span class="dim">extra LL</span></td><td class="mono"><span class="pos">+56.8 bps</span><span class="dim">81% up</span></td><td style="text-align:right"><a class="row-link" href="concept_invert.html">Replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="covariate_splice.html">Covariate splice (quiet -> busy)</a><div class="ep-sub mono">lgbm_2026-08-01</div></td><td class="spark-cell"><svg class="spark-svg" width="126" height="28" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true"><line x1="50.8" x2="50.8" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M2.0,20.7L4.1,20.7L6.1,20.7L8.2,20.7L10.3,20.7L10.3,22.1L8.2,21.3L6.1,22.4L4.1,21.0L2.0,21.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M20.6,20.7L22.7,20.7L24.7,20.7L24.7,20.8L22.7,20.7L20.6,20.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M51.6,18.4L53.7,15.0L55.7,13.5L57.8,14.6L59.9,11.8L62.0,7.4L64.0,5.4L66.1,10.8L68.2,15.4L70.2,16.2L72.3,14.7L74.4,17.6L76.4,16.7L78.5,19.0L80.6,11.9L82.6,13.4L84.7,15.4L86.8,19.9L86.8,21.0L84.7,20.3L82.6,19.7L80.6,18.2L78.5,20.6L76.4,20.6L74.4,22.7L72.3,22.2L70.2,22.8L68.2,21.4L66.1,20.5L64.0,19.9L62.0,20.8L59.9,19.7L57.8,19.9L55.7,18.7L53.7,19.1L51.6,19.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M90.9,19.9L93.0,17.4L95.0,14.4L97.1,14.2L99.2,11.7L101.2,13.7L103.3,13.7L105.4,9.7L107.4,9.4L109.5,9.3L111.6,14.4L113.6,11.6L115.7,15.2L117.8,18.7L117.8,20.8L115.7,20.5L113.6,20.4L111.6,20.2L109.5,21.2L107.4,21.2L105.4,21.6L103.3,20.0L101.2,19.7L99.2,19.0L97.1,18.6L95.0,18.7L93.0,19.1L90.9,20.6Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M121.9,19.5L124.0,16.2L124.0,20.9L121.9,20.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,20.7L4.1,20.7L6.1,20.7L8.2,20.7L10.3,20.7L12.3,20.7L14.4,20.7L16.5,20.7L18.5,20.7L20.6,20.7L22.7,20.7L24.7,20.7L26.8,20.7L28.9,20.7L30.9,20.7L33.0,20.7L35.1,20.7L37.1,20.7L39.2,20.7L41.3,20.7L43.3,20.7L45.4,20.7L47.5,20.7L49.5,20.7L51.6,18.4L53.7,15.0L55.7,13.5L57.8,14.6L59.9,11.8L62.0,7.4L64.0,5.4L66.1,10.8L68.2,15.4L70.2,16.2L72.3,14.7L74.4,17.6L76.4,16.7L78.5,19.0L80.6,11.9L82.6,13.4L84.7,15.4L86.8,19.9L88.8,21.7L90.9,19.9L93.0,17.4L95.0,14.4L97.1,14.2L99.2,11.7L101.2,13.7L103.3,13.7L105.4,9.7L107.4,9.4L109.5,9.3L111.6,14.4L113.6,11.6L115.7,15.2L117.8,18.7L119.9,22.9L121.9,19.5L124.0,16.2" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,21.4L4.1,21.0L6.1,22.4L8.2,21.3L10.3,22.1L12.3,20.1L14.4,20.7L16.5,20.0L18.5,20.5L20.6,20.9L22.7,20.7L24.7,20.8L26.8,20.1L28.9,20.4L30.9,20.4L33.0,20.6L35.1,20.5L37.1,20.6L39.2,20.7L41.3,20.7L43.3,20.6L45.4,20.6L47.5,20.9L49.5,20.7L51.6,19.3L53.7,19.1L55.7,18.7L57.8,19.9L59.9,19.7L62.0,20.8L64.0,19.9L66.1,20.5L68.2,21.4L70.2,22.8L72.3,22.2L74.4,22.7L76.4,20.6L78.5,20.6L80.6,18.2L82.6,19.7L84.7,20.3L86.8,21.0L88.8,21.4L90.9,20.6L93.0,19.1L95.0,18.7L97.1,18.6L99.2,19.0L101.2,19.7L103.3,20.0L105.4,21.6L107.4,21.2L109.5,21.2L111.6,20.2L113.6,20.4L115.7,20.5L117.8,20.8L119.9,22.0L121.9,20.9L124.0,20.9" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124.0" cy="20.9" r="2.0" fill="var(--triage)"/></svg></td><td class="mono"><span class="pos">-88%</span><span class="dim">extra LL</span></td><td class="mono"><span class="neg">-44.7 bps</span><span class="dim">27% up</span></td><td style="text-align:right"><a class="row-link" href="covariate_splice.html">Replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="prior_shift.html">Class-prior shift (3x flat band)</a><div class="ep-sub mono">lgbm_2026-10-01</div></td><td class="spark-cell"><svg class="spark-svg" width="126" height="28" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true"><line x1="50.8" x2="50.8" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M26.8,16.0L28.9,16.0L30.9,16.0L33.0,16.0L35.1,16.0L37.1,16.0L37.1,16.2L35.1,16.5L33.0,17.5L30.9,16.2L28.9,16.3L26.8,16.2Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M53.7,12.3L55.7,9.3L57.8,5.4L59.9,7.0L62.0,10.2L64.0,13.9L66.1,13.6L68.2,13.4L68.2,14.8L66.1,14.1L64.0,14.5L62.0,13.4L59.9,13.2L57.8,12.0L55.7,11.2L53.7,12.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M72.3,14.2L74.4,13.4L76.4,12.6L78.5,12.7L80.6,13.9L80.6,14.2L78.5,15.6L76.4,17.4L74.4,15.4L72.3,14.6Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M84.7,13.8L86.8,12.8L88.8,13.9L90.9,14.7L90.9,15.9L88.8,14.2L86.8,15.2L84.7,14.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M101.2,13.7L103.3,13.7L105.4,13.9L107.4,14.2L109.5,14.8L111.6,14.2L113.6,14.6L115.7,13.8L117.8,13.8L119.9,13.7L121.9,15.0L124.0,14.9L124.0,16.5L121.9,18.4L119.9,20.4L117.8,22.1L115.7,22.9L113.6,21.3L111.6,19.9L109.5,17.5L107.4,18.8L105.4,17.2L103.3,16.1L101.2,13.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,16.0L4.1,16.0L6.1,16.0L8.2,16.0L10.3,16.0L12.3,16.0L14.4,16.0L16.5,16.0L18.5,16.0L20.6,16.0L22.7,16.0L24.7,16.0L26.8,16.0L28.9,16.0L30.9,16.0L33.0,16.0L35.1,16.0L37.1,16.0L39.2,16.0L41.3,16.0L43.3,16.0L45.4,16.0L47.5,16.0L49.5,16.0L51.6,15.0L53.7,12.3L55.7,9.3L57.8,5.4L59.9,7.0L62.0,10.2L64.0,13.9L66.1,13.6L68.2,13.4L70.2,14.0L72.3,14.2L74.4,13.4L76.4,12.6L78.5,12.7L80.6,13.9L82.6,13.6L84.7,13.8L86.8,12.8L88.8,13.9L90.9,14.7L93.0,14.8L95.0,16.2L97.1,14.9L99.2,15.5L101.2,13.7L103.3,13.7L105.4,13.9L107.4,14.2L109.5,14.8L111.6,14.2L113.6,14.6L115.7,13.8L117.8,13.8L119.9,13.7L121.9,15.0L124.0,14.9" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,16.0L4.1,16.0L6.1,15.8L8.2,15.7L10.3,15.6L12.3,15.8L14.4,15.9L16.5,15.9L18.5,15.7L20.6,15.6L22.7,15.7L24.7,15.8L26.8,16.2L28.9,16.3L30.9,16.2L33.0,17.5L35.1,16.5L37.1,16.2L39.2,14.1L41.3,15.9L43.3,15.7L45.4,15.7L47.5,15.4L49.5,15.6L51.6,14.8L53.7,12.4L55.7,11.2L57.8,12.0L59.9,13.2L62.0,13.4L64.0,14.5L66.1,14.1L68.2,14.8L70.2,13.7L72.3,14.6L74.4,15.4L76.4,17.4L78.5,15.6L80.6,14.2L82.6,12.7L84.7,14.3L86.8,15.2L88.8,14.2L90.9,15.9L93.0,14.7L95.0,16.0L97.1,14.1L99.2,14.3L101.2,13.8L103.3,16.1L105.4,17.2L107.4,18.8L109.5,17.5L111.6,19.9L113.6,21.3L115.7,22.9L117.8,22.1L119.9,20.4L121.9,18.4L124.0,16.5" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124.0" cy="16.5" r="2.0" fill="var(--triage)"/></svg></td><td class="mono"><span class="pos">-45%</span><span class="dim">extra LL</span></td><td class="mono"><span class="neg">-11.9 bps</span><span class="dim">91% up</span></td><td style="text-align:right"><a class="row-link" href="prior_shift.html">Replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="transient_spike.html">Transient 10m shock & Calm rollback</a><div class="ep-sub mono">lgbm_2026-08-01</div></td><td class="spark-cell"><svg class="spark-svg" width="126" height="28" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true"><line x1="50.8" x2="50.8" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M2.0,18.9L4.1,18.9L6.1,18.9L8.2,18.9L10.3,18.9L10.3,20.2L8.2,19.5L6.1,20.5L4.1,19.1L2.0,19.5Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M20.6,18.9L22.7,18.9L24.7,18.9L24.7,18.9L22.7,18.9L20.6,19.1Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M51.6,16.7L53.7,13.5L55.7,12.1L57.8,13.1L59.9,10.5L62.0,6.4L64.0,5.4L66.1,12.2L68.2,17.0L68.2,17.0L66.1,17.6L64.0,17.9L62.0,19.0L59.9,17.9L57.8,18.1L55.7,16.9L53.7,17.3L51.6,17.5Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M72.3,18.9L74.4,18.9L74.4,19.0L72.3,18.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M78.5,18.9L80.6,18.9L82.6,18.9L82.6,19.7L80.6,19.3L78.5,20.1Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M90.9,18.9L93.0,18.9L95.0,18.9L95.0,19.0L93.0,19.0L90.9,19.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M109.5,18.9L111.6,18.9L111.6,18.9L109.5,19.2Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M119.9,18.9L121.9,18.9L124.0,18.9L124.0,21.8L121.9,22.0L119.9,22.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,18.9L4.1,18.9L6.1,18.9L8.2,18.9L10.3,18.9L12.3,18.9L14.4,18.9L16.5,18.9L18.5,18.9L20.6,18.9L22.7,18.9L24.7,18.9L26.8,18.9L28.9,18.9L30.9,18.9L33.0,18.9L35.1,18.9L37.1,18.9L39.2,18.9L41.3,18.9L43.3,18.9L45.4,18.9L47.5,18.9L49.5,18.9L51.6,16.7L53.7,13.5L55.7,12.1L57.8,13.1L59.9,10.5L62.0,6.4L64.0,5.4L66.1,12.2L68.2,17.0L70.2,18.9L72.3,18.9L74.4,18.9L76.4,18.9L78.5,18.9L80.6,18.9L82.6,18.9L84.7,18.9L86.8,18.9L88.8,18.9L90.9,18.9L93.0,18.9L95.0,18.9L97.1,18.9L99.2,18.9L101.2,18.9L103.3,18.9L105.4,18.9L107.4,18.9L109.5,18.9L111.6,18.9L113.6,18.9L115.7,18.9L117.8,18.9L119.9,18.9L121.9,18.9L124.0,18.9" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,19.5L4.1,19.1L6.1,20.5L8.2,19.5L10.3,20.2L12.3,18.3L14.4,18.8L16.5,18.2L18.5,18.6L20.6,19.1L22.7,18.9L24.7,18.9L26.8,18.3L28.9,18.5L30.9,18.6L33.0,18.8L35.1,18.7L37.1,18.8L39.2,18.8L41.3,18.9L43.3,18.8L45.4,18.7L47.5,19.0L49.5,18.9L51.6,17.5L53.7,17.3L55.7,16.9L57.8,18.1L59.9,17.9L62.0,19.0L64.0,17.9L66.1,17.6L68.2,17.0L70.2,18.1L72.3,18.9L74.4,19.0L76.4,18.7L78.5,20.1L80.6,19.3L82.6,19.7L84.7,17.8L86.8,18.8L88.8,18.4L90.9,19.3L93.0,19.0L95.0,19.0L97.1,18.3L99.2,18.5L101.2,18.4L103.3,18.5L105.4,18.4L107.4,18.8L109.5,19.2L111.6,18.9L113.6,18.5L115.7,18.1L117.8,18.4L119.9,22.9L121.9,22.0L124.0,21.8" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124.0" cy="21.8" r="2.0" fill="var(--triage)"/></svg></td><td class="mono"><span class="pos">-88%</span><span class="dim">extra LL</span></td><td class="mono"><span class="pos">+19.5 bps</span><span class="dim">50% up</span></td><td style="text-align:right"><a class="row-link" href="transient_spike.html">Replay -&gt;</a></td></tr>
+        </tbody>
+        <tbody id="tbStress" class="hidden">
+          <tr><td class="ep-name"><a href="real_fomc_2026-12-09_fresh.html">Binance FOMC (9 Dec · Fresh 8d)</a><div class="ep-sub mono">lgbm_2026-12-01 (8d)</div></td><td class="spark-cell"><svg class="spark-svg" width="126" height="28" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true"><line x1="50.8" x2="50.8" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M4.1,9.8L6.1,9.8L8.2,9.8L10.3,9.8L10.3,10.8L8.2,10.6L6.1,11.1L4.1,9.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M16.5,9.8L18.5,9.8L18.5,10.3L16.5,10.0Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M51.6,9.8L53.7,9.8L55.7,9.8L57.8,9.8L59.9,9.8L62.0,9.8L64.0,9.8L66.1,9.8L68.2,9.8L70.2,9.8L72.3,9.8L74.4,9.8L76.4,9.8L78.5,9.8L80.6,9.8L82.6,9.8L84.7,9.8L86.8,9.8L88.8,9.8L90.9,9.8L93.0,9.8L95.0,9.8L97.1,9.8L99.2,9.8L101.2,9.8L103.3,9.8L105.4,9.8L107.4,9.8L109.5,9.8L111.6,9.8L113.6,9.8L115.7,9.8L117.8,9.8L119.9,9.8L121.9,9.8L124.0,9.8L124.0,14.7L121.9,11.5L119.9,11.6L117.8,13.3L115.7,12.7L113.6,14.1L111.6,13.5L109.5,16.3L107.4,19.8L105.4,22.9L103.3,21.0L101.2,18.3L99.2,15.4L97.1,13.1L95.0,12.0L93.0,12.1L90.9,13.3L88.8,12.0L86.8,12.7L84.7,11.5L82.6,13.4L80.6,13.3L78.5,14.3L76.4,13.9L74.4,13.7L72.3,12.7L70.2,15.1L68.2,15.1L66.1,17.7L64.0,16.4L62.0,19.9L59.9,19.9L57.8,19.6L55.7,16.0L53.7,13.0L51.6,10.6Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,9.8L4.1,9.8L6.1,9.8L8.2,9.8L10.3,9.8L12.3,9.8L14.4,9.8L16.5,9.8L18.5,9.8L20.6,9.8L22.7,9.8L24.7,9.8L26.8,9.8L28.9,9.8L30.9,9.8L33.0,9.8L35.1,9.8L37.1,9.8L39.2,9.8L41.3,9.8L43.3,9.8L45.4,9.8L47.5,9.8L49.5,9.8L51.6,9.8L53.7,9.8L55.7,9.8L57.8,9.8L59.9,9.8L62.0,9.8L64.0,9.8L66.1,9.8L68.2,9.8L70.2,9.8L72.3,9.8L74.4,9.8L76.4,9.8L78.5,9.8L80.6,9.8L82.6,9.8L84.7,9.8L86.8,9.8L88.8,9.8L90.9,9.8L93.0,9.8L95.0,9.8L97.1,9.8L99.2,9.8L101.2,9.8L103.3,9.8L105.4,9.8L107.4,9.8L109.5,9.8L111.6,9.8L113.6,9.8L115.7,9.8L117.8,9.8L119.9,9.8L121.9,9.8L124.0,9.8" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,9.7L4.1,9.8L6.1,11.1L8.2,10.6L10.3,10.8L12.3,9.4L14.4,9.7L16.5,10.0L18.5,10.3L20.6,9.7L22.7,10.0L24.7,9.6L26.8,9.6L28.9,8.9L30.9,8.9L33.0,9.0L35.1,9.2L37.1,9.4L39.2,9.4L41.3,9.2L43.3,9.5L45.4,10.0L47.5,9.6L49.5,9.8L51.6,10.6L53.7,13.0L55.7,16.0L57.8,19.6L59.9,19.9L62.0,19.9L64.0,16.4L66.1,17.7L68.2,15.1L70.2,15.1L72.3,12.7L74.4,13.7L76.4,13.9L78.5,14.3L80.6,13.3L82.6,13.4L84.7,11.5L86.8,12.7L88.8,12.0L90.9,13.3L93.0,12.1L95.0,12.0L97.1,13.1L99.2,15.4L101.2,18.3L103.3,21.0L105.4,22.9L107.4,19.8L109.5,16.3L111.6,13.5L113.6,14.1L115.7,12.7L117.8,13.3L119.9,11.6L121.9,11.5L124.0,14.7" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124.0" cy="14.7" r="2.0" fill="var(--triage)"/></svg></td><td class="mono"><span class="pos">-0.0198</span><span class="dim">vs fr</span></td><td class="mono"><span class="pos">+3284.5 bps</span><span class="dim">2% up</span></td><td style="text-align:right"><a class="row-link" href="real_fomc_2026-12-09_fresh.html">Replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="real_fomc_2026-12-09.html">Binance FOMC (9 Dec · 38d champ)</a><div class="ep-sub mono">lgbm_2026-11-01 (38d)</div></td><td class="spark-cell"><svg class="spark-svg" width="126" height="28" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true"><line x1="50.8" x2="50.8" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M2.0,7.4L4.1,7.4L6.1,7.4L8.2,7.4L10.3,7.4L12.3,7.4L14.4,7.4L16.5,7.4L18.5,7.4L20.6,7.4L22.7,7.4L24.7,7.4L26.8,7.4L28.9,7.4L28.9,8.9L26.8,10.1L24.7,11.4L22.7,11.7L20.6,11.2L18.5,12.6L16.5,10.6L14.4,10.2L12.3,9.9L10.3,11.2L8.2,12.5L6.1,16.4L4.1,16.5L2.0,15.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M35.1,7.4L37.1,7.4L39.2,7.4L41.3,7.4L43.3,7.4L45.4,7.4L47.5,7.4L49.5,7.4L51.6,7.4L53.7,7.4L55.7,7.4L57.8,7.4L59.9,7.4L62.0,7.4L64.0,7.4L66.1,7.4L68.2,7.4L70.2,7.4L72.3,7.4L74.4,7.4L76.4,7.4L78.5,7.4L80.6,7.4L82.6,7.4L84.7,7.4L86.8,7.4L88.8,7.4L90.9,7.4L93.0,7.4L95.0,7.4L97.1,7.4L99.2,7.4L101.2,7.4L103.3,7.4L105.4,7.4L107.4,7.4L109.5,7.4L111.6,7.4L113.6,7.4L115.7,7.4L117.8,7.4L119.9,7.4L121.9,7.4L124.0,7.4L124.0,17.8L121.9,13.6L119.9,16.6L117.8,15.3L115.7,17.8L113.6,16.9L111.6,14.7L109.5,13.4L107.4,14.4L105.4,17.3L103.3,21.1L101.2,22.4L99.2,20.9L97.1,17.4L95.0,16.6L93.0,18.5L90.9,18.8L88.8,20.2L86.8,19.3L84.7,20.4L82.6,17.3L80.6,18.2L78.5,17.8L76.4,18.2L74.4,18.3L72.3,16.5L70.2,15.5L68.2,14.4L66.1,16.6L64.0,18.5L62.0,21.3L59.9,20.3L57.8,18.4L55.7,13.6L53.7,14.7L51.6,10.7L49.5,12.4L47.5,14.5L45.4,20.9L43.3,22.9L41.3,19.2L39.2,15.4L37.1,12.8L35.1,7.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,7.4L4.1,7.4L6.1,7.4L8.2,7.4L10.3,7.4L12.3,7.4L14.4,7.4L16.5,7.4L18.5,7.4L20.6,7.4L22.7,7.4L24.7,7.4L26.8,7.4L28.9,7.4L30.9,7.4L33.0,7.4L35.1,7.4L37.1,7.4L39.2,7.4L41.3,7.4L43.3,7.4L45.4,7.4L47.5,7.4L49.5,7.4L51.6,7.4L53.7,7.4L55.7,7.4L57.8,7.4L59.9,7.4L62.0,7.4L64.0,7.4L66.1,7.4L68.2,7.4L70.2,7.4L72.3,7.4L74.4,7.4L76.4,7.4L78.5,7.4L80.6,7.4L82.6,7.4L84.7,7.4L86.8,7.4L88.8,7.4L90.9,7.4L93.0,7.4L95.0,7.4L97.1,7.4L99.2,7.4L101.2,7.4L103.3,7.4L105.4,7.4L107.4,7.4L109.5,7.4L111.6,7.4L113.6,7.4L115.7,7.4L117.8,7.4L119.9,7.4L121.9,7.4L124.0,7.4" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,15.8L4.1,16.5L6.1,16.4L8.2,12.5L10.3,11.2L12.3,9.9L14.4,10.2L16.5,10.6L18.5,12.6L20.6,11.2L22.7,11.7L24.7,11.4L26.8,10.1L28.9,8.9L30.9,6.1L33.0,7.1L35.1,7.8L37.1,12.8L39.2,15.4L41.3,19.2L43.3,22.9L45.4,20.9L47.5,14.5L49.5,12.4L51.6,10.7L53.7,14.7L55.7,13.6L57.8,18.4L59.9,20.3L62.0,21.3L64.0,18.5L66.1,16.6L68.2,14.4L70.2,15.5L72.3,16.5L74.4,18.3L76.4,18.2L78.5,17.8L80.6,18.2L82.6,17.3L84.7,20.4L86.8,19.3L88.8,20.2L90.9,18.8L93.0,18.5L95.0,16.6L97.1,17.4L99.2,20.9L101.2,22.4L103.3,21.1L105.4,17.3L107.4,14.4L109.5,13.4L111.6,14.7L113.6,16.9L115.7,17.8L117.8,15.3L119.9,16.6L121.9,13.6L124.0,17.8" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124.0" cy="17.8" r="2.0" fill="var(--triage)"/></svg></td><td class="mono"><span class="pos">-0.0542</span><span class="dim">vs fr</span></td><td class="mono"><span class="pos">+0.0 bps</span><span class="dim">0% up</span></td><td style="text-align:right"><a class="row-link" href="real_fomc_2026-12-09.html">Replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="real_cpi_2026-12-10.html">Binance US CPI (10 Dec · 39d champ)</a><div class="ep-sub mono">lgbm_2026-11-01 (39d)</div></td><td class="spark-cell"><svg class="spark-svg" width="126" height="28" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true"><line x1="50.8" x2="50.8" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M4.1,6.9L6.1,6.9L8.2,6.9L10.3,6.9L12.3,6.9L14.4,6.9L16.5,6.9L18.5,6.9L20.6,6.9L22.7,6.9L24.7,6.9L26.8,6.9L28.9,6.9L30.9,6.9L33.0,6.9L35.1,6.9L37.1,6.9L39.2,6.9L41.3,6.9L43.3,6.9L45.4,6.9L47.5,6.9L49.5,6.9L51.6,6.9L53.7,6.9L55.7,6.9L57.8,6.9L59.9,6.9L62.0,6.9L64.0,6.9L66.1,6.9L68.2,6.9L70.2,6.9L72.3,6.9L74.4,6.9L76.4,6.9L78.5,6.9L80.6,6.9L82.6,6.9L84.7,6.9L86.8,6.9L88.8,6.9L90.9,6.9L93.0,6.9L95.0,6.9L97.1,6.9L99.2,6.9L101.2,6.9L103.3,6.9L105.4,6.9L107.4,6.9L109.5,6.9L111.6,6.9L113.6,6.9L115.7,6.9L117.8,6.9L119.9,6.9L121.9,6.9L124.0,6.9L124.0,9.9L121.9,8.9L119.9,8.4L117.8,9.4L115.7,13.7L113.6,18.0L111.6,22.9L109.5,18.7L107.4,14.4L105.4,11.8L103.3,13.2L101.2,14.2L99.2,11.1L97.1,14.8L95.0,14.3L93.0,17.5L90.9,14.0L88.8,14.4L86.8,11.0L84.7,13.9L82.6,13.6L80.6,16.6L78.5,14.7L76.4,11.7L74.4,9.4L72.3,10.1L70.2,9.9L68.2,9.1L66.1,9.5L64.0,11.8L62.0,17.6L59.9,20.4L57.8,19.1L55.7,16.9L53.7,14.6L51.6,16.2L49.5,13.1L47.5,13.4L45.4,11.1L43.3,8.5L41.3,9.0L39.2,10.0L37.1,11.3L35.1,10.6L33.0,9.5L30.9,8.3L28.9,8.4L26.8,8.9L24.7,13.6L22.7,14.6L20.6,15.1L18.5,13.5L16.5,12.9L14.4,12.9L12.3,12.8L10.3,15.8L8.2,13.9L6.1,10.9L4.1,7.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,6.9L4.1,6.9L6.1,6.9L8.2,6.9L10.3,6.9L12.3,6.9L14.4,6.9L16.5,6.9L18.5,6.9L20.6,6.9L22.7,6.9L24.7,6.9L26.8,6.9L28.9,6.9L30.9,6.9L33.0,6.9L35.1,6.9L37.1,6.9L39.2,6.9L41.3,6.9L43.3,6.9L45.4,6.9L47.5,6.9L49.5,6.9L51.6,6.9L53.7,6.9L55.7,6.9L57.8,6.9L59.9,6.9L62.0,6.9L64.0,6.9L66.1,6.9L68.2,6.9L70.2,6.9L72.3,6.9L74.4,6.9L76.4,6.9L78.5,6.9L80.6,6.9L82.6,6.9L84.7,6.9L86.8,6.9L88.8,6.9L90.9,6.9L93.0,6.9L95.0,6.9L97.1,6.9L99.2,6.9L101.2,6.9L103.3,6.9L105.4,6.9L107.4,6.9L109.5,6.9L111.6,6.9L113.6,6.9L115.7,6.9L117.8,6.9L119.9,6.9L121.9,6.9L124.0,6.9" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,6.6L4.1,7.3L6.1,10.9L8.2,13.9L10.3,15.8L12.3,12.8L14.4,12.9L16.5,12.9L18.5,13.5L20.6,15.1L22.7,14.6L24.7,13.6L26.8,8.9L28.9,8.4L30.9,8.3L33.0,9.5L35.1,10.6L37.1,11.3L39.2,10.0L41.3,9.0L43.3,8.5L45.4,11.1L47.5,13.4L49.5,13.1L51.6,16.2L53.7,14.6L55.7,16.9L57.8,19.1L59.9,20.4L62.0,17.6L64.0,11.8L66.1,9.5L68.2,9.1L70.2,9.9L72.3,10.1L74.4,9.4L76.4,11.7L78.5,14.7L80.6,16.6L82.6,13.6L84.7,13.9L86.8,11.0L88.8,14.4L90.9,14.0L93.0,17.5L95.0,14.3L97.1,14.8L99.2,11.1L101.2,14.2L103.3,13.2L105.4,11.8L107.4,14.4L109.5,18.7L111.6,22.9L113.6,18.0L115.7,13.7L117.8,9.4L119.9,8.4L121.9,8.9L124.0,9.9" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124.0" cy="9.9" r="2.0" fill="var(--triage)"/></svg></td><td class="mono"><span class="pos">-0.0683</span><span class="dim">vs fr</span></td><td class="mono"><span class="pos">+5.1 bps</span><span class="dim">0% up</span></td><td style="text-align:right"><a class="row-link" href="real_cpi_2026-12-10.html">Replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="real_cpi_2026-11-10.html">Binance US CPI (10 Nov · 9d champ)</a><div class="ep-sub mono">lgbm_2026-11-01 (9d)</div></td><td class="spark-cell"><svg class="spark-svg" width="126" height="28" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true"><line x1="50.8" x2="50.8" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M2.0,6.8L4.1,6.8L4.1,7.3L2.0,10.0Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M14.4,6.8L16.5,6.8L18.5,6.8L20.6,6.8L22.7,6.8L24.7,6.8L24.7,7.2L22.7,7.1L20.6,7.2L18.5,7.0L16.5,7.2L14.4,7.1Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M33.0,6.8L35.1,6.8L37.1,6.8L39.2,6.8L41.3,6.8L43.3,6.8L45.4,6.8L47.5,6.8L49.5,6.8L51.6,6.8L53.7,6.8L55.7,6.8L57.8,6.8L59.9,6.8L62.0,6.8L64.0,6.8L66.1,6.8L68.2,6.8L70.2,6.8L72.3,6.8L74.4,6.8L76.4,6.8L78.5,6.8L80.6,6.8L82.6,6.8L84.7,6.8L86.8,6.8L88.8,6.8L90.9,6.8L93.0,6.8L95.0,6.8L97.1,6.8L99.2,6.8L101.2,6.8L103.3,6.8L105.4,6.8L107.4,6.8L109.5,6.8L111.6,6.8L113.6,6.8L115.7,6.8L117.8,6.8L119.9,6.8L121.9,6.8L124.0,6.8L124.0,10.5L121.9,13.0L119.9,14.3L117.8,13.5L115.7,13.1L113.6,10.4L111.6,11.2L109.5,10.2L107.4,9.5L105.4,8.1L103.3,7.0L101.2,8.6L99.2,11.4L97.1,14.4L95.0,13.1L93.0,16.4L90.9,16.3L88.8,19.3L86.8,16.2L84.7,15.7L82.6,18.2L80.6,19.5L78.5,16.9L76.4,13.8L74.4,11.7L72.3,13.2L70.2,14.2L68.2,13.5L66.1,11.9L64.0,9.2L62.0,16.4L59.9,22.4L57.8,22.9L55.7,18.2L53.7,14.7L51.6,12.1L49.5,8.2L47.5,9.0L45.4,11.4L43.3,12.5L41.3,12.1L39.2,10.7L37.1,10.8L35.1,8.3L33.0,7.6Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,6.8L4.1,6.8L6.1,6.8L8.2,6.8L10.3,6.8L12.3,6.8L14.4,6.8L16.5,6.8L18.5,6.8L20.6,6.8L22.7,6.8L24.7,6.8L26.8,6.8L28.9,6.8L30.9,6.8L33.0,6.8L35.1,6.8L37.1,6.8L39.2,6.8L41.3,6.8L43.3,6.8L45.4,6.8L47.5,6.8L49.5,6.8L51.6,6.8L53.7,6.8L55.7,6.8L57.8,6.8L59.9,6.8L62.0,6.8L64.0,6.8L66.1,6.8L68.2,6.8L70.2,6.8L72.3,6.8L74.4,6.8L76.4,6.8L78.5,6.8L80.6,6.8L82.6,6.8L84.7,6.8L86.8,6.8L88.8,6.8L90.9,6.8L93.0,6.8L95.0,6.8L97.1,6.8L99.2,6.8L101.2,6.8L103.3,6.8L105.4,6.8L107.4,6.8L109.5,6.8L111.6,6.8L113.6,6.8L115.7,6.8L117.8,6.8L119.9,6.8L121.9,6.8L124.0,6.8" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,10.0L4.1,7.3L6.1,5.7L8.2,6.3L10.3,6.3L12.3,6.4L14.4,7.1L16.5,7.2L18.5,7.0L20.6,7.2L22.7,7.1L24.7,7.2L26.8,6.6L28.9,6.4L30.9,6.6L33.0,7.6L35.1,8.3L37.1,10.8L39.2,10.7L41.3,12.1L43.3,12.5L45.4,11.4L47.5,9.0L49.5,8.2L51.6,12.1L53.7,14.7L55.7,18.2L57.8,22.9L59.9,22.4L62.0,16.4L64.0,9.2L66.1,11.9L68.2,13.5L70.2,14.2L72.3,13.2L74.4,11.7L76.4,13.8L78.5,16.9L80.6,19.5L82.6,18.2L84.7,15.7L86.8,16.2L88.8,19.3L90.9,16.3L93.0,16.4L95.0,13.1L97.1,14.4L99.2,11.4L101.2,8.6L103.3,7.0L105.4,8.1L107.4,9.5L109.5,10.2L111.6,11.2L113.6,10.4L115.7,13.1L117.8,13.5L119.9,14.3L121.9,13.0L124.0,10.5" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124.0" cy="10.5" r="2.0" fill="var(--triage)"/></svg></td><td class="mono"><span class="pos">-0.0755</span><span class="dim">vs fr</span></td><td class="mono"><span class="pos">+19.2 bps</span><span class="dim">0% up</span></td><td style="text-align:right"><a class="row-link" href="real_cpi_2026-11-10.html">Replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="real_crash_2026-12-03.html">Binance Crash Day 1 (3 Dec · 700 bps)</a><div class="ep-sub mono">lgbm_2026-11-01 (32d)</div></td><td class="spark-cell"><svg class="spark-svg" width="126" height="28" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true"><line x1="50.8" x2="50.8" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M2.0,6.8L4.1,6.8L6.1,6.8L8.2,6.8L10.3,6.8L12.3,6.8L14.4,6.8L16.5,6.8L18.5,6.8L20.6,6.8L22.7,6.8L24.7,6.8L26.8,6.8L28.9,6.8L30.9,6.8L33.0,6.8L35.1,6.8L37.1,6.8L39.2,6.8L41.3,6.8L43.3,6.8L45.4,6.8L47.5,6.8L49.5,6.8L51.6,6.8L53.7,6.8L55.7,6.8L57.8,6.8L59.9,6.8L62.0,6.8L64.0,6.8L66.1,6.8L68.2,6.8L70.2,6.8L72.3,6.8L74.4,6.8L76.4,6.8L78.5,6.8L80.6,6.8L82.6,6.8L84.7,6.8L86.8,6.8L88.8,6.8L90.9,6.8L93.0,6.8L95.0,6.8L97.1,6.8L99.2,6.8L101.2,6.8L103.3,6.8L105.4,6.8L107.4,6.8L109.5,6.8L111.6,6.8L113.6,6.8L115.7,6.8L117.8,6.8L119.9,6.8L121.9,6.8L124.0,6.8L124.0,16.9L121.9,17.2L119.9,19.9L117.8,21.2L115.7,19.9L113.6,16.1L111.6,11.8L109.5,12.5L107.4,11.2L105.4,13.9L103.3,17.9L101.2,22.9L99.2,19.7L97.1,14.4L95.0,10.1L93.0,10.8L90.9,12.0L88.8,10.4L86.8,13.4L84.7,12.7L82.6,13.5L80.6,11.3L78.5,12.2L76.4,14.3L74.4,13.1L72.3,11.8L70.2,11.9L68.2,9.3L66.1,8.5L64.0,10.2L62.0,15.9L59.9,17.5L57.8,18.0L55.7,15.3L53.7,14.2L51.6,11.7L49.5,9.2L47.5,9.8L45.4,9.8L43.3,10.3L41.3,11.2L39.2,11.0L37.1,12.3L35.1,10.0L33.0,12.2L30.9,13.7L28.9,15.4L26.8,19.4L24.7,16.6L22.7,18.8L20.6,15.3L18.5,15.3L16.5,12.9L14.4,11.9L12.3,11.6L10.3,10.2L8.2,11.4L6.1,14.9L4.1,17.3L2.0,18.6Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,6.8L4.1,6.8L6.1,6.8L8.2,6.8L10.3,6.8L12.3,6.8L14.4,6.8L16.5,6.8L18.5,6.8L20.6,6.8L22.7,6.8L24.7,6.8L26.8,6.8L28.9,6.8L30.9,6.8L33.0,6.8L35.1,6.8L37.1,6.8L39.2,6.8L41.3,6.8L43.3,6.8L45.4,6.8L47.5,6.8L49.5,6.8L51.6,6.8L53.7,6.8L55.7,6.8L57.8,6.8L59.9,6.8L62.0,6.8L64.0,6.8L66.1,6.8L68.2,6.8L70.2,6.8L72.3,6.8L74.4,6.8L76.4,6.8L78.5,6.8L80.6,6.8L82.6,6.8L84.7,6.8L86.8,6.8L88.8,6.8L90.9,6.8L93.0,6.8L95.0,6.8L97.1,6.8L99.2,6.8L101.2,6.8L103.3,6.8L105.4,6.8L107.4,6.8L109.5,6.8L111.6,6.8L113.6,6.8L115.7,6.8L117.8,6.8L119.9,6.8L121.9,6.8L124.0,6.8" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,18.6L4.1,17.3L6.1,14.9L8.2,11.4L10.3,10.2L12.3,11.6L14.4,11.9L16.5,12.9L18.5,15.3L20.6,15.3L22.7,18.8L24.7,16.6L26.8,19.4L28.9,15.4L30.9,13.7L33.0,12.2L35.1,10.0L37.1,12.3L39.2,11.0L41.3,11.2L43.3,10.3L45.4,9.8L47.5,9.8L49.5,9.2L51.6,11.7L53.7,14.2L55.7,15.3L57.8,18.0L59.9,17.5L62.0,15.9L64.0,10.2L66.1,8.5L68.2,9.3L70.2,11.9L72.3,11.8L74.4,13.1L76.4,14.3L78.5,12.2L80.6,11.3L82.6,13.5L84.7,12.7L86.8,13.4L88.8,10.4L90.9,12.0L93.0,10.8L95.0,10.1L97.1,14.4L99.2,19.7L101.2,22.9L103.3,17.9L105.4,13.9L107.4,11.2L109.5,12.5L111.6,11.8L113.6,16.1L115.7,19.9L117.8,21.2L119.9,19.9L121.9,17.2L124.0,16.9" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="124.0" cy="16.9" r="2.0" fill="var(--triage)"/></svg></td><td class="mono"><span class="pos">-0.0649</span><span class="dim">vs fr</span></td><td class="mono"><span class="pos">+0.0 bps</span><span class="dim">0% up</span></td><td style="text-align:right"><a class="row-link" href="real_crash_2026-12-03.html">Replay -&gt;</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel-card hidden" id="panelArch">
+    <div class="arch-pad">
+      <svg class="arch-svg" viewBox="0 0 1080 246" width="100%" role="img" aria-label="TRIAGE v4 Dual-Speed Architecture">
   <defs>
     <marker id="arrT" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--triage)"/>
@@ -631,253 +709,150 @@ footer {
     </marker>
   </defs>
 
-  <!-- Lane Labels -->
-  <text x="14" y="18" class="svg-lane" fill="var(--triage)">FAST PATH · SYNCHRONOUS 100 ms TICK (&lt; 2 ms p99)</text>
-  <line x1="14" y1="118" x2="1066" y2="118" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="4 4"/>
-  <text x="14" y="135" class="svg-lane" fill="var(--muted)">SLOW PATH · MATURED t-1s LABELS &amp; ASYNC GATED ADAPTATION</text>
+  <text x="14" y="18" class="svg-lane" fill="var(--triage)">FAST PATH · SYNCHRONOUS 100 MS TICK (&lt; 2 MS P99)</text>
+  <line x1="14" y1="122" x2="1066" y2="122" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="14" y="140" class="svg-lane" fill="var(--muted)">SLOW PATH · MATURED t-1s LABELS &amp; ASYNC GATED ADAPTATION</text>
 
   <!-- FAST PATH NODES -->
-  <!-- 1: L2 Order Book -->
-  <rect x="14" y="30" width="186" height="72" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
-  <text x="28" y="51" class="svg-kicker" fill="var(--triage)">01 · L2 FEED</text>
-  <text x="28" y="70" class="svg-title" fill="var(--text)">Two-tier order book</text>
-  <text x="28" y="88" class="svg-sub" fill="var(--muted)">100 ms snapshots · 0 diff err</text>
+  <rect x="14" y="32" width="188" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2"/>
+  <text x="28" y="53" class="svg-kicker" fill="var(--triage)">01 · L2 FEED</text>
+  <text x="28" y="73" class="svg-title" fill="var(--text)">Two-tier order book</text>
+  <text x="28" y="92" class="svg-sub" fill="var(--muted)">100 ms snapshots · 0 errors</text>
 
-  <!-- 2: Features -->
-  <rect x="234" y="30" width="194" height="72" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
-  <text x="248" y="51" class="svg-kicker" fill="var(--triage)">02 · FEATURES</text>
-  <text x="248" y="70" class="svg-title" fill="var(--text)">20 causal LOB signals</text>
-  <text x="248" y="88" class="svg-sub" fill="var(--muted)">Zero-alloc buffer · 5 families</text>
+  <rect x="236" y="32" width="194" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2"/>
+  <text x="250" y="53" class="svg-kicker" fill="var(--triage)">02 · FEATURES</text>
+  <text x="250" y="73" class="svg-title" fill="var(--text)">20 causal LOB signals</text>
+  <text x="250" y="92" class="svg-sub" fill="var(--muted)">Zero-alloc buffer · 5 families</text>
 
-  <!-- 3: 4-Head Fixed-Share Hedge (Highlighted Core) -->
-  <rect x="462" y="26" width="352" height="80" rx="7" fill="var(--surface)" stroke="var(--triage)" stroke-width="1.8"/>
-  <text x="478" y="46" class="svg-kicker" fill="var(--triage)">03 · 4-HEAD FIXED-SHARE ONLINE HEDGE (0.40 ms)</text>
-  <rect x="478" y="55" width="72" height="24" rx="4" fill="var(--calm)" fill-opacity="0.16" stroke="var(--calm)" stroke-width="1"/>
-  <text x="514" y="71" text-anchor="middle" class="svg-chip" fill="var(--calm-ink)">Calm</text>
-  <rect x="558" y="55" width="78" height="24" rx="4" fill="var(--stressed)" fill-opacity="0.16" stroke="var(--stressed)" stroke-width="1"/>
-  <text x="597" y="71" text-anchor="middle" class="svg-chip" fill="var(--stressed-ink)">Stressed</text>
-  <rect x="644" y="55" width="78" height="24" rx="4" fill="var(--triage)" fill-opacity="0.16" stroke="var(--triage)" stroke-width="1.3"/>
-  <text x="683" y="71" text-anchor="middle" class="svg-chip" fill="var(--triage)">Adapted</text>
-  <rect x="730" y="55" width="72" height="24" rx="4" fill="var(--defensive)" fill-opacity="0.15" stroke="var(--defensive)" stroke-width="1"/>
-  <text x="766" y="71" text-anchor="middle" class="svg-chip" fill="var(--defensive-ink)">Defensive</text>
-  <text x="478" y="97" class="svg-sub" fill="var(--muted)">Instant shock rotation &amp; calm rollback every 1 s</text>
+  <rect x="464" y="28" width="352" height="82" rx="9" fill="var(--surface-2)" stroke="var(--triage)" stroke-width="1.8"/>
+  <text x="480" y="48" class="svg-kicker" fill="var(--triage)">03 · 4-HEAD FIXED-SHARE HEDGE (0.40 MS)</text>
+  <rect x="480" y="57" width="72" height="24" rx="5" fill="var(--calm)" fill-opacity="0.16" stroke="var(--calm)" stroke-width="1"/>
+  <text x="516" y="73" text-anchor="middle" class="svg-chip" fill="var(--calm-ink)">Calm</text>
+  <rect x="560" y="57" width="78" height="24" rx="5" fill="var(--stressed)" fill-opacity="0.16" stroke="var(--stressed)" stroke-width="1"/>
+  <text x="599" y="73" text-anchor="middle" class="svg-chip" fill="var(--stressed-ink)">Stressed</text>
+  <rect x="646" y="57" width="78" height="24" rx="5" fill="var(--triage)" fill-opacity="0.16" stroke="var(--triage)" stroke-width="1.3"/>
+  <text x="685" y="73" text-anchor="middle" class="svg-chip" fill="var(--triage)">Adapted</text>
+  <rect x="732" y="57" width="72" height="24" rx="5" fill="var(--defensive)" fill-opacity="0.15" stroke="var(--defensive)" stroke-width="1"/>
+  <text x="768" y="73" text-anchor="middle" class="svg-chip" fill="var(--defensive-ink)">Defensive</text>
+  <text x="480" y="99" class="svg-sub" fill="var(--muted)">Instant shock rotation &amp; calm rollback every 1 s</text>
 
-  <!-- 4: Output -->
-  <rect x="850" y="30" width="216" height="72" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
-  <text x="864" y="51" class="svg-kicker" fill="var(--triage)">04 · EXECUTION OUTPUT</text>
-  <text x="864" y="70" class="svg-title" fill="var(--text)">P(Down, Flat, Up)</text>
-  <text x="864" y="88" class="svg-sub" fill="var(--muted)">+ Low-trust quote shield · 1.75 ms</text>
+  <rect x="850" y="32" width="216" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2"/>
+  <text x="864" y="53" class="svg-kicker" fill="var(--triage)">04 · EXECUTION</text>
+  <text x="864" y="73" class="svg-title" fill="var(--text)">P(Down, Flat, Up)</text>
+  <text x="864" y="92" class="svg-sub" fill="var(--muted)">+ Low-trust shield · 1.75 ms</text>
 
-  <!-- Fast Path Arrows -->
-  <line x1="200" y1="66" x2="230" y2="66" stroke="var(--triage)" stroke-width="1.6" marker-end="url(#arrT)"/>
-  <line x1="428" y1="66" x2="458" y2="66" stroke="var(--triage)" stroke-width="1.6" marker-end="url(#arrT)"/>
-  <line x1="814" y1="66" x2="846" y2="66" stroke="var(--triage)" stroke-width="1.6" marker-end="url(#arrT)"/>
+  <!-- Fast Path Animated Flow Arrows -->
+  <line x1="202" y1="69" x2="232" y2="69" class="flow-fast" stroke="var(--triage)" stroke-width="1.8" marker-end="url(#arrT)"/>
+  <line x1="430" y1="69" x2="460" y2="69" class="flow-fast" stroke="var(--triage)" stroke-width="1.8" marker-end="url(#arrT)"/>
+  <line x1="816" y1="69" x2="846" y2="69" class="flow-fast" stroke="var(--triage)" stroke-width="1.8" marker-end="url(#arrT)"/>
 
   <!-- SLOW PATH NODES -->
-  <!-- S1: Matured Labels -->
-  <rect x="14" y="150" width="206" height="72" rx="6" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.2"/>
-  <text x="28" y="170" class="svg-kicker" fill="var(--muted)">MATURED FEEDBACK</text>
-  <text x="28" y="189" class="svg-title" fill="var(--text)">Strict t-1s label queue</text>
-  <text x="28" y="207" class="svg-sub" fill="var(--muted)">Zero lookahead · 1 s Hedge loss</text>
+  <rect x="14" y="156" width="206" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.2"/>
+  <text x="28" y="177" class="svg-kicker" fill="var(--muted)">MATURED LABELS</text>
+  <text x="28" y="197" class="svg-title" fill="var(--text)">Strict t-1s queue</text>
+  <text x="28" y="216" class="svg-sub" fill="var(--muted)">Zero lookahead · 1 s loss</text>
 
-  <!-- S2: Anti-Anesthesia Checks -->
-  <rect x="256" y="150" width="248" height="72" rx="6" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.2"/>
-  <text x="270" y="170" class="svg-kicker" fill="var(--stressed-ink)">ANTI-ANESTHESIA MONITORS</text>
-  <text x="270" y="189" class="svg-title" fill="var(--text)">Raw + Cal surprise · Skill</text>
-  <text x="270" y="207" class="svg-sub" fill="var(--muted)">+ 5-family KS · catches flat &amp; invert</text>
+  <rect x="256" y="156" width="248" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.2"/>
+  <text x="270" y="177" class="svg-kicker" fill="var(--stressed-ink)">ANTI-ANESTHESIA</text>
+  <text x="270" y="197" class="svg-title" fill="var(--text)">Raw + Cal surprise · Skill</text>
+  <text x="270" y="216" class="svg-sub" fill="var(--muted)">+ 5-family KS · catches invert</text>
 
-  <!-- S3: Tiered Response -->
-  <rect x="540" y="150" width="234" height="72" rx="6" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.2"/>
-  <text x="554" y="170" class="svg-kicker" fill="var(--muted)">TIERED ADAPTATION</text>
-  <text x="554" y="189" class="svg-title" fill="var(--text)">L1+ · L2 refit · L3 async</text>
-  <text x="554" y="207" class="svg-sub" fill="var(--muted)">1.5 ms / 40 ms / 0.2 s OS worker</text>
+  <rect x="540" y="156" width="234" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.2"/>
+  <text x="554" y="177" class="svg-kicker" fill="var(--muted)">TIERED RESPONSE</text>
+  <text x="554" y="197" class="svg-title" fill="var(--text)">L1+ · L2 refit · L3 async</text>
+  <text x="554" y="216" class="svg-sub" fill="var(--muted)">1.5 ms / 40 ms / 0.2 s worker</text>
 
-  <!-- S4: Fair Shadow Gate -->
-  <rect x="810" y="150" width="256" height="72" rx="6" fill="var(--surface-subtle)" stroke="var(--triage)" stroke-width="1.4"/>
-  <text x="824" y="170" class="svg-kicker" fill="var(--triage)">FAIR SHADOW GATE</text>
-  <text x="824" y="189" class="svg-title" fill="var(--text)">Recent-prior LL + recall</text>
-  <text x="824" y="207" class="svg-sub" fill="var(--muted)">Blocks noise · promotes Adapted head</text>
+  <rect x="810" y="156" width="256" height="74" rx="8" fill="var(--surface-2)" stroke="var(--triage)" stroke-width="1.4"/>
+  <text x="824" y="177" class="svg-kicker" fill="var(--triage)">FAIR SHADOW GATE</text>
+  <text x="824" y="197" class="svg-title" fill="var(--text)">Recent-prior LL + recall</text>
+  <text x="824" y="216" class="svg-sub" fill="var(--muted)">Blocks noise · updates Adapted</text>
 
-  <!-- Slow Path Arrows -->
-  <line x1="220" y1="186" x2="252" y2="186" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
-  <line x1="504" y1="186" x2="536" y2="186" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
-  <line x1="774" y1="186" x2="806" y2="186" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
+  <line x1="220" y1="193" x2="252" y2="193" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
+  <line x1="504" y1="193" x2="536" y2="193" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
+  <line x1="774" y1="193" x2="806" y2="193" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
 
-  <!-- Feedback Arrow: Fair Shadow Gate -> Adapted Head -->
-  <path d="M 938 150 L 938 128 L 683 128 L 683 84" fill="none" stroke="var(--triage)" stroke-width="1.7" marker-end="url(#arrT)"/>
-  <text x="810" y="124" text-anchor="middle" class="svg-tag" fill="var(--triage)">atomic swap on gate pass</text>
-
-  <!-- Fast-loss Feedback Arrow: Matured Labels -> Hedge -->
-  <path d="M 117 150 L 117 128 L 514 128 L 514 110" fill="none" stroke="var(--stressed)" stroke-width="1.35" stroke-dasharray="3 2.5" marker-end="url(#arrA)"/>
+  <!-- Feedback Loops -->
+  <path d="M 938 156 L 938 132 L 685 132 L 685 86" fill="none" class="flow-loop" stroke="var(--triage)" stroke-width="1.7" marker-end="url(#arrT)"/>
+  <text x="812" y="128" text-anchor="middle" class="svg-tag" fill="var(--triage)">atomic swap on gate pass</text>
+  <path d="M 117 156 L 117 132 L 516 132 L 516 114" fill="none" class="flow-loss" stroke="var(--stressed)" stroke-width="1.4" marker-end="url(#arrA)"/>
 </svg>
-  </section>
-
-  <div class="sec-title">
-    <h2 class="serif">Featured 2-minute live demo pair</h2>
-    <span class="sec-sub">Double dissociation: fast transient shock protection + novel structural shift relearning</span>
-  </div>
-  <section class="demo-grid">
-    
-    <article class="demo-card">
-      <div>
-        <div class="demo-top">
-          <div class="demo-kicker">Demo 1 · Real macro shock</div>
-          <span class="demo-idx serif">01</span>
-        </div>
-        <h3 class="serif">Binance US CPI (10 Dec · Fresh 9d)</h3>
-        <p>Fixed-Share Hedge rotates to the pre-event Stressed head seconds after the 13:30 UTC CPI release, cutting first-10m error and avoiding toxic fills while scheduled retraining and ARF degrade.</p>
-      </div>
-      <div class="demo-spark-box">
-        <div class="demo-spark-hdr mono"><span>TRIAGE v4 vs Frozen (5m delta)</span><span>teal fill = error saved</span></div>
-        <svg class="spark-svg" width="460" height="58" viewBox="0 0 460 58" preserveAspectRatio="none" aria-hidden="true"><line x1="4.0" x2="456.0" y1="14.6" y2="14.6" stroke="var(--border-strong)" stroke-width="0.9"/><text x="188.8" y="11" fill="var(--stressed)" style="font:650 9.5px/1 Cascadia Mono,Consolas,monospace">t0</text><line x1="184.8" x2="184.8" y1="2" y2="56" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M4.0,14.6L9.1,14.6L14.3,14.6L19.5,14.6L24.7,14.6L29.9,14.6L35.1,14.6L40.3,14.6L45.5,14.6L50.7,14.6L55.9,14.6L61.1,14.6L66.3,14.6L71.5,14.6L76.7,14.6L81.9,14.6L87.1,14.6L92.3,14.6L97.5,14.6L102.7,14.6L107.9,14.6L113.1,14.6L118.2,14.6L123.4,14.6L128.6,14.6L133.8,14.6L139.0,14.6L144.2,14.6L149.4,14.6L154.6,14.6L159.8,14.6L165.0,14.6L170.2,14.6L170.2,15.0L165.0,14.8L159.8,15.4L154.6,16.0L149.4,16.1L144.2,15.9L139.0,15.6L133.8,15.3L128.6,15.4L123.4,16.0L118.2,15.3L113.1,15.1L107.9,17.7L102.7,18.1L97.5,18.3L92.3,20.4L87.1,17.9L81.9,17.0L76.7,17.5L71.5,16.6L66.3,16.1L61.1,15.4L55.9,15.4L50.7,15.5L45.5,16.3L40.3,16.7L35.1,17.4L29.9,16.9L24.7,17.1L19.5,16.3L14.3,14.7L9.1,14.7L4.0,14.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M180.6,14.6L185.8,14.6L191.0,14.6L196.2,14.6L201.4,14.6L206.6,14.6L211.8,14.6L217.0,14.6L222.2,14.6L227.4,14.6L232.5,14.6L237.7,14.6L237.7,16.2L232.5,18.6L227.4,29.3L222.2,42.5L217.0,46.7L211.8,47.6L206.6,38.0L201.4,23.7L196.2,18.1L191.0,16.5L185.8,15.1L180.6,14.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M248.1,14.6L253.3,14.6L258.5,14.6L263.7,14.6L268.9,14.6L274.1,14.6L279.3,14.6L284.5,14.6L289.7,14.6L294.9,14.6L300.1,14.6L305.3,14.6L310.5,14.6L315.7,14.6L320.9,14.6L326.1,14.6L331.3,14.6L336.5,14.6L341.7,14.6L346.8,14.6L352.0,14.6L357.2,14.6L362.4,14.6L367.6,14.6L372.8,14.6L378.0,14.6L383.2,14.6L388.4,14.6L393.6,14.6L398.8,14.6L404.0,14.6L409.2,14.6L414.4,14.6L419.6,14.6L424.8,14.6L430.0,14.6L430.0,15.5L424.8,16.9L419.6,18.0L414.4,19.8L409.2,19.4L404.0,16.9L398.8,16.5L393.6,15.0L388.4,14.8L383.2,14.7L378.0,15.1L372.8,15.8L367.6,14.7L362.4,15.2L357.2,16.8L352.0,17.4L346.8,18.3L341.7,19.6L336.5,20.0L331.3,16.7L326.1,17.6L320.9,15.5L315.7,15.7L310.5,15.9L305.3,15.9L300.1,15.4L294.9,16.3L289.7,15.9L284.5,16.0L279.3,15.8L274.1,15.7L268.9,15.7L263.7,15.7L258.5,15.9L253.3,15.7L248.1,15.5Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M4.0,14.6L9.1,14.6L14.3,14.6L19.5,14.6L24.7,14.6L29.9,14.6L35.1,14.6L40.3,14.6L45.5,14.6L50.7,14.6L55.9,14.6L61.1,14.6L66.3,14.6L71.5,14.6L76.7,14.6L81.9,14.6L87.1,14.6L92.3,14.6L97.5,14.6L102.7,14.6L107.9,14.6L113.1,14.6L118.2,14.6L123.4,14.6L128.6,14.6L133.8,14.6L139.0,14.6L144.2,14.6L149.4,14.6L154.6,14.6L159.8,14.6L165.0,14.6L170.2,14.6L175.4,14.6L180.6,14.6L185.8,14.6L191.0,14.6L196.2,14.6L201.4,14.6L206.6,14.6L211.8,14.6L217.0,14.6L222.2,14.6L227.4,14.6L232.5,14.6L237.7,14.6L242.9,14.6L248.1,14.6L253.3,14.6L258.5,14.6L263.7,14.6L268.9,14.6L274.1,14.6L279.3,14.6L284.5,14.6L289.7,14.6L294.9,14.6L300.1,14.6L305.3,14.6L310.5,14.6L315.7,14.6L320.9,14.6L326.1,14.6L331.3,14.6L336.5,14.6L341.7,14.6L346.8,14.6L352.0,14.6L357.2,14.6L362.4,14.6L367.6,14.6L372.8,14.6L378.0,14.6L383.2,14.6L388.4,14.6L393.6,14.6L398.8,14.6L404.0,14.6L409.2,14.6L414.4,14.6L419.6,14.6L424.8,14.6L430.0,14.6L435.2,14.6L440.4,14.6L445.6,14.6L450.8,14.6L456.0,14.6" fill="none" stroke="var(--frozen)" stroke-width="1.25" stroke-dasharray="3 2.5"/><path d="M4.0,14.8L9.1,14.7L14.3,14.7L19.5,16.3L24.7,17.1L29.9,16.9L35.1,17.4L40.3,16.7L45.5,16.3L50.7,15.5L55.9,15.4L61.1,15.4L66.3,16.1L71.5,16.6L76.7,17.5L81.9,17.0L87.1,17.9L92.3,20.4L97.5,18.3L102.7,18.1L107.9,17.7L113.1,15.1L118.2,15.3L123.4,16.0L128.6,15.4L133.8,15.3L139.0,15.6L144.2,15.9L149.4,16.1L154.6,16.0L159.8,15.4L165.0,14.8L170.2,15.0L175.4,14.5L180.6,14.8L185.8,15.1L191.0,16.5L196.2,18.1L201.4,23.7L206.6,38.0L211.8,47.6L217.0,46.7L222.2,42.5L227.4,29.3L232.5,18.6L237.7,16.2L242.9,14.5L248.1,15.5L253.3,15.7L258.5,15.9L263.7,15.7L268.9,15.7L274.1,15.7L279.3,15.8L284.5,16.0L289.7,15.9L294.9,16.3L300.1,15.4L305.3,15.9L310.5,15.9L315.7,15.7L320.9,15.5L326.1,17.6L331.3,16.7L336.5,20.0L341.7,19.6L346.8,18.3L352.0,17.4L357.2,16.8L362.4,15.2L367.6,14.7L372.8,15.8L378.0,15.1L383.2,14.7L388.4,14.8L393.6,15.0L398.8,16.5L404.0,16.9L409.2,19.4L414.4,19.8L419.6,18.0L424.8,16.9L430.0,15.5L435.2,14.5L440.4,14.3L445.6,14.2L450.8,14.3L456.0,14.9" fill="none" stroke="var(--triage)" stroke-width="1.9" stroke-linejoin="round"/><circle cx="456.0" cy="14.9" r="2.8" fill="var(--triage)"/></svg>
-      </div>
-      <div class="mini-stats mono">
-        <div>
-          <div class="ms-lbl">First-10m vs frozen</div>
-          <div class="ms-val pos">-0.0499</div>
-        </div>
-        <div>
-          <div class="ms-lbl">MM saved vs frozen</div>
-          <div class="ms-val pos">+609.5 bps</div>
-        </div>
-        <div>
-          <div class="ms-lbl">Quoting uptime</div>
-          <div class="ms-val">52.1%</div>
-        </div>
-      </div>
-      <div class="demo-foot">
-        <span class="muted mono" style="font-size:11.5px">lgbm_2026-12-01 (9d)</span>
-        <a class="cta" href="real_cpi_2026-12-10_fresh.html">Open replay -&gt;</a>
-      </div>
-    </article>
-
-    <article class="demo-card alt">
-      <div>
-        <div class="demo-top">
-          <div class="demo-kicker">Demo 2 · Novel structural shift</div>
-          <span class="demo-idx serif">02</span>
-        </div>
-        <h3 class="serif">Unseen concept inversion (Dec 1)</h3>
-        <p>The Defensive prior head shields the first 10 minutes while raw-surprise anti-anesthesia escalates through the fair shadow gate to L2/L3, lifting passive MM efficiency from 0.70x to 1.42x.</p>
-      </div>
-      <div class="demo-spark-box">
-        <div class="demo-spark-hdr mono"><span>Extra log loss vs Oracle</span><span>dashed = frozen · solid = v4</span></div>
-        <svg class="spark-svg" width="460" height="58" viewBox="0 0 460 58" preserveAspectRatio="none" aria-hidden="true"><line x1="4.0" x2="456.0" y1="46.2" y2="46.2" stroke="var(--border-strong)" stroke-width="0.9"/><text x="188.8" y="11" fill="var(--stressed)" style="font:650 9.5px/1 Cascadia Mono,Consolas,monospace">t0</text><line x1="184.8" x2="184.8" y1="2" y2="56" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M71.5,46.2L76.7,46.2L76.7,46.3L71.5,46.6Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M102.7,46.2L107.9,46.2L113.1,46.2L118.2,46.2L123.4,46.2L123.4,46.2L118.2,46.2L113.1,46.4L107.9,46.3L102.7,46.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M149.4,46.2L154.6,46.2L159.8,46.2L165.0,46.2L170.2,46.2L175.4,46.2L180.6,46.2L185.8,45.8L191.0,42.7L196.2,40.1L201.4,35.7L206.6,31.7L211.8,28.9L217.0,25.8L222.2,18.0L227.4,13.8L232.5,11.1L237.7,11.2L242.9,14.7L248.1,21.2L253.3,24.4L258.5,26.4L263.7,27.1L268.9,23.5L274.1,18.9L279.3,19.3L284.5,24.8L289.7,25.8L294.9,29.1L300.1,25.3L305.3,23.9L310.5,20.9L315.7,18.3L320.9,24.4L326.1,27.1L331.3,26.0L336.5,28.0L341.7,23.4L346.8,20.8L352.0,20.2L357.2,18.8L362.4,21.8L367.6,24.4L372.8,27.5L378.0,29.0L383.2,27.7L388.4,27.0L393.6,27.5L398.8,25.6L404.0,28.1L409.2,27.2L414.4,25.2L419.6,26.3L424.8,27.4L430.0,24.2L435.2,29.9L440.4,26.8L445.6,25.3L450.8,23.9L456.0,25.8L456.0,43.5L450.8,44.4L445.6,44.5L440.4,44.5L435.2,45.0L430.0,44.7L424.8,44.2L419.6,44.2L414.4,44.5L409.2,45.2L404.0,44.4L398.8,44.5L393.6,43.5L388.4,43.5L383.2,43.7L378.0,43.9L372.8,44.6L367.6,44.4L362.4,44.1L357.2,43.9L352.0,44.1L346.8,44.0L341.7,44.0L336.5,44.8L331.3,44.4L326.1,44.8L320.9,44.7L315.7,44.3L310.5,44.7L305.3,45.0L300.1,45.2L294.9,45.5L289.7,45.2L284.5,45.0L279.3,44.4L274.1,44.2L268.9,44.5L263.7,44.5L258.5,42.4L253.3,39.4L248.1,37.0L242.9,33.9L237.7,33.2L232.5,33.7L227.4,34.6L222.2,36.9L217.0,39.2L211.8,39.0L206.6,38.8L201.4,40.6L196.2,42.0L191.0,43.8L185.8,46.8L180.6,47.1L175.4,47.6L170.2,47.3L165.0,47.3L159.8,47.1L154.6,46.6L149.4,46.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M4.0,46.2L9.1,46.2L14.3,46.2L19.5,46.2L24.7,46.2L29.9,46.2L35.1,46.2L40.3,46.2L45.5,46.2L50.7,46.2L55.9,46.2L61.1,46.2L66.3,46.2L71.5,46.2L76.7,46.2L81.9,46.2L87.1,46.2L92.3,46.2L97.5,46.2L102.7,46.2L107.9,46.2L113.1,46.2L118.2,46.2L123.4,46.2L128.6,46.2L133.8,46.2L139.0,46.2L144.2,46.2L149.4,46.2L154.6,46.2L159.8,46.2L165.0,46.2L170.2,46.2L175.4,46.2L180.6,46.2L185.8,45.8L191.0,42.7L196.2,40.1L201.4,35.7L206.6,31.7L211.8,28.9L217.0,25.8L222.2,18.0L227.4,13.8L232.5,11.1L237.7,11.2L242.9,14.7L248.1,21.2L253.3,24.4L258.5,26.4L263.7,27.1L268.9,23.5L274.1,18.9L279.3,19.3L284.5,24.8L289.7,25.8L294.9,29.1L300.1,25.3L305.3,23.9L310.5,20.9L315.7,18.3L320.9,24.4L326.1,27.1L331.3,26.0L336.5,28.0L341.7,23.4L346.8,20.8L352.0,20.2L357.2,18.8L362.4,21.8L367.6,24.4L372.8,27.5L378.0,29.0L383.2,27.7L388.4,27.0L393.6,27.5L398.8,25.6L404.0,28.1L409.2,27.2L414.4,25.2L419.6,26.3L424.8,27.4L430.0,24.2L435.2,29.9L440.4,26.8L445.6,25.3L450.8,23.9L456.0,25.8" fill="none" stroke="var(--frozen)" stroke-width="1.25" stroke-dasharray="3 2.5"/><path d="M4.0,46.1L9.1,46.2L14.3,46.2L19.5,46.2L24.7,46.2L29.9,46.1L35.1,46.2L40.3,46.1L45.5,46.0L50.7,46.1L55.9,46.0L61.1,46.2L66.3,46.2L71.5,46.6L76.7,46.3L81.9,46.2L87.1,46.1L92.3,46.0L97.5,46.2L102.7,46.3L107.9,46.3L113.1,46.4L118.2,46.2L123.4,46.2L128.6,45.8L133.8,45.7L139.0,45.8L144.2,46.1L149.4,46.3L154.6,46.6L159.8,47.1L165.0,47.3L170.2,47.3L175.4,47.6L180.6,47.1L185.8,46.8L191.0,43.8L196.2,42.0L201.4,40.6L206.6,38.8L211.8,39.0L217.0,39.2L222.2,36.9L227.4,34.6L232.5,33.7L237.7,33.2L242.9,33.9L248.1,37.0L253.3,39.4L258.5,42.4L263.7,44.5L268.9,44.5L274.1,44.2L279.3,44.4L284.5,45.0L289.7,45.2L294.9,45.5L300.1,45.2L305.3,45.0L310.5,44.7L315.7,44.3L320.9,44.7L326.1,44.8L331.3,44.4L336.5,44.8L341.7,44.0L346.8,44.0L352.0,44.1L357.2,43.9L362.4,44.1L367.6,44.4L372.8,44.6L378.0,43.9L383.2,43.7L388.4,43.5L393.6,43.5L398.8,44.5L404.0,44.4L409.2,45.2L414.4,44.5L419.6,44.2L424.8,44.2L430.0,44.7L435.2,45.0L440.4,44.5L445.6,44.5L450.8,44.4L456.0,43.5" fill="none" stroke="var(--triage)" stroke-width="1.9" stroke-linejoin="round"/><circle cx="456.0" cy="43.5" r="2.8" fill="var(--triage)"/></svg>
-      </div>
-      <div class="mini-stats mono">
-        <div>
-          <div class="ms-lbl">First-10m / 60m cut</div>
-          <div class="ms-val pos">-59% / -84%</div>
-        </div>
-        <div>
-          <div class="ms-lbl">MM saved vs frozen</div>
-          <div class="ms-val pos">+239.9 bps</div>
-        </div>
-        <div>
-          <div class="ms-lbl">Quoting uptime</div>
-          <div class="ms-val">73.1%</div>
-        </div>
-      </div>
-      <div class="demo-foot">
-        <span class="muted mono" style="font-size:11.5px">lgbm_2026-12-01</span>
-        <a class="cta" href="unseen_invert.html">Open replay -&gt;</a>
-      </div>
-    </article>
-  </section>
-
-  <div class="sec-title">
-    <h2 class="serif">Primary evaluations</h2>
-    <span class="sec-sub">Fresh champions &amp; controlled shifts (7 episodes · real trajectories)</span>
-  </div>
-  <div class="tbl-card">
-    <table>
-      <thead>
-        <tr>
-          <th>Episode</th>
-          <th>Trajectory</th>
-          <th>Champion</th>
-          <th>First-10m error</th>
-          <th>60m error</th>
-          <th>MM saved vs frozen</th>
-          <th>Uptime</th>
-          <th style="text-align:right"></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td class="ep-name"><a href="real_cpi_2026-12-10_fresh.html">Binance US CPI (10 Dec · Fresh 9d)</a></td><td class="spark-cell"><svg class="spark-svg" width="114" height="28" viewBox="0 0 114 28" preserveAspectRatio="none" aria-hidden="true"><line x1="46.0" x2="46.0" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M5.7,7.2L7.6,7.2L9.4,7.2L11.3,7.2L13.2,7.2L15.0,7.2L16.9,7.2L18.8,7.2L20.6,7.2L22.5,7.2L24.4,7.2L26.2,7.2L28.1,7.2L30.0,7.2L31.8,7.2L33.7,7.2L35.6,7.2L37.4,7.2L39.3,7.2L41.1,7.2L43.0,7.2L44.9,7.2L46.7,7.2L48.6,7.2L50.5,7.2L52.3,7.2L54.2,7.2L56.1,7.2L57.9,7.2L59.8,7.2L61.6,7.2L63.5,7.2L65.4,7.2L67.2,7.2L69.1,7.2L71.0,7.2L72.8,7.2L74.7,7.2L76.6,7.2L78.4,7.2L80.3,7.2L82.2,7.2L84.0,7.2L85.9,7.2L87.8,7.2L89.6,7.2L91.5,7.2L93.4,7.2L95.2,7.2L97.1,7.2L98.9,7.2L100.8,7.2L102.7,7.2L104.5,7.2L106.4,7.2L106.4,7.3L104.5,8.5L102.7,9.0L100.8,9.7L98.9,8.5L97.1,7.9L95.2,7.3L93.4,7.4L91.5,7.8L89.6,7.4L87.8,8.6L85.9,8.2L84.0,9.7L82.2,8.7L80.3,9.0L78.4,7.6L76.6,8.0L74.7,7.7L72.8,8.4L71.0,8.0L69.1,8.0L67.2,7.5L65.4,7.9L63.5,8.0L61.6,7.6L59.8,7.5L57.9,9.1L56.1,17.2L54.2,22.9L52.3,22.4L50.5,14.3L48.6,8.8L46.7,7.6L44.9,7.3L43.0,7.6L41.1,7.3L39.3,7.7L37.4,8.0L35.6,8.0L33.7,7.7L31.8,7.6L30.0,7.7L28.1,8.4L26.2,9.3L24.4,9.4L22.5,9.2L20.6,8.7L18.8,8.7L16.9,7.9L15.0,7.8L13.2,7.8L11.3,8.1L9.4,8.8L7.6,8.7L5.7,8.1Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,7.2L3.9,7.2L5.7,7.2L7.6,7.2L9.4,7.2L11.3,7.2L13.2,7.2L15.0,7.2L16.9,7.2L18.8,7.2L20.6,7.2L22.5,7.2L24.4,7.2L26.2,7.2L28.1,7.2L30.0,7.2L31.8,7.2L33.7,7.2L35.6,7.2L37.4,7.2L39.3,7.2L41.1,7.2L43.0,7.2L44.9,7.2L46.7,7.2L48.6,7.2L50.5,7.2L52.3,7.2L54.2,7.2L56.1,7.2L57.9,7.2L59.8,7.2L61.6,7.2L63.5,7.2L65.4,7.2L67.2,7.2L69.1,7.2L71.0,7.2L72.8,7.2L74.7,7.2L76.6,7.2L78.4,7.2L80.3,7.2L82.2,7.2L84.0,7.2L85.9,7.2L87.8,7.2L89.6,7.2L91.5,7.2L93.4,7.2L95.2,7.2L97.1,7.2L98.9,7.2L100.8,7.2L102.7,7.2L104.5,7.2L106.4,7.2L108.3,7.2L110.1,7.2L112.0,7.2" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,7.3L3.9,7.0L5.7,8.1L7.6,8.7L9.4,8.8L11.3,8.1L13.2,7.8L15.0,7.8L16.9,7.9L18.8,8.7L20.6,8.7L22.5,9.2L24.4,9.4L26.2,9.3L28.1,8.4L30.0,7.7L31.8,7.6L33.7,7.7L35.6,8.0L37.4,8.0L39.3,7.7L41.1,7.3L43.0,7.6L44.9,7.3L46.7,7.6L48.6,8.8L50.5,14.3L52.3,22.4L54.2,22.9L56.1,17.2L57.9,9.1L59.8,7.5L61.6,7.6L63.5,8.0L65.4,7.9L67.2,7.5L69.1,8.0L71.0,8.0L72.8,8.4L74.7,7.7L76.6,8.0L78.4,7.6L80.3,9.0L82.2,8.7L84.0,9.7L85.9,8.2L87.8,8.6L89.6,7.4L91.5,7.8L93.4,7.4L95.2,7.3L97.1,7.9L98.9,8.5L100.8,9.7L102.7,9.0L104.5,8.5L106.4,7.3L108.3,6.9L110.1,7.2L112.0,7.4" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="112.0" cy="7.4" r="2.0" fill="var(--triage)"/></svg></td><td class="mono muted">lgbm_2026-12-01 (9d)</td><td class="mono"><span class="pos">-0.0499</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0119</span> <span class="dim">vs fr</span></td><td class="mono"><div class="bar-cell"><span class="pos">+609.5 bps</span><span class="mbar"><i style="width:59%;background:var(--triage)"></i></span></div></td><td class="mono"><div class="bar-cell"><span class="muted">52.1%</span><span class="mbar sm"><i style="width:52%;background:var(--calm)"></i></span></div></td><td style="text-align:right"><a class="row-link" href="real_cpi_2026-12-10_fresh.html">Open -&gt;</a></td></tr>
-<tr><td class="ep-name"><a href="real_bybit_cpi_2026-12-10_1d.html">Bybit US CPI (10 Dec · Fresh 1d)</a></td><td class="spark-cell"><svg class="spark-svg" width="114" height="28" viewBox="0 0 114 28" preserveAspectRatio="none" aria-hidden="true"><line x1="46.0" x2="46.0" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M2.0,12.0L3.9,12.0L5.7,12.0L5.7,16.7L3.9,19.4L2.0,22.1Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M11.3,12.0L13.2,12.0L15.0,12.0L15.0,15.4L13.2,16.3L11.3,15.0Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M20.6,12.0L22.5,12.0L24.4,12.0L26.2,12.0L26.2,12.7L24.4,12.2L22.5,12.6L20.6,12.2Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M39.3,12.0L41.1,12.0L43.0,12.0L43.0,12.4L41.1,12.4L39.3,12.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M46.7,12.0L48.6,12.0L50.5,12.0L52.3,12.0L54.2,12.0L56.1,12.0L56.1,16.0L54.2,16.2L52.3,22.1L50.5,22.3L48.6,22.9L46.7,15.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M65.4,12.0L67.2,12.0L69.1,12.0L71.0,12.0L72.8,12.0L72.8,15.6L71.0,17.4L69.1,19.2L67.2,13.8L65.4,12.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M82.2,12.0L84.0,12.0L85.9,12.0L87.8,12.0L87.8,13.7L85.9,14.2L84.0,14.8L82.2,12.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M91.5,12.0L93.4,12.0L93.4,12.6L91.5,12.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M97.1,12.0L98.9,12.0L100.8,12.0L102.7,12.0L104.5,12.0L106.4,12.0L108.3,12.0L110.1,12.0L110.1,13.9L108.3,13.6L106.4,14.2L104.5,16.1L102.7,15.4L100.8,19.2L98.9,15.2L97.1,14.2Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,12.0L3.9,12.0L5.7,12.0L7.6,12.0L9.4,12.0L11.3,12.0L13.2,12.0L15.0,12.0L16.9,12.0L18.8,12.0L20.6,12.0L22.5,12.0L24.4,12.0L26.2,12.0L28.1,12.0L30.0,12.0L31.8,12.0L33.7,12.0L35.6,12.0L37.4,12.0L39.3,12.0L41.1,12.0L43.0,12.0L44.9,12.0L46.7,12.0L48.6,12.0L50.5,12.0L52.3,12.0L54.2,12.0L56.1,12.0L57.9,12.0L59.8,12.0L61.6,12.0L63.5,12.0L65.4,12.0L67.2,12.0L69.1,12.0L71.0,12.0L72.8,12.0L74.7,12.0L76.6,12.0L78.4,12.0L80.3,12.0L82.2,12.0L84.0,12.0L85.9,12.0L87.8,12.0L89.6,12.0L91.5,12.0L93.4,12.0L95.2,12.0L97.1,12.0L98.9,12.0L100.8,12.0L102.7,12.0L104.5,12.0L106.4,12.0L108.3,12.0L110.1,12.0L112.0,12.0" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,22.1L3.9,19.4L5.7,16.7L7.6,11.7L9.4,10.5L11.3,15.0L13.2,16.3L15.0,15.4L16.9,11.1L18.8,11.0L20.6,12.2L22.5,12.6L24.4,12.2L26.2,12.7L28.1,11.9L30.0,10.0L31.8,11.1L33.7,11.5L35.6,12.1L37.4,11.6L39.3,12.3L41.1,12.4L43.0,12.4L44.9,11.3L46.7,15.8L48.6,22.9L50.5,22.3L52.3,22.1L54.2,16.2L56.1,16.0L57.9,10.5L59.8,11.2L61.6,11.5L63.5,12.0L65.4,12.4L67.2,13.8L69.1,19.2L71.0,17.4L72.8,15.6L74.7,9.1L76.6,10.2L78.4,9.9L80.3,11.2L82.2,12.4L84.0,14.8L85.9,14.2L87.8,13.7L89.6,11.9L91.5,12.4L93.4,12.6L95.2,11.7L97.1,14.2L98.9,15.2L100.8,19.2L102.7,15.4L104.5,16.1L106.4,14.2L108.3,13.6L110.1,13.9L112.0,11.1" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="112.0" cy="11.1" r="2.0" fill="var(--triage)"/></svg></td><td class="mono muted">bybit_2026-12-09 (1d)</td><td class="mono"><span class="pos">-0.0110</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0036</span> <span class="dim">vs fr</span></td><td class="mono"><div class="bar-cell"><span class="pos">+1034.8 bps</span><span class="mbar"><i style="width:100%;background:var(--triage)"></i></span></div></td><td class="mono"><div class="bar-cell"><span class="muted">58.2%</span><span class="mbar sm"><i style="width:58%;background:var(--calm)"></i></span></div></td><td style="text-align:right"><a class="row-link" href="real_bybit_cpi_2026-12-10_1d.html">Open -&gt;</a></td></tr>
-<tr><td class="ep-name"><a href="unseen_invert.html">Unseen concept inversion (Dec 1)</a></td><td class="spark-cell"><svg class="spark-svg" width="114" height="28" viewBox="0 0 114 28" preserveAspectRatio="none" aria-hidden="true"><line x1="46.0" x2="46.0" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M16.9,22.3L18.8,22.3L20.6,22.3L22.5,22.3L22.5,22.4L20.6,22.3L18.8,22.4L16.9,22.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M26.2,22.3L28.1,22.3L30.0,22.3L30.0,22.3L28.1,22.4L26.2,22.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M37.4,22.3L39.3,22.3L41.1,22.3L43.0,22.3L44.9,22.3L46.7,21.4L48.6,19.3L50.5,17.0L52.3,13.9L54.2,10.5L56.1,5.5L57.9,5.4L59.8,5.6L61.6,11.1L63.5,12.6L65.4,12.9L67.2,10.0L69.1,9.2L71.0,12.1L72.8,13.9L74.7,12.3L76.6,9.9L78.4,10.0L80.3,12.1L82.2,13.8L84.0,11.2L85.9,9.0L87.8,8.8L89.6,11.0L91.5,12.5L93.4,13.8L95.2,12.6L97.1,13.3L98.9,13.2L100.8,12.9L102.7,12.2L104.5,12.5L106.4,12.5L108.3,12.8L110.1,11.6L112.0,12.2L112.0,21.0L110.1,21.3L108.3,21.6L106.4,21.3L104.5,21.3L102.7,21.5L100.8,21.9L98.9,21.6L97.1,21.0L95.2,20.8L93.4,21.3L91.5,21.5L89.6,21.5L87.8,21.3L85.9,21.2L84.0,21.4L82.2,21.7L80.3,21.5L78.4,21.5L76.6,21.6L74.7,21.8L72.8,22.0L71.0,21.7L69.1,21.7L67.2,21.4L65.4,21.6L63.5,20.0L61.6,18.6L59.8,15.8L57.9,16.2L56.1,16.3L54.2,18.5L52.3,18.5L50.5,19.5L48.6,20.3L46.7,21.9L44.9,22.8L43.0,22.9L41.1,22.9L39.3,22.7L37.4,22.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,22.3L3.9,22.3L5.7,22.3L7.6,22.3L9.4,22.3L11.3,22.3L13.2,22.3L15.0,22.3L16.9,22.3L18.8,22.3L20.6,22.3L22.5,22.3L24.4,22.3L26.2,22.3L28.1,22.3L30.0,22.3L31.8,22.3L33.7,22.3L35.6,22.3L37.4,22.3L39.3,22.3L41.1,22.3L43.0,22.3L44.9,22.3L46.7,21.4L48.6,19.3L50.5,17.0L52.3,13.9L54.2,10.5L56.1,5.5L57.9,5.4L59.8,5.6L61.6,11.1L63.5,12.6L65.4,12.9L67.2,10.0L69.1,9.2L71.0,12.1L72.8,13.9L74.7,12.3L76.6,9.9L78.4,10.0L80.3,12.1L82.2,13.8L84.0,11.2L85.9,9.0L87.8,8.8L89.6,11.0L91.5,12.5L93.4,13.8L95.2,12.6L97.1,13.3L98.9,13.2L100.8,12.9L102.7,12.2L104.5,12.5L106.4,12.5L108.3,12.8L110.1,11.6L112.0,12.2" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,22.3L3.9,22.3L5.7,22.3L7.6,22.3L9.4,22.3L11.3,22.3L13.2,22.3L15.0,22.3L16.9,22.4L18.8,22.4L20.6,22.3L22.5,22.4L24.4,22.3L26.2,22.3L28.1,22.4L30.0,22.3L31.8,22.2L33.7,22.1L35.6,22.2L37.4,22.4L39.3,22.7L41.1,22.9L43.0,22.9L44.9,22.8L46.7,21.9L48.6,20.3L50.5,19.5L52.3,18.5L54.2,18.5L56.1,16.3L57.9,16.2L59.8,15.8L61.6,18.6L63.5,20.0L65.4,21.6L67.2,21.4L69.1,21.7L71.0,21.7L72.8,22.0L74.7,21.8L76.6,21.6L78.4,21.5L80.3,21.5L82.2,21.7L84.0,21.4L85.9,21.2L87.8,21.3L89.6,21.5L91.5,21.5L93.4,21.3L95.2,20.8L97.1,21.0L98.9,21.6L100.8,21.9L102.7,21.5L104.5,21.3L106.4,21.3L108.3,21.6L110.1,21.3L112.0,21.0" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="112.0" cy="21.0" r="2.0" fill="var(--triage)"/></svg></td><td class="mono muted">lgbm_2026-12-01</td><td class="mono"><span class="pos">+0.1130</span> <span class="dim">(-59%)</span></td><td class="mono"><span class="pos">+0.0412</span> <span class="dim">(-84%)</span></td><td class="mono"><div class="bar-cell"><span class="pos">+239.9 bps</span><span class="mbar"><i style="width:23%;background:var(--triage)"></i></span></div></td><td class="mono"><div class="bar-cell"><span class="muted">73.1%</span><span class="mbar sm"><i style="width:73%;background:var(--calm)"></i></span></div></td><td style="text-align:right"><a class="row-link" href="unseen_invert.html">Open -&gt;</a></td></tr>
-<tr><td class="ep-name"><a href="concept_invert.html">Concept inversion (Oct 1 dev)</a></td><td class="spark-cell"><svg class="spark-svg" width="114" height="28" viewBox="0 0 114 28" preserveAspectRatio="none" aria-hidden="true"><line x1="46.0" x2="46.0" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M24.4,20.8L26.2,20.8L28.1,20.8L30.0,20.8L31.8,20.8L33.7,20.8L33.7,20.9L31.8,21.0L30.0,21.4L28.1,20.9L26.2,21.0L24.4,20.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M46.7,19.9L48.6,13.8L50.5,10.3L52.3,9.3L54.2,13.5L56.1,10.7L57.9,11.7L59.8,10.4L61.6,14.7L63.5,11.8L65.4,13.6L67.2,15.0L69.1,18.1L71.0,13.5L72.8,11.5L74.7,8.1L76.6,8.6L78.4,10.8L80.3,5.4L82.2,10.4L84.0,8.6L85.9,8.7L87.8,8.3L89.6,8.1L91.5,15.0L93.4,15.0L95.2,16.2L97.1,17.9L98.9,17.5L100.8,19.1L102.7,16.4L104.5,15.6L106.4,15.2L108.3,17.5L110.1,17.4L112.0,16.7L112.0,21.5L110.1,21.9L108.3,22.9L106.4,22.3L104.5,22.5L102.7,21.5L100.8,22.1L98.9,21.1L97.1,21.9L95.2,20.8L93.4,20.7L91.5,20.6L89.6,18.5L87.8,18.2L85.9,18.4L84.0,18.3L82.2,18.9L80.3,17.6L78.4,20.9L76.6,20.2L74.7,19.5L72.8,19.5L71.0,19.7L69.1,20.5L67.2,19.0L65.4,18.7L63.5,18.8L61.6,18.8L59.8,16.5L57.9,15.6L56.1,17.0L54.2,18.5L52.3,17.4L50.5,16.3L48.6,17.7L46.7,20.2Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,20.8L3.9,20.8L5.7,20.8L7.6,20.8L9.4,20.8L11.3,20.8L13.2,20.8L15.0,20.8L16.9,20.8L18.8,20.8L20.6,20.8L22.5,20.8L24.4,20.8L26.2,20.8L28.1,20.8L30.0,20.8L31.8,20.8L33.7,20.8L35.6,20.8L37.4,20.8L39.3,20.8L41.1,20.8L43.0,20.8L44.9,20.8L46.7,19.9L48.6,13.8L50.5,10.3L52.3,9.3L54.2,13.5L56.1,10.7L57.9,11.7L59.8,10.4L61.6,14.7L63.5,11.8L65.4,13.6L67.2,15.0L69.1,18.1L71.0,13.5L72.8,11.5L74.7,8.1L76.6,8.6L78.4,10.8L80.3,5.4L82.2,10.4L84.0,8.6L85.9,8.7L87.8,8.3L89.6,8.1L91.5,15.0L93.4,15.0L95.2,16.2L97.1,17.9L98.9,17.5L100.8,19.1L102.7,16.4L104.5,15.6L106.4,15.2L108.3,17.5L110.1,17.4L112.0,16.7" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,20.8L3.9,20.8L5.7,20.8L7.6,20.7L9.4,20.7L11.3,20.8L13.2,20.8L15.0,20.8L16.9,20.7L18.8,20.7L20.6,20.7L22.5,20.8L24.4,20.9L26.2,21.0L28.1,20.9L30.0,21.4L31.8,21.0L33.7,20.9L35.6,20.2L37.4,20.8L39.3,20.7L41.1,20.7L43.0,20.6L44.9,20.7L46.7,20.2L48.6,17.7L50.5,16.3L52.3,17.4L54.2,18.5L56.1,17.0L57.9,15.6L59.8,16.5L61.6,18.8L63.5,18.8L65.4,18.7L67.2,19.0L69.1,20.5L71.0,19.7L72.8,19.5L74.7,19.5L76.6,20.2L78.4,20.9L80.3,17.6L82.2,18.9L84.0,18.3L85.9,18.4L87.8,18.2L89.6,18.5L91.5,20.6L93.4,20.7L95.2,20.8L97.1,21.9L98.9,21.1L100.8,22.1L102.7,21.5L104.5,22.5L106.4,22.3L108.3,22.9L110.1,21.9L112.0,21.5" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="112.0" cy="21.5" r="2.0" fill="var(--triage)"/></svg></td><td class="mono muted">lgbm_2026-10-01</td><td class="mono"><span class="pos">+0.0560</span> <span class="dim">(-59%)</span></td><td class="mono"><span class="pos">+0.0156</span> <span class="dim">(-84%)</span></td><td class="mono"><div class="bar-cell"><span class="pos">+56.8 bps</span><span class="mbar"><i style="width:5%;background:var(--triage)"></i></span></div></td><td class="mono"><div class="bar-cell"><span class="muted">81.4%</span><span class="mbar sm"><i style="width:81%;background:var(--calm)"></i></span></div></td><td style="text-align:right"><a class="row-link" href="concept_invert.html">Open -&gt;</a></td></tr>
-<tr><td class="ep-name"><a href="covariate_splice.html">Covariate splice (quiet -> busy)</a></td><td class="spark-cell"><svg class="spark-svg" width="114" height="28" viewBox="0 0 114 28" preserveAspectRatio="none" aria-hidden="true"><line x1="46.0" x2="46.0" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M2.0,20.7L3.9,20.7L5.7,20.7L7.6,20.7L9.4,20.7L9.4,22.1L7.6,21.3L5.7,22.4L3.9,21.0L2.0,21.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M18.8,20.7L20.6,20.7L22.5,20.7L22.5,20.8L20.6,20.7L18.8,20.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M46.7,18.4L48.6,15.0L50.5,13.5L52.3,14.6L54.2,11.8L56.1,7.4L57.9,5.4L59.8,10.8L61.6,15.4L63.5,16.2L65.4,14.7L67.2,17.6L69.1,16.7L71.0,19.0L72.8,11.9L74.7,13.4L76.6,15.4L78.4,19.9L78.4,21.0L76.6,20.3L74.7,19.7L72.8,18.2L71.0,20.6L69.1,20.6L67.2,22.7L65.4,22.2L63.5,22.8L61.6,21.4L59.8,20.5L57.9,19.9L56.1,20.8L54.2,19.7L52.3,19.9L50.5,18.7L48.6,19.1L46.7,19.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M82.2,19.9L84.0,17.4L85.9,14.4L87.8,14.2L89.6,11.7L91.5,13.7L93.4,13.7L95.2,9.7L97.1,9.4L98.9,9.3L100.8,14.4L102.7,11.6L104.5,15.2L106.4,18.7L106.4,20.8L104.5,20.5L102.7,20.4L100.8,20.2L98.9,21.2L97.1,21.2L95.2,21.6L93.4,20.0L91.5,19.7L89.6,19.0L87.8,18.6L85.9,18.7L84.0,19.1L82.2,20.6Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M110.1,19.5L112.0,16.2L112.0,20.9L110.1,20.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,20.7L3.9,20.7L5.7,20.7L7.6,20.7L9.4,20.7L11.3,20.7L13.2,20.7L15.0,20.7L16.9,20.7L18.8,20.7L20.6,20.7L22.5,20.7L24.4,20.7L26.2,20.7L28.1,20.7L30.0,20.7L31.8,20.7L33.7,20.7L35.6,20.7L37.4,20.7L39.3,20.7L41.1,20.7L43.0,20.7L44.9,20.7L46.7,18.4L48.6,15.0L50.5,13.5L52.3,14.6L54.2,11.8L56.1,7.4L57.9,5.4L59.8,10.8L61.6,15.4L63.5,16.2L65.4,14.7L67.2,17.6L69.1,16.7L71.0,19.0L72.8,11.9L74.7,13.4L76.6,15.4L78.4,19.9L80.3,21.7L82.2,19.9L84.0,17.4L85.9,14.4L87.8,14.2L89.6,11.7L91.5,13.7L93.4,13.7L95.2,9.7L97.1,9.4L98.9,9.3L100.8,14.4L102.7,11.6L104.5,15.2L106.4,18.7L108.3,22.9L110.1,19.5L112.0,16.2" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,21.4L3.9,21.0L5.7,22.4L7.6,21.3L9.4,22.1L11.3,20.1L13.2,20.7L15.0,20.0L16.9,20.5L18.8,20.9L20.6,20.7L22.5,20.8L24.4,20.1L26.2,20.4L28.1,20.4L30.0,20.6L31.8,20.5L33.7,20.6L35.6,20.7L37.4,20.7L39.3,20.6L41.1,20.6L43.0,20.9L44.9,20.7L46.7,19.3L48.6,19.1L50.5,18.7L52.3,19.9L54.2,19.7L56.1,20.8L57.9,19.9L59.8,20.5L61.6,21.4L63.5,22.8L65.4,22.2L67.2,22.7L69.1,20.6L71.0,20.6L72.8,18.2L74.7,19.7L76.6,20.3L78.4,21.0L80.3,21.4L82.2,20.6L84.0,19.1L85.9,18.7L87.8,18.6L89.6,19.0L91.5,19.7L93.4,20.0L95.2,21.6L97.1,21.2L98.9,21.2L100.8,20.2L102.7,20.4L104.5,20.5L106.4,20.8L108.3,22.0L110.1,20.9L112.0,20.9" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="112.0" cy="20.9" r="2.0" fill="var(--triage)"/></svg></td><td class="mono muted">lgbm_2026-08-01</td><td class="mono"><span class="pos">+0.0118</span> <span class="dim">(-88%)</span></td><td class="mono"><span class="pos">+0.0025</span> <span class="dim">(-96%)</span></td><td class="mono"><div class="bar-cell"><span class="neg">-44.7 bps</span><span class="mbar"><i style="width:4%;background:var(--defensive)"></i></span></div></td><td class="mono"><div class="bar-cell"><span class="muted">27.2%</span><span class="mbar sm"><i style="width:27%;background:var(--calm)"></i></span></div></td><td style="text-align:right"><a class="row-link" href="covariate_splice.html">Open -&gt;</a></td></tr>
-<tr><td class="ep-name"><a href="prior_shift.html">Class-prior shift (3x flat band)</a></td><td class="spark-cell"><svg class="spark-svg" width="114" height="28" viewBox="0 0 114 28" preserveAspectRatio="none" aria-hidden="true"><line x1="46.0" x2="46.0" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M24.4,16.0L26.2,16.0L28.1,16.0L30.0,16.0L31.8,16.0L33.7,16.0L33.7,16.2L31.8,16.5L30.0,17.5L28.1,16.2L26.2,16.3L24.4,16.2Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M48.6,12.3L50.5,9.3L52.3,5.4L54.2,7.0L56.1,10.2L57.9,13.9L59.8,13.6L61.6,13.4L61.6,14.8L59.8,14.1L57.9,14.5L56.1,13.4L54.2,13.2L52.3,12.0L50.5,11.2L48.6,12.4Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M65.4,14.2L67.2,13.4L69.1,12.6L71.0,12.7L72.8,13.9L72.8,14.2L71.0,15.6L69.1,17.4L67.2,15.4L65.4,14.6Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M76.6,13.8L78.4,12.8L80.3,13.9L82.2,14.7L82.2,15.9L80.3,14.2L78.4,15.2L76.6,14.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M91.5,13.7L93.4,13.7L95.2,13.9L97.1,14.2L98.9,14.8L100.8,14.2L102.7,14.6L104.5,13.8L106.4,13.8L108.3,13.7L110.1,15.0L112.0,14.9L112.0,16.5L110.1,18.4L108.3,20.4L106.4,22.1L104.5,22.9L102.7,21.3L100.8,19.9L98.9,17.5L97.1,18.8L95.2,17.2L93.4,16.1L91.5,13.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,16.0L3.9,16.0L5.7,16.0L7.6,16.0L9.4,16.0L11.3,16.0L13.2,16.0L15.0,16.0L16.9,16.0L18.8,16.0L20.6,16.0L22.5,16.0L24.4,16.0L26.2,16.0L28.1,16.0L30.0,16.0L31.8,16.0L33.7,16.0L35.6,16.0L37.4,16.0L39.3,16.0L41.1,16.0L43.0,16.0L44.9,16.0L46.7,15.0L48.6,12.3L50.5,9.3L52.3,5.4L54.2,7.0L56.1,10.2L57.9,13.9L59.8,13.6L61.6,13.4L63.5,14.0L65.4,14.2L67.2,13.4L69.1,12.6L71.0,12.7L72.8,13.9L74.7,13.6L76.6,13.8L78.4,12.8L80.3,13.9L82.2,14.7L84.0,14.8L85.9,16.2L87.8,14.9L89.6,15.5L91.5,13.7L93.4,13.7L95.2,13.9L97.1,14.2L98.9,14.8L100.8,14.2L102.7,14.6L104.5,13.8L106.4,13.8L108.3,13.7L110.1,15.0L112.0,14.9" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,16.0L3.9,16.0L5.7,15.8L7.6,15.7L9.4,15.6L11.3,15.8L13.2,15.9L15.0,15.9L16.9,15.7L18.8,15.6L20.6,15.7L22.5,15.8L24.4,16.2L26.2,16.3L28.1,16.2L30.0,17.5L31.8,16.5L33.7,16.2L35.6,14.1L37.4,15.9L39.3,15.7L41.1,15.7L43.0,15.4L44.9,15.6L46.7,14.8L48.6,12.4L50.5,11.2L52.3,12.0L54.2,13.2L56.1,13.4L57.9,14.5L59.8,14.1L61.6,14.8L63.5,13.7L65.4,14.6L67.2,15.4L69.1,17.4L71.0,15.6L72.8,14.2L74.7,12.7L76.6,14.3L78.4,15.2L80.3,14.2L82.2,15.9L84.0,14.7L85.9,16.0L87.8,14.1L89.6,14.3L91.5,13.8L93.4,16.1L95.2,17.2L97.1,18.8L98.9,17.5L100.8,19.9L102.7,21.3L104.5,22.9L106.4,22.1L108.3,20.4L110.1,18.4L112.0,16.5" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="112.0" cy="16.5" r="2.0" fill="var(--triage)"/></svg></td><td class="mono muted">lgbm_2026-10-01</td><td class="mono"><span class="pos">+0.0171</span> <span class="dim">(-45%)</span></td><td class="mono"><span class="pos">+0.0008</span> <span class="dim">(-94%)</span></td><td class="mono"><div class="bar-cell"><span class="neg">-11.9 bps</span><span class="mbar"><i style="width:1%;background:var(--defensive)"></i></span></div></td><td class="mono"><div class="bar-cell"><span class="muted">91.2%</span><span class="mbar sm"><i style="width:91%;background:var(--calm)"></i></span></div></td><td style="text-align:right"><a class="row-link" href="prior_shift.html">Open -&gt;</a></td></tr>
-<tr><td class="ep-name"><a href="transient_spike.html">Transient 10m shock & Calm rollback</a></td><td class="spark-cell"><svg class="spark-svg" width="114" height="28" viewBox="0 0 114 28" preserveAspectRatio="none" aria-hidden="true"><line x1="46.0" x2="46.0" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M2.0,18.9L3.9,18.9L5.7,18.9L7.6,18.9L9.4,18.9L9.4,20.2L7.6,19.5L5.7,20.5L3.9,19.1L2.0,19.5Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M18.8,18.9L20.6,18.9L22.5,18.9L22.5,18.9L20.6,18.9L18.8,19.1Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M46.7,16.7L48.6,13.5L50.5,12.1L52.3,13.1L54.2,10.5L56.1,6.4L57.9,5.4L59.8,12.2L61.6,17.0L61.6,17.0L59.8,17.6L57.9,17.9L56.1,19.0L54.2,17.9L52.3,18.1L50.5,16.9L48.6,17.3L46.7,17.5Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M65.4,18.9L67.2,18.9L67.2,19.0L65.4,18.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M71.0,18.9L72.8,18.9L74.7,18.9L74.7,19.7L72.8,19.3L71.0,20.1Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M82.2,18.9L84.0,18.9L85.9,18.9L85.9,19.0L84.0,19.0L82.2,19.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M98.9,18.9L100.8,18.9L100.8,18.9L98.9,19.2Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M108.3,18.9L110.1,18.9L112.0,18.9L112.0,21.8L110.1,22.0L108.3,22.9Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,18.9L3.9,18.9L5.7,18.9L7.6,18.9L9.4,18.9L11.3,18.9L13.2,18.9L15.0,18.9L16.9,18.9L18.8,18.9L20.6,18.9L22.5,18.9L24.4,18.9L26.2,18.9L28.1,18.9L30.0,18.9L31.8,18.9L33.7,18.9L35.6,18.9L37.4,18.9L39.3,18.9L41.1,18.9L43.0,18.9L44.9,18.9L46.7,16.7L48.6,13.5L50.5,12.1L52.3,13.1L54.2,10.5L56.1,6.4L57.9,5.4L59.8,12.2L61.6,17.0L63.5,18.9L65.4,18.9L67.2,18.9L69.1,18.9L71.0,18.9L72.8,18.9L74.7,18.9L76.6,18.9L78.4,18.9L80.3,18.9L82.2,18.9L84.0,18.9L85.9,18.9L87.8,18.9L89.6,18.9L91.5,18.9L93.4,18.9L95.2,18.9L97.1,18.9L98.9,18.9L100.8,18.9L102.7,18.9L104.5,18.9L106.4,18.9L108.3,18.9L110.1,18.9L112.0,18.9" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,19.5L3.9,19.1L5.7,20.5L7.6,19.5L9.4,20.2L11.3,18.3L13.2,18.8L15.0,18.2L16.9,18.6L18.8,19.1L20.6,18.9L22.5,18.9L24.4,18.3L26.2,18.5L28.1,18.6L30.0,18.8L31.8,18.7L33.7,18.8L35.6,18.8L37.4,18.9L39.3,18.8L41.1,18.7L43.0,19.0L44.9,18.9L46.7,17.5L48.6,17.3L50.5,16.9L52.3,18.1L54.2,17.9L56.1,19.0L57.9,17.9L59.8,17.6L61.6,17.0L63.5,18.1L65.4,18.9L67.2,19.0L69.1,18.7L71.0,20.1L72.8,19.3L74.7,19.7L76.6,17.8L78.4,18.8L80.3,18.4L82.2,19.3L84.0,19.0L85.9,19.0L87.8,18.3L89.6,18.5L91.5,18.4L93.4,18.5L95.2,18.4L97.1,18.8L98.9,19.2L100.8,18.9L102.7,18.5L104.5,18.1L106.4,18.4L108.3,22.9L110.1,22.0L112.0,21.8" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="112.0" cy="21.8" r="2.0" fill="var(--triage)"/></svg></td><td class="mono muted">lgbm_2026-08-01</td><td class="mono"><span class="pos">+0.0118</span> <span class="dim">(-88%)</span></td><td class="mono"><span class="pos">+0.0009</span> <span class="dim">(-95%)</span></td><td class="mono"><div class="bar-cell"><span class="pos">+19.5 bps</span><span class="mbar"><i style="width:2%;background:var(--triage)"></i></span></div></td><td class="mono"><div class="bar-cell"><span class="muted">49.8%</span><span class="mbar sm"><i style="width:50%;background:var(--calm)"></i></span></div></td><td style="text-align:right"><a class="row-link" href="transient_spike.html">Open -&gt;</a></td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <details class="stress">
-    <summary>Additional stale-champion &amp; extreme-shock stress tests (5 episodes)</summary>
-    <div style="overflow-x:auto">
-      <table>
-        <thead>
-          <tr>
-            <th>Episode</th>
-            <th>Trajectory</th>
-            <th>Champion</th>
-            <th>First-10m error</th>
-            <th>60m error</th>
-            <th>MM saved vs frozen</th>
-            <th>Uptime</th>
-            <th style="text-align:right"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td class="ep-name"><a href="real_fomc_2026-12-09_fresh.html">Binance FOMC (9 Dec · Fresh 8d)</a></td><td class="spark-cell"><svg class="spark-svg" width="114" height="28" viewBox="0 0 114 28" preserveAspectRatio="none" aria-hidden="true"><line x1="46.0" x2="46.0" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M3.9,9.8L5.7,9.8L7.6,9.8L9.4,9.8L9.4,10.8L7.6,10.6L5.7,11.1L3.9,9.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M15.0,9.8L16.9,9.8L16.9,10.3L15.0,10.0Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M46.7,9.8L48.6,9.8L50.5,9.8L52.3,9.8L54.2,9.8L56.1,9.8L57.9,9.8L59.8,9.8L61.6,9.8L63.5,9.8L65.4,9.8L67.2,9.8L69.1,9.8L71.0,9.8L72.8,9.8L74.7,9.8L76.6,9.8L78.4,9.8L80.3,9.8L82.2,9.8L84.0,9.8L85.9,9.8L87.8,9.8L89.6,9.8L91.5,9.8L93.4,9.8L95.2,9.8L97.1,9.8L98.9,9.8L100.8,9.8L102.7,9.8L104.5,9.8L106.4,9.8L108.3,9.8L110.1,9.8L112.0,9.8L112.0,14.7L110.1,11.5L108.3,11.6L106.4,13.3L104.5,12.7L102.7,14.1L100.8,13.5L98.9,16.3L97.1,19.8L95.2,22.9L93.4,21.0L91.5,18.3L89.6,15.4L87.8,13.1L85.9,12.0L84.0,12.1L82.2,13.3L80.3,12.0L78.4,12.7L76.6,11.5L74.7,13.4L72.8,13.3L71.0,14.3L69.1,13.9L67.2,13.7L65.4,12.7L63.5,15.1L61.6,15.1L59.8,17.7L57.9,16.4L56.1,19.9L54.2,19.9L52.3,19.6L50.5,16.0L48.6,13.0L46.7,10.6Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,9.8L3.9,9.8L5.7,9.8L7.6,9.8L9.4,9.8L11.3,9.8L13.2,9.8L15.0,9.8L16.9,9.8L18.8,9.8L20.6,9.8L22.5,9.8L24.4,9.8L26.2,9.8L28.1,9.8L30.0,9.8L31.8,9.8L33.7,9.8L35.6,9.8L37.4,9.8L39.3,9.8L41.1,9.8L43.0,9.8L44.9,9.8L46.7,9.8L48.6,9.8L50.5,9.8L52.3,9.8L54.2,9.8L56.1,9.8L57.9,9.8L59.8,9.8L61.6,9.8L63.5,9.8L65.4,9.8L67.2,9.8L69.1,9.8L71.0,9.8L72.8,9.8L74.7,9.8L76.6,9.8L78.4,9.8L80.3,9.8L82.2,9.8L84.0,9.8L85.9,9.8L87.8,9.8L89.6,9.8L91.5,9.8L93.4,9.8L95.2,9.8L97.1,9.8L98.9,9.8L100.8,9.8L102.7,9.8L104.5,9.8L106.4,9.8L108.3,9.8L110.1,9.8L112.0,9.8" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,9.7L3.9,9.8L5.7,11.1L7.6,10.6L9.4,10.8L11.3,9.4L13.2,9.7L15.0,10.0L16.9,10.3L18.8,9.7L20.6,10.0L22.5,9.6L24.4,9.6L26.2,8.9L28.1,8.9L30.0,9.0L31.8,9.2L33.7,9.4L35.6,9.4L37.4,9.2L39.3,9.5L41.1,10.0L43.0,9.6L44.9,9.8L46.7,10.6L48.6,13.0L50.5,16.0L52.3,19.6L54.2,19.9L56.1,19.9L57.9,16.4L59.8,17.7L61.6,15.1L63.5,15.1L65.4,12.7L67.2,13.7L69.1,13.9L71.0,14.3L72.8,13.3L74.7,13.4L76.6,11.5L78.4,12.7L80.3,12.0L82.2,13.3L84.0,12.1L85.9,12.0L87.8,13.1L89.6,15.4L91.5,18.3L93.4,21.0L95.2,22.9L97.1,19.8L98.9,16.3L100.8,13.5L102.7,14.1L104.5,12.7L106.4,13.3L108.3,11.6L110.1,11.5L112.0,14.7" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="112.0" cy="14.7" r="2.0" fill="var(--triage)"/></svg></td><td class="mono muted">lgbm_2026-12-01 (8d)</td><td class="mono"><span class="pos">-0.0198</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0124</span> <span class="dim">vs fr</span></td><td class="mono"><div class="bar-cell"><span class="pos">+3284.5 bps</span><span class="mbar"><i style="width:100%;background:var(--triage)"></i></span></div></td><td class="mono"><div class="bar-cell"><span class="muted"> 1.6%</span><span class="mbar sm"><i style="width:2%;background:var(--calm)"></i></span></div></td><td style="text-align:right"><a class="row-link" href="real_fomc_2026-12-09_fresh.html">Open -&gt;</a></td></tr>
-<tr><td class="ep-name"><a href="real_fomc_2026-12-09.html">Binance FOMC (9 Dec · 38d champ)</a></td><td class="spark-cell"><svg class="spark-svg" width="114" height="28" viewBox="0 0 114 28" preserveAspectRatio="none" aria-hidden="true"><line x1="46.0" x2="46.0" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M2.0,7.4L3.9,7.4L5.7,7.4L7.6,7.4L9.4,7.4L11.3,7.4L13.2,7.4L15.0,7.4L16.9,7.4L18.8,7.4L20.6,7.4L22.5,7.4L24.4,7.4L26.2,7.4L26.2,8.9L24.4,10.1L22.5,11.4L20.6,11.7L18.8,11.2L16.9,12.6L15.0,10.6L13.2,10.2L11.3,9.9L9.4,11.2L7.6,12.5L5.7,16.4L3.9,16.5L2.0,15.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M31.8,7.4L33.7,7.4L35.6,7.4L37.4,7.4L39.3,7.4L41.1,7.4L43.0,7.4L44.9,7.4L46.7,7.4L48.6,7.4L50.5,7.4L52.3,7.4L54.2,7.4L56.1,7.4L57.9,7.4L59.8,7.4L61.6,7.4L63.5,7.4L65.4,7.4L67.2,7.4L69.1,7.4L71.0,7.4L72.8,7.4L74.7,7.4L76.6,7.4L78.4,7.4L80.3,7.4L82.2,7.4L84.0,7.4L85.9,7.4L87.8,7.4L89.6,7.4L91.5,7.4L93.4,7.4L95.2,7.4L97.1,7.4L98.9,7.4L100.8,7.4L102.7,7.4L104.5,7.4L106.4,7.4L108.3,7.4L110.1,7.4L112.0,7.4L112.0,17.8L110.1,13.6L108.3,16.6L106.4,15.3L104.5,17.8L102.7,16.9L100.8,14.7L98.9,13.4L97.1,14.4L95.2,17.3L93.4,21.1L91.5,22.4L89.6,20.9L87.8,17.4L85.9,16.6L84.0,18.5L82.2,18.8L80.3,20.2L78.4,19.3L76.6,20.4L74.7,17.3L72.8,18.2L71.0,17.8L69.1,18.2L67.2,18.3L65.4,16.5L63.5,15.5L61.6,14.4L59.8,16.6L57.9,18.5L56.1,21.3L54.2,20.3L52.3,18.4L50.5,13.6L48.6,14.7L46.7,10.7L44.9,12.4L43.0,14.5L41.1,20.9L39.3,22.9L37.4,19.2L35.6,15.4L33.7,12.8L31.8,7.8Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,7.4L3.9,7.4L5.7,7.4L7.6,7.4L9.4,7.4L11.3,7.4L13.2,7.4L15.0,7.4L16.9,7.4L18.8,7.4L20.6,7.4L22.5,7.4L24.4,7.4L26.2,7.4L28.1,7.4L30.0,7.4L31.8,7.4L33.7,7.4L35.6,7.4L37.4,7.4L39.3,7.4L41.1,7.4L43.0,7.4L44.9,7.4L46.7,7.4L48.6,7.4L50.5,7.4L52.3,7.4L54.2,7.4L56.1,7.4L57.9,7.4L59.8,7.4L61.6,7.4L63.5,7.4L65.4,7.4L67.2,7.4L69.1,7.4L71.0,7.4L72.8,7.4L74.7,7.4L76.6,7.4L78.4,7.4L80.3,7.4L82.2,7.4L84.0,7.4L85.9,7.4L87.8,7.4L89.6,7.4L91.5,7.4L93.4,7.4L95.2,7.4L97.1,7.4L98.9,7.4L100.8,7.4L102.7,7.4L104.5,7.4L106.4,7.4L108.3,7.4L110.1,7.4L112.0,7.4" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,15.8L3.9,16.5L5.7,16.4L7.6,12.5L9.4,11.2L11.3,9.9L13.2,10.2L15.0,10.6L16.9,12.6L18.8,11.2L20.6,11.7L22.5,11.4L24.4,10.1L26.2,8.9L28.1,6.1L30.0,7.1L31.8,7.8L33.7,12.8L35.6,15.4L37.4,19.2L39.3,22.9L41.1,20.9L43.0,14.5L44.9,12.4L46.7,10.7L48.6,14.7L50.5,13.6L52.3,18.4L54.2,20.3L56.1,21.3L57.9,18.5L59.8,16.6L61.6,14.4L63.5,15.5L65.4,16.5L67.2,18.3L69.1,18.2L71.0,17.8L72.8,18.2L74.7,17.3L76.6,20.4L78.4,19.3L80.3,20.2L82.2,18.8L84.0,18.5L85.9,16.6L87.8,17.4L89.6,20.9L91.5,22.4L93.4,21.1L95.2,17.3L97.1,14.4L98.9,13.4L100.8,14.7L102.7,16.9L104.5,17.8L106.4,15.3L108.3,16.6L110.1,13.6L112.0,17.8" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="112.0" cy="17.8" r="2.0" fill="var(--triage)"/></svg></td><td class="mono muted">lgbm_2026-11-01 (38d)</td><td class="mono"><span class="pos">-0.0542</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0506</span> <span class="dim">vs fr</span></td><td class="mono"><div class="bar-cell"><span class="pos">+0.0 bps</span><span class="mbar"><i style="width:0%;background:var(--triage)"></i></span></div></td><td class="mono"><div class="bar-cell"><span class="muted"> 0.0%</span><span class="mbar sm"><i style="width:0%;background:var(--calm)"></i></span></div></td><td style="text-align:right"><a class="row-link" href="real_fomc_2026-12-09.html">Open -&gt;</a></td></tr>
-<tr><td class="ep-name"><a href="real_cpi_2026-12-10.html">Binance US CPI (10 Dec · 39d champ)</a></td><td class="spark-cell"><svg class="spark-svg" width="114" height="28" viewBox="0 0 114 28" preserveAspectRatio="none" aria-hidden="true"><line x1="46.0" x2="46.0" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M3.9,6.9L5.7,6.9L7.6,6.9L9.4,6.9L11.3,6.9L13.2,6.9L15.0,6.9L16.9,6.9L18.8,6.9L20.6,6.9L22.5,6.9L24.4,6.9L26.2,6.9L28.1,6.9L30.0,6.9L31.8,6.9L33.7,6.9L35.6,6.9L37.4,6.9L39.3,6.9L41.1,6.9L43.0,6.9L44.9,6.9L46.7,6.9L48.6,6.9L50.5,6.9L52.3,6.9L54.2,6.9L56.1,6.9L57.9,6.9L59.8,6.9L61.6,6.9L63.5,6.9L65.4,6.9L67.2,6.9L69.1,6.9L71.0,6.9L72.8,6.9L74.7,6.9L76.6,6.9L78.4,6.9L80.3,6.9L82.2,6.9L84.0,6.9L85.9,6.9L87.8,6.9L89.6,6.9L91.5,6.9L93.4,6.9L95.2,6.9L97.1,6.9L98.9,6.9L100.8,6.9L102.7,6.9L104.5,6.9L106.4,6.9L108.3,6.9L110.1,6.9L112.0,6.9L112.0,9.9L110.1,8.9L108.3,8.4L106.4,9.4L104.5,13.7L102.7,18.0L100.8,22.9L98.9,18.7L97.1,14.4L95.2,11.8L93.4,13.2L91.5,14.2L89.6,11.1L87.8,14.8L85.9,14.3L84.0,17.5L82.2,14.0L80.3,14.4L78.4,11.0L76.6,13.9L74.7,13.6L72.8,16.6L71.0,14.7L69.1,11.7L67.2,9.4L65.4,10.1L63.5,9.9L61.6,9.1L59.8,9.5L57.9,11.8L56.1,17.6L54.2,20.4L52.3,19.1L50.5,16.9L48.6,14.6L46.7,16.2L44.9,13.1L43.0,13.4L41.1,11.1L39.3,8.5L37.4,9.0L35.6,10.0L33.7,11.3L31.8,10.6L30.0,9.5L28.1,8.3L26.2,8.4L24.4,8.9L22.5,13.6L20.6,14.6L18.8,15.1L16.9,13.5L15.0,12.9L13.2,12.9L11.3,12.8L9.4,15.8L7.6,13.9L5.7,10.9L3.9,7.3Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,6.9L3.9,6.9L5.7,6.9L7.6,6.9L9.4,6.9L11.3,6.9L13.2,6.9L15.0,6.9L16.9,6.9L18.8,6.9L20.6,6.9L22.5,6.9L24.4,6.9L26.2,6.9L28.1,6.9L30.0,6.9L31.8,6.9L33.7,6.9L35.6,6.9L37.4,6.9L39.3,6.9L41.1,6.9L43.0,6.9L44.9,6.9L46.7,6.9L48.6,6.9L50.5,6.9L52.3,6.9L54.2,6.9L56.1,6.9L57.9,6.9L59.8,6.9L61.6,6.9L63.5,6.9L65.4,6.9L67.2,6.9L69.1,6.9L71.0,6.9L72.8,6.9L74.7,6.9L76.6,6.9L78.4,6.9L80.3,6.9L82.2,6.9L84.0,6.9L85.9,6.9L87.8,6.9L89.6,6.9L91.5,6.9L93.4,6.9L95.2,6.9L97.1,6.9L98.9,6.9L100.8,6.9L102.7,6.9L104.5,6.9L106.4,6.9L108.3,6.9L110.1,6.9L112.0,6.9" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,6.6L3.9,7.3L5.7,10.9L7.6,13.9L9.4,15.8L11.3,12.8L13.2,12.9L15.0,12.9L16.9,13.5L18.8,15.1L20.6,14.6L22.5,13.6L24.4,8.9L26.2,8.4L28.1,8.3L30.0,9.5L31.8,10.6L33.7,11.3L35.6,10.0L37.4,9.0L39.3,8.5L41.1,11.1L43.0,13.4L44.9,13.1L46.7,16.2L48.6,14.6L50.5,16.9L52.3,19.1L54.2,20.4L56.1,17.6L57.9,11.8L59.8,9.5L61.6,9.1L63.5,9.9L65.4,10.1L67.2,9.4L69.1,11.7L71.0,14.7L72.8,16.6L74.7,13.6L76.6,13.9L78.4,11.0L80.3,14.4L82.2,14.0L84.0,17.5L85.9,14.3L87.8,14.8L89.6,11.1L91.5,14.2L93.4,13.2L95.2,11.8L97.1,14.4L98.9,18.7L100.8,22.9L102.7,18.0L104.5,13.7L106.4,9.4L108.3,8.4L110.1,8.9L112.0,9.9" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="112.0" cy="9.9" r="2.0" fill="var(--triage)"/></svg></td><td class="mono muted">lgbm_2026-11-01 (39d)</td><td class="mono"><span class="pos">-0.0683</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0459</span> <span class="dim">vs fr</span></td><td class="mono"><div class="bar-cell"><span class="pos">+5.1 bps</span><span class="mbar"><i style="width:0%;background:var(--triage)"></i></span></div></td><td class="mono"><div class="bar-cell"><span class="muted"> 0.0%</span><span class="mbar sm"><i style="width:0%;background:var(--calm)"></i></span></div></td><td style="text-align:right"><a class="row-link" href="real_cpi_2026-12-10.html">Open -&gt;</a></td></tr>
-<tr><td class="ep-name"><a href="real_cpi_2026-11-10.html">Binance US CPI (10 Nov · 9d champ)</a></td><td class="spark-cell"><svg class="spark-svg" width="114" height="28" viewBox="0 0 114 28" preserveAspectRatio="none" aria-hidden="true"><line x1="46.0" x2="46.0" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M2.0,6.8L3.9,6.8L3.9,7.3L2.0,10.0Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M13.2,6.8L15.0,6.8L16.9,6.8L18.8,6.8L20.6,6.8L22.5,6.8L22.5,7.2L20.6,7.1L18.8,7.2L16.9,7.0L15.0,7.2L13.2,7.1Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M30.0,6.8L31.8,6.8L33.7,6.8L35.6,6.8L37.4,6.8L39.3,6.8L41.1,6.8L43.0,6.8L44.9,6.8L46.7,6.8L48.6,6.8L50.5,6.8L52.3,6.8L54.2,6.8L56.1,6.8L57.9,6.8L59.8,6.8L61.6,6.8L63.5,6.8L65.4,6.8L67.2,6.8L69.1,6.8L71.0,6.8L72.8,6.8L74.7,6.8L76.6,6.8L78.4,6.8L80.3,6.8L82.2,6.8L84.0,6.8L85.9,6.8L87.8,6.8L89.6,6.8L91.5,6.8L93.4,6.8L95.2,6.8L97.1,6.8L98.9,6.8L100.8,6.8L102.7,6.8L104.5,6.8L106.4,6.8L108.3,6.8L110.1,6.8L112.0,6.8L112.0,10.5L110.1,13.0L108.3,14.3L106.4,13.5L104.5,13.1L102.7,10.4L100.8,11.2L98.9,10.2L97.1,9.5L95.2,8.1L93.4,7.0L91.5,8.6L89.6,11.4L87.8,14.4L85.9,13.1L84.0,16.4L82.2,16.3L80.3,19.3L78.4,16.2L76.6,15.7L74.7,18.2L72.8,19.5L71.0,16.9L69.1,13.8L67.2,11.7L65.4,13.2L63.5,14.2L61.6,13.5L59.8,11.9L57.9,9.2L56.1,16.4L54.2,22.4L52.3,22.9L50.5,18.2L48.6,14.7L46.7,12.1L44.9,8.2L43.0,9.0L41.1,11.4L39.3,12.5L37.4,12.1L35.6,10.7L33.7,10.8L31.8,8.3L30.0,7.6Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,6.8L3.9,6.8L5.7,6.8L7.6,6.8L9.4,6.8L11.3,6.8L13.2,6.8L15.0,6.8L16.9,6.8L18.8,6.8L20.6,6.8L22.5,6.8L24.4,6.8L26.2,6.8L28.1,6.8L30.0,6.8L31.8,6.8L33.7,6.8L35.6,6.8L37.4,6.8L39.3,6.8L41.1,6.8L43.0,6.8L44.9,6.8L46.7,6.8L48.6,6.8L50.5,6.8L52.3,6.8L54.2,6.8L56.1,6.8L57.9,6.8L59.8,6.8L61.6,6.8L63.5,6.8L65.4,6.8L67.2,6.8L69.1,6.8L71.0,6.8L72.8,6.8L74.7,6.8L76.6,6.8L78.4,6.8L80.3,6.8L82.2,6.8L84.0,6.8L85.9,6.8L87.8,6.8L89.6,6.8L91.5,6.8L93.4,6.8L95.2,6.8L97.1,6.8L98.9,6.8L100.8,6.8L102.7,6.8L104.5,6.8L106.4,6.8L108.3,6.8L110.1,6.8L112.0,6.8" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,10.0L3.9,7.3L5.7,5.7L7.6,6.3L9.4,6.3L11.3,6.4L13.2,7.1L15.0,7.2L16.9,7.0L18.8,7.2L20.6,7.1L22.5,7.2L24.4,6.6L26.2,6.4L28.1,6.6L30.0,7.6L31.8,8.3L33.7,10.8L35.6,10.7L37.4,12.1L39.3,12.5L41.1,11.4L43.0,9.0L44.9,8.2L46.7,12.1L48.6,14.7L50.5,18.2L52.3,22.9L54.2,22.4L56.1,16.4L57.9,9.2L59.8,11.9L61.6,13.5L63.5,14.2L65.4,13.2L67.2,11.7L69.1,13.8L71.0,16.9L72.8,19.5L74.7,18.2L76.6,15.7L78.4,16.2L80.3,19.3L82.2,16.3L84.0,16.4L85.9,13.1L87.8,14.4L89.6,11.4L91.5,8.6L93.4,7.0L95.2,8.1L97.1,9.5L98.9,10.2L100.8,11.2L102.7,10.4L104.5,13.1L106.4,13.5L108.3,14.3L110.1,13.0L112.0,10.5" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="112.0" cy="10.5" r="2.0" fill="var(--triage)"/></svg></td><td class="mono muted">lgbm_2026-11-01 (9d)</td><td class="mono"><span class="pos">-0.0755</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0535</span> <span class="dim">vs fr</span></td><td class="mono"><div class="bar-cell"><span class="pos">+19.2 bps</span><span class="mbar"><i style="width:1%;background:var(--triage)"></i></span></div></td><td class="mono"><div class="bar-cell"><span class="muted"> 0.1%</span><span class="mbar sm"><i style="width:0%;background:var(--calm)"></i></span></div></td><td style="text-align:right"><a class="row-link" href="real_cpi_2026-11-10.html">Open -&gt;</a></td></tr>
-<tr><td class="ep-name"><a href="real_crash_2026-12-03.html">Binance Crash Day 1 (3 Dec · 700 bps)</a></td><td class="spark-cell"><svg class="spark-svg" width="114" height="28" viewBox="0 0 114 28" preserveAspectRatio="none" aria-hidden="true"><line x1="46.0" x2="46.0" y1="2" y2="26" stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/><path d="M2.0,6.8L3.9,6.8L5.7,6.8L7.6,6.8L9.4,6.8L11.3,6.8L13.2,6.8L15.0,6.8L16.9,6.8L18.8,6.8L20.6,6.8L22.5,6.8L24.4,6.8L26.2,6.8L28.1,6.8L30.0,6.8L31.8,6.8L33.7,6.8L35.6,6.8L37.4,6.8L39.3,6.8L41.1,6.8L43.0,6.8L44.9,6.8L46.7,6.8L48.6,6.8L50.5,6.8L52.3,6.8L54.2,6.8L56.1,6.8L57.9,6.8L59.8,6.8L61.6,6.8L63.5,6.8L65.4,6.8L67.2,6.8L69.1,6.8L71.0,6.8L72.8,6.8L74.7,6.8L76.6,6.8L78.4,6.8L80.3,6.8L82.2,6.8L84.0,6.8L85.9,6.8L87.8,6.8L89.6,6.8L91.5,6.8L93.4,6.8L95.2,6.8L97.1,6.8L98.9,6.8L100.8,6.8L102.7,6.8L104.5,6.8L106.4,6.8L108.3,6.8L110.1,6.8L112.0,6.8L112.0,16.9L110.1,17.2L108.3,19.9L106.4,21.2L104.5,19.9L102.7,16.1L100.8,11.8L98.9,12.5L97.1,11.2L95.2,13.9L93.4,17.9L91.5,22.9L89.6,19.7L87.8,14.4L85.9,10.1L84.0,10.8L82.2,12.0L80.3,10.4L78.4,13.4L76.6,12.7L74.7,13.5L72.8,11.3L71.0,12.2L69.1,14.3L67.2,13.1L65.4,11.8L63.5,11.9L61.6,9.3L59.8,8.5L57.9,10.2L56.1,15.9L54.2,17.5L52.3,18.0L50.5,15.3L48.6,14.2L46.7,11.7L44.9,9.2L43.0,9.8L41.1,9.8L39.3,10.3L37.4,11.2L35.6,11.0L33.7,12.3L31.8,10.0L30.0,12.2L28.1,13.7L26.2,15.4L24.4,19.4L22.5,16.6L20.6,18.8L18.8,15.3L16.9,15.3L15.0,12.9L13.2,11.9L11.3,11.6L9.4,10.2L7.6,11.4L5.7,14.9L3.9,17.3L2.0,18.6Z" fill="var(--triage)" fill-opacity="0.16"/><path d="M2.0,6.8L3.9,6.8L5.7,6.8L7.6,6.8L9.4,6.8L11.3,6.8L13.2,6.8L15.0,6.8L16.9,6.8L18.8,6.8L20.6,6.8L22.5,6.8L24.4,6.8L26.2,6.8L28.1,6.8L30.0,6.8L31.8,6.8L33.7,6.8L35.6,6.8L37.4,6.8L39.3,6.8L41.1,6.8L43.0,6.8L44.9,6.8L46.7,6.8L48.6,6.8L50.5,6.8L52.3,6.8L54.2,6.8L56.1,6.8L57.9,6.8L59.8,6.8L61.6,6.8L63.5,6.8L65.4,6.8L67.2,6.8L69.1,6.8L71.0,6.8L72.8,6.8L74.7,6.8L76.6,6.8L78.4,6.8L80.3,6.8L82.2,6.8L84.0,6.8L85.9,6.8L87.8,6.8L89.6,6.8L91.5,6.8L93.4,6.8L95.2,6.8L97.1,6.8L98.9,6.8L100.8,6.8L102.7,6.8L104.5,6.8L106.4,6.8L108.3,6.8L110.1,6.8L112.0,6.8" fill="none" stroke="var(--frozen)" stroke-width="1.0" stroke-dasharray="3 2.5"/><path d="M2.0,18.6L3.9,17.3L5.7,14.9L7.6,11.4L9.4,10.2L11.3,11.6L13.2,11.9L15.0,12.9L16.9,15.3L18.8,15.3L20.6,18.8L22.5,16.6L24.4,19.4L26.2,15.4L28.1,13.7L30.0,12.2L31.8,10.0L33.7,12.3L35.6,11.0L37.4,11.2L39.3,10.3L41.1,9.8L43.0,9.8L44.9,9.2L46.7,11.7L48.6,14.2L50.5,15.3L52.3,18.0L54.2,17.5L56.1,15.9L57.9,10.2L59.8,8.5L61.6,9.3L63.5,11.9L65.4,11.8L67.2,13.1L69.1,14.3L71.0,12.2L72.8,11.3L74.7,13.5L76.6,12.7L78.4,13.4L80.3,10.4L82.2,12.0L84.0,10.8L85.9,10.1L87.8,14.4L89.6,19.7L91.5,22.9L93.4,17.9L95.2,13.9L97.1,11.2L98.9,12.5L100.8,11.8L102.7,16.1L104.5,19.9L106.4,21.2L108.3,19.9L110.1,17.2L112.0,16.9" fill="none" stroke="var(--triage)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="112.0" cy="16.9" r="2.0" fill="var(--triage)"/></svg></td><td class="mono muted">lgbm_2026-11-01 (32d)</td><td class="mono"><span class="pos">-0.0649</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0548</span> <span class="dim">vs fr</span></td><td class="mono"><div class="bar-cell"><span class="pos">+0.0 bps</span><span class="mbar"><i style="width:0%;background:var(--triage)"></i></span></div></td><td class="mono"><div class="bar-cell"><span class="muted"> 0.0%</span><span class="mbar sm"><i style="width:0%;background:var(--calm)"></i></span></div></td><td style="text-align:right"><a class="row-link" href="real_crash_2026-12-03.html">Open -&gt;</a></td></tr>
-        </tbody>
-      </table>
     </div>
-  </details>
+  </section>
 
   <footer>
-    <span>100% offline self-contained HTML · strictly causal online predictions &amp; validation-fixed MM thresholds.</span>
-    <span class="mono">Press L to toggle Dark / Light theme · Drag hero chart to scrub</span>
+    <span>100% offline self-contained terminal · strictly causal online predictions &amp; validation-fixed MM thresholds.</span>
+    <span class="mono">Press L for Light projector mode · Drag hero chart to scrub</span>
   </footer>
-</main>
+</div>
 
 <script>
-const HERO_DATA = [{"id":"real_cpi_2026-12-10_fresh","tab":"US CPI Dec 10 \u00b7 9d","title":"Binance US CPI (10 Dec \u00b7 Fresh 9d)","caption":"Real Binance CPI release","is_real":true,"t0_idx":47.61,"t":[-2400,-2350,-2300,-2249,-2199,-2148,-2098,-2048,-1997,-1947,-1896,-1846,-1796,-1745,-1695,-1644,-1594,-1543,-1493,-1443,-1392,-1342,-1291,-1241,-1191,-1140,-1090,-1039,-989,-939,-888,-838,-787,-737,-686,-636,-586,-535,-485,-434,-384,-334,-283,-233,-182,-132,-82,-31,19,70,120,171,221,271,322,372,423,473,523,574,624,675,725,775,826,876,927,977,1028,1078,1128,1179,1229,1280,1330,1380,1431,1481,1532,1582,1632,1683,1733,1784,1834,1885,1935,1985,2036,2086,2137,2187,2237,2288,2338,2389,2439,2489,2540,2590,2641,2691,2742,2792,2842,2893,2943,2994,3044,3094,3145,3195,3246,3296,3346,3397,3447,3498,3548,3599],"tri":[-0.0005,-0.0012,0.0015,-0.0017,-0.0049,-0.0061,-0.0076,-0.0067,-0.0087,-0.0066,-0.005,-0.0043,-0.0026,-0.0038,-0.0033,-0.0025,-0.0041,-0.0063,-0.0083,-0.0082,-0.0078,-0.009,-0.01,-0.014,-0.011,-0.01,-0.01,-0.0096,-0.0061,-0.0017,-0.0022,-0.0024,-0.0031,-0.0028,-0.0021,-0.002,-0.0035,-0.0032,-0.0041,-0.0045,-0.0037,-0.0025,-0.0007,-0.0009,-0.0012,0.0003,0.0005,0.0001,-0.0014,-0.0047,-0.0055,-0.0152,-0.0272,-0.0594,-0.0853,-0.0918,-0.0925,-0.0859,-0.0714,-0.0381,-0.0178,-0.0035,-0.0011,-0.0022,-0.0008,-0.0032,-0.0027,-0.0037,-0.0036,-0.0031,-0.0027,-0.0024,-0.0042,-0.0037,-0.0037,-0.0042,-0.0045,-0.0041,-0.0022,-0.0046,-0.0036,-0.0047,-0.0039,-0.0027,-0.0042,-0.0076,-0.0053,-0.007,-0.0153,-0.0145,-0.0125,-0.0071,-0.0093,-0.0063,-0.0011,-0.001,-0.0007,-0.0034,-0.0022,-0.0009,0.0005,-0.0009,-0.002,-0.0044,-0.0056,-0.0067,-0.0104,-0.0131,-0.0141,-0.0089,-0.0088,-0.0062,-0.0026,-0.0004,0.0011,0.0022,0.0016,-0.0,0.0013,-0.0008],"ref":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"wc":[0.496,0.476,0.587,0.31,0.251,0.256,0.187,0.235,0.182,0.235,0.2,0.207,0.191,0.268,0.234,0.292,0.183,0.133,0.122,0.131,0.158,0.152,0.116,0.051,0.176,0.244,0.286,0.281,0.333,0.239,0.223,0.272,0.267,0.273,0.3,0.215,0.171,0.217,0.239,0.23,0.242,0.238,0.261,0.288,0.264,0.289,0.4,0.317,0.29,0.208,0.141,0.069,0.041,0.008,0.014,0.016,0.065,0.116,0.203,0.287,0.26,0.354,0.388,0.351,0.284,0.213,0.211,0.248,0.316,0.287,0.311,0.295,0.273,0.24,0.311,0.277,0.328,0.303,0.377,0.272,0.29,0.24,0.224,0.268,0.273,0.092,0.324,0.228,0.067,0.209,0.241,0.374,0.378,0.275,0.267,0.373,0.424,0.334,0.48,0.477,0.395,0.426,0.445,0.248,0.274,0.204,0.119,0.089,0.107,0.187,0.2,0.323,0.345,0.339,0.281,0.353,0.434,0.392,0.425,0.311],"ws":[0.172,0.121,0.059,0.127,0.196,0.314,0.436,0.335,0.357,0.22,0.157,0.167,0.356,0.288,0.484,0.355,0.494,0.588,0.713,0.689,0.524,0.295,0.273,0.176,0.491,0.368,0.373,0.341,0.417,0.458,0.424,0.216,0.12,0.118,0.132,0.254,0.211,0.145,0.091,0.107,0.121,0.086,0.131,0.094,0.144,0.349,0.181,0.304,0.442,0.563,0.342,0.044,0.026,0.007,0.01,0.015,0.046,0.053,0.097,0.091,0.122,0.207,0.285,0.341,0.42,0.455,0.381,0.436,0.293,0.47,0.446,0.526,0.576,0.579,0.489,0.484,0.233,0.304,0.268,0.464,0.407,0.497,0.55,0.497,0.502,0.142,0.396,0.392,0.174,0.422,0.423,0.281,0.223,0.274,0.221,0.242,0.304,0.408,0.304,0.278,0.306,0.241,0.344,0.442,0.586,0.652,0.78,0.788,0.789,0.616,0.592,0.371,0.406,0.432,0.54,0.425,0.267,0.244,0.162,0.283],"wa":[0.313,0.364,0.315,0.238,0.385,0.392,0.326,0.404,0.28,0.532,0.62,0.58,0.42,0.421,0.264,0.32,0.272,0.263,0.15,0.16,0.271,0.257,0.303,0.15,0.276,0.346,0.263,0.239,0.234,0.254,0.324,0.489,0.563,0.577,0.543,0.516,0.558,0.594,0.642,0.646,0.597,0.652,0.575,0.591,0.539,0.332,0.389,0.328,0.252,0.125,0.095,0.058,0.044,0.008,0.015,0.018,0.084,0.16,0.275,0.317,0.423,0.394,0.266,0.27,0.268,0.256,0.226,0.265,0.363,0.204,0.183,0.147,0.101,0.109,0.137,0.151,0.211,0.178,0.319,0.206,0.271,0.243,0.197,0.204,0.134,0.05,0.183,0.101,0.052,0.206,0.186,0.318,0.367,0.393,0.368,0.291,0.229,0.113,0.163,0.2,0.263,0.3,0.194,0.082,0.105,0.115,0.07,0.073,0.083,0.18,0.179,0.215,0.202,0.198,0.166,0.205,0.28,0.287,0.397,0.37],"wd":[0.019,0.039,0.039,0.324,0.169,0.038,0.051,0.027,0.181,0.013,0.023,0.046,0.033,0.022,0.019,0.032,0.05,0.016,0.015,0.021,0.048,0.297,0.308,0.624,0.057,0.042,0.078,0.139,0.017,0.05,0.028,0.023,0.05,0.032,0.025,0.015,0.06,0.044,0.028,0.017,0.04,0.023,0.033,0.026,0.053,0.03,0.029,0.052,0.016,0.104,0.423,0.829,0.889,0.977,0.961,0.951,0.805,0.67,0.425,0.304,0.196,0.045,0.062,0.038,0.029,0.077,0.182,0.051,0.028,0.039,0.06,0.032,0.05,0.072,0.063,0.089,0.228,0.215,0.036,0.058,0.032,0.02,0.029,0.031,0.091,0.716,0.096,0.278,0.708,0.163,0.15,0.027,0.031,0.059,0.144,0.093,0.043,0.144,0.053,0.045,0.037,0.033,0.017,0.228,0.035,0.029,0.032,0.049,0.021,0.018,0.029,0.092,0.047,0.031,0.014,0.017,0.019,0.076,0.015,0.035],"mm":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.3,24.0,55.6,120.1,188.9,238.4,292.4,333.1,375.2,413.9,419.0,441.4,467.1,500.5,542.8,559.6,559.7,555.5,550.4,550.4,550.4,551.1,551.1,552.7,558.4,564.3,564.3,568.1,568.1,573.9,573.9,572.6,572.6,572.6,569.0,569.0,569.0,577.7,588.8,588.8,605.7,608.4,610.1,614.8,614.8,612.8,612.1,609.8,609.0,609.2,609.2,607.2,607.2,605.9,605.9,605.3,607.6,607.6,607.0,605.9,606.4,614.1,618.7,617.0,614.0,614.0,613.8,614.2,614.2,610.5,609.5,609.5],"pins":[],"stat10":"-0.0499 vs fr","stat60":"-0.0119 vs fr","mm_total":"+609.5 bps","uptime":"52.1%"},{"id":"unseen_invert","tab":"Concept Inversion \u00b7 Dec 1","title":"Unseen concept inversion (Dec 1)","caption":"Unseen structural flip","is_real":false,"t0_idx":47.61,"t":[-2400,-2350,-2300,-2249,-2199,-2148,-2098,-2048,-1997,-1947,-1896,-1846,-1796,-1745,-1695,-1644,-1594,-1543,-1493,-1443,-1392,-1342,-1291,-1241,-1191,-1140,-1090,-1039,-989,-939,-888,-838,-787,-737,-686,-636,-586,-535,-485,-434,-384,-334,-283,-233,-182,-132,-82,-31,19,70,120,171,221,271,322,372,423,473,523,574,624,675,725,775,826,876,927,977,1028,1078,1128,1179,1229,1280,1330,1380,1431,1481,1532,1582,1632,1683,1733,1784,1834,1885,1935,1985,2036,2086,2137,2187,2237,2288,2338,2389,2439,2489,2540,2590,2641,2691,2742,2792,2842,2893,2943,2994,3044,3094,3145,3195,3246,3296,3346,3397,3447,3498,3548,3599],"tri":[0.0006,0.0003,0.0006,0.0004,0.0002,0.0,0.001,0.0012,0.0003,0.0007,0.0013,0.0019,0.0017,0.0018,0.0017,0.0,-0.0012,-0.0014,-0.0022,-0.0012,-0.0009,0.0001,0.0001,0.0004,0.001,0.0006,-0.0009,-0.0015,-0.0012,-0.0015,-0.0003,-0.0002,0.0033,0.0049,0.0055,0.0059,0.0036,0.0003,-0.0018,-0.0029,-0.0069,-0.0099,-0.0122,-0.0126,-0.0133,-0.0159,-0.0125,-0.0097,-0.0055,0.0207,0.0475,0.0455,0.0642,0.0778,0.0898,0.0866,0.0816,0.1059,0.1081,0.1326,0.145,0.1477,0.1524,0.1402,0.1209,0.087,0.066,0.0434,0.0269,0.022,0.0217,0.025,0.0199,0.017,0.0116,0.0112,0.004,0.0119,0.0122,0.0127,0.0147,0.018,0.0229,0.0147,0.0168,0.0177,0.021,0.0165,0.0183,0.0268,0.0249,0.0241,0.0261,0.0266,0.0235,0.0208,0.02,0.0182,0.0262,0.0251,0.0297,0.0339,0.0329,0.0303,0.0202,0.0161,0.0198,0.0076,0.0205,0.0221,0.0273,0.0221,0.0173,0.0229,0.0169,0.0183,0.0158,0.0226,0.027,0.0311],"ref":[0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,0.005,0.0298,0.0718,0.0804,0.1211,0.1551,0.1811,0.2155,0.234,0.293,0.3315,0.3728,0.4022,0.3898,0.3981,0.3583,0.3126,0.2617,0.2269,0.2296,0.2222,0.264,0.2667,0.2999,0.3098,0.289,0.2374,0.2339,0.192,0.2177,0.245,0.2479,0.2795,0.2758,0.322,0.2667,0.2458,0.2459,0.2369,0.2012,0.2156,0.2619,0.2851,0.2949,0.3109,0.3163,0.2982,0.263,0.2447,0.2107,0.1967,0.1963,0.2109,0.2254,0.2089,0.2052,0.2346,0.2175,0.2143,0.2116,0.2496,0.2409,0.2184,0.2227,0.24,0.2253,0.2113,0.2196,0.2465,0.249,0.2406,0.2351],"wc":[0.37,0.312,0.395,0.37,0.349,0.291,0.417,0.386,0.373,0.404,0.421,0.432,0.449,0.427,0.423,0.277,0.28,0.256,0.208,0.385,0.386,0.354,0.334,0.32,0.368,0.352,0.311,0.242,0.245,0.201,0.319,0.429,0.68,0.724,0.7,0.81,0.638,0.351,0.295,0.296,0.201,0.119,0.109,0.082,0.131,0.069,0.121,0.147,0.099,0.122,0.02,0.022,0.012,0.014,0.016,0.009,0.01,0.007,0.01,0.021,0.008,0.016,0.009,0.014,0.009,0.03,0.017,0.01,0.022,0.004,0.01,0.007,0.049,0.018,0.044,0.007,0.1,0.006,0.009,0.011,0.023,0.005,0.009,0.026,0.011,0.02,0.017,0.027,0.008,0.007,0.005,0.006,0.013,0.011,0.013,0.022,0.008,0.016,0.029,0.01,0.011,0.006,0.029,0.019,0.008,0.022,0.014,0.005,0.012,0.023,0.023,0.016,0.009,0.01,0.076,0.021,0.007,0.011,0.067,0.022],"ws":[0.211,0.356,0.193,0.243,0.283,0.221,0.136,0.199,0.212,0.152,0.135,0.109,0.088,0.125,0.146,0.394,0.427,0.441,0.53,0.214,0.223,0.27,0.321,0.344,0.226,0.269,0.17,0.096,0.08,0.071,0.154,0.159,0.083,0.033,0.054,0.034,0.085,0.115,0.215,0.287,0.236,0.269,0.186,0.315,0.305,0.347,0.188,0.242,0.382,0.291,0.02,0.02,0.011,0.012,0.016,0.01,0.009,0.008,0.009,0.019,0.009,0.023,0.01,0.015,0.01,0.03,0.023,0.012,0.023,0.004,0.01,0.008,0.048,0.014,0.042,0.006,0.064,0.006,0.009,0.012,0.017,0.005,0.009,0.034,0.011,0.019,0.017,0.029,0.008,0.011,0.007,0.006,0.015,0.012,0.013,0.033,0.009,0.018,0.025,0.01,0.011,0.014,0.024,0.015,0.009,0.019,0.014,0.006,0.022,0.036,0.021,0.015,0.009,0.012,0.032,0.021,0.007,0.01,0.044,0.02],"wa":[0.37,0.312,0.395,0.37,0.349,0.291,0.417,0.386,0.373,0.404,0.421,0.432,0.449,0.427,0.423,0.277,0.28,0.256,0.208,0.385,0.386,0.354,0.334,0.32,0.392,0.353,0.503,0.655,0.656,0.719,0.507,0.392,0.206,0.219,0.166,0.136,0.264,0.491,0.47,0.402,0.541,0.582,0.676,0.294,0.526,0.501,0.683,0.586,0.447,0.443,0.021,0.022,0.009,0.009,0.016,0.011,0.011,0.008,0.012,0.022,0.009,0.02,0.01,0.605,0.889,0.896,0.835,0.842,0.888,0.98,0.959,0.965,0.806,0.703,0.828,0.959,0.809,0.975,0.966,0.941,0.925,0.978,0.959,0.906,0.957,0.94,0.933,0.815,0.96,0.972,0.96,0.974,0.931,0.917,0.957,0.878,0.958,0.886,0.765,0.931,0.963,0.794,0.875,0.947,0.963,0.931,0.943,0.979,0.858,0.843,0.945,0.953,0.958,0.914,0.86,0.891,0.968,0.967,0.768,0.899],"wd":[0.048,0.02,0.017,0.017,0.02,0.196,0.03,0.028,0.042,0.041,0.023,0.026,0.014,0.02,0.007,0.053,0.013,0.048,0.053,0.016,0.005,0.022,0.012,0.017,0.015,0.026,0.015,0.008,0.019,0.009,0.02,0.02,0.031,0.024,0.079,0.021,0.013,0.042,0.019,0.015,0.021,0.03,0.028,0.309,0.037,0.083,0.009,0.026,0.073,0.144,0.939,0.936,0.968,0.965,0.952,0.97,0.97,0.977,0.969,0.938,0.975,0.941,0.971,0.365,0.092,0.044,0.125,0.136,0.068,0.012,0.021,0.02,0.097,0.265,0.086,0.028,0.027,0.013,0.017,0.036,0.035,0.012,0.023,0.034,0.021,0.021,0.033,0.129,0.025,0.011,0.028,0.014,0.041,0.059,0.017,0.067,0.025,0.081,0.181,0.048,0.015,0.187,0.072,0.019,0.02,0.027,0.029,0.009,0.108,0.098,0.012,0.015,0.025,0.064,0.033,0.067,0.018,0.012,0.12,0.059],"mm":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.9,13.3,21.1,28.9,41.3,41.3,41.3,41.3,41.3,41.3,41.3,41.3,41.3,41.3,35.0,32.7,32.7,32.9,36.3,40.6,40.6,42.3,45.6,47.5,47.0,48.8,48.5,48.6,51.3,52.3,50.5,50.5,51.6,54.3,54.3,55.0,56.6,56.6,58.0,73.9,77.3,83.3,85.9,88.8,89.4,100.3,102.1,103.1,106.8,105.4,114.4,117.1,138.8,143.3,149.0,150.7,152.3,157.9,170.5,180.3,182.4,187.9,192.8,205.6,210.3,217.3,224.3,227.7,237.8,239.9],"pins":[{"idx":53.6,"label":"L2"},{"idx":61.9,"label":"L2"}],"stat10":"-59% extra LL","stat60":"-84% extra LL","mm_total":"+239.9 bps","uptime":"73.1%"}];
+const HERO_DATA = [{"id":"real_cpi_2026-12-10_fresh","tab":"US CPI \u00b7 Dec 10","title":"Binance US CPI (10 Dec \u00b7 Fresh 9d)","caption":"Real Binance CPI release","is_real":true,"t0_idx":47.61,"t":[-2400,-2350,-2300,-2249,-2199,-2148,-2098,-2048,-1997,-1947,-1896,-1846,-1796,-1745,-1695,-1644,-1594,-1543,-1493,-1443,-1392,-1342,-1291,-1241,-1191,-1140,-1090,-1039,-989,-939,-888,-838,-787,-737,-686,-636,-586,-535,-485,-434,-384,-334,-283,-233,-182,-132,-82,-31,19,70,120,171,221,271,322,372,423,473,523,574,624,675,725,775,826,876,927,977,1028,1078,1128,1179,1229,1280,1330,1380,1431,1481,1532,1582,1632,1683,1733,1784,1834,1885,1935,1985,2036,2086,2137,2187,2237,2288,2338,2389,2439,2489,2540,2590,2641,2691,2742,2792,2842,2893,2943,2994,3044,3094,3145,3195,3246,3296,3346,3397,3447,3498,3548,3599],"tri":[-0.0005,-0.0012,0.0015,-0.0017,-0.0049,-0.0061,-0.0076,-0.0067,-0.0087,-0.0066,-0.005,-0.0043,-0.0026,-0.0038,-0.0033,-0.0025,-0.0041,-0.0063,-0.0083,-0.0082,-0.0078,-0.009,-0.01,-0.014,-0.011,-0.01,-0.01,-0.0096,-0.0061,-0.0017,-0.0022,-0.0024,-0.0031,-0.0028,-0.0021,-0.002,-0.0035,-0.0032,-0.0041,-0.0045,-0.0037,-0.0025,-0.0007,-0.0009,-0.0012,0.0003,0.0005,0.0001,-0.0014,-0.0047,-0.0055,-0.0152,-0.0272,-0.0594,-0.0853,-0.0918,-0.0925,-0.0859,-0.0714,-0.0381,-0.0178,-0.0035,-0.0011,-0.0022,-0.0008,-0.0032,-0.0027,-0.0037,-0.0036,-0.0031,-0.0027,-0.0024,-0.0042,-0.0037,-0.0037,-0.0042,-0.0045,-0.0041,-0.0022,-0.0046,-0.0036,-0.0047,-0.0039,-0.0027,-0.0042,-0.0076,-0.0053,-0.007,-0.0153,-0.0145,-0.0125,-0.0071,-0.0093,-0.0063,-0.0011,-0.001,-0.0007,-0.0034,-0.0022,-0.0009,0.0005,-0.0009,-0.002,-0.0044,-0.0056,-0.0067,-0.0104,-0.0131,-0.0141,-0.0089,-0.0088,-0.0062,-0.0026,-0.0004,0.0011,0.0022,0.0016,-0.0,0.0013,-0.0008],"ref":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"wc":[0.496,0.476,0.587,0.31,0.251,0.256,0.187,0.235,0.182,0.235,0.2,0.207,0.191,0.268,0.234,0.292,0.183,0.133,0.122,0.131,0.158,0.152,0.116,0.051,0.176,0.244,0.286,0.281,0.333,0.239,0.223,0.272,0.267,0.273,0.3,0.215,0.171,0.217,0.239,0.23,0.242,0.238,0.261,0.288,0.264,0.289,0.4,0.317,0.29,0.208,0.141,0.069,0.041,0.008,0.014,0.016,0.065,0.116,0.203,0.287,0.26,0.354,0.388,0.351,0.284,0.213,0.211,0.248,0.316,0.287,0.311,0.295,0.273,0.24,0.311,0.277,0.328,0.303,0.377,0.272,0.29,0.24,0.224,0.268,0.273,0.092,0.324,0.228,0.067,0.209,0.241,0.374,0.378,0.275,0.267,0.373,0.424,0.334,0.48,0.477,0.395,0.426,0.445,0.248,0.274,0.204,0.119,0.089,0.107,0.187,0.2,0.323,0.345,0.339,0.281,0.353,0.434,0.392,0.425,0.311],"ws":[0.172,0.121,0.059,0.127,0.196,0.314,0.436,0.335,0.357,0.22,0.157,0.167,0.356,0.288,0.484,0.355,0.494,0.588,0.713,0.689,0.524,0.295,0.273,0.176,0.491,0.368,0.373,0.341,0.417,0.458,0.424,0.216,0.12,0.118,0.132,0.254,0.211,0.145,0.091,0.107,0.121,0.086,0.131,0.094,0.144,0.349,0.181,0.304,0.442,0.563,0.342,0.044,0.026,0.007,0.01,0.015,0.046,0.053,0.097,0.091,0.122,0.207,0.285,0.341,0.42,0.455,0.381,0.436,0.293,0.47,0.446,0.526,0.576,0.579,0.489,0.484,0.233,0.304,0.268,0.464,0.407,0.497,0.55,0.497,0.502,0.142,0.396,0.392,0.174,0.422,0.423,0.281,0.223,0.274,0.221,0.242,0.304,0.408,0.304,0.278,0.306,0.241,0.344,0.442,0.586,0.652,0.78,0.788,0.789,0.616,0.592,0.371,0.406,0.432,0.54,0.425,0.267,0.244,0.162,0.283],"wa":[0.313,0.364,0.315,0.238,0.385,0.392,0.326,0.404,0.28,0.532,0.62,0.58,0.42,0.421,0.264,0.32,0.272,0.263,0.15,0.16,0.271,0.257,0.303,0.15,0.276,0.346,0.263,0.239,0.234,0.254,0.324,0.489,0.563,0.577,0.543,0.516,0.558,0.594,0.642,0.646,0.597,0.652,0.575,0.591,0.539,0.332,0.389,0.328,0.252,0.125,0.095,0.058,0.044,0.008,0.015,0.018,0.084,0.16,0.275,0.317,0.423,0.394,0.266,0.27,0.268,0.256,0.226,0.265,0.363,0.204,0.183,0.147,0.101,0.109,0.137,0.151,0.211,0.178,0.319,0.206,0.271,0.243,0.197,0.204,0.134,0.05,0.183,0.101,0.052,0.206,0.186,0.318,0.367,0.393,0.368,0.291,0.229,0.113,0.163,0.2,0.263,0.3,0.194,0.082,0.105,0.115,0.07,0.073,0.083,0.18,0.179,0.215,0.202,0.198,0.166,0.205,0.28,0.287,0.397,0.37],"wd":[0.019,0.039,0.039,0.324,0.169,0.038,0.051,0.027,0.181,0.013,0.023,0.046,0.033,0.022,0.019,0.032,0.05,0.016,0.015,0.021,0.048,0.297,0.308,0.624,0.057,0.042,0.078,0.139,0.017,0.05,0.028,0.023,0.05,0.032,0.025,0.015,0.06,0.044,0.028,0.017,0.04,0.023,0.033,0.026,0.053,0.03,0.029,0.052,0.016,0.104,0.423,0.829,0.889,0.977,0.961,0.951,0.805,0.67,0.425,0.304,0.196,0.045,0.062,0.038,0.029,0.077,0.182,0.051,0.028,0.039,0.06,0.032,0.05,0.072,0.063,0.089,0.228,0.215,0.036,0.058,0.032,0.02,0.029,0.031,0.091,0.716,0.096,0.278,0.708,0.163,0.15,0.027,0.031,0.059,0.144,0.093,0.043,0.144,0.053,0.045,0.037,0.033,0.017,0.228,0.035,0.029,0.032,0.049,0.021,0.018,0.029,0.092,0.047,0.031,0.014,0.017,0.019,0.076,0.015,0.035],"mm":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.3,24.0,55.6,120.1,188.9,238.4,292.4,333.1,375.2,413.9,419.0,441.4,467.1,500.5,542.8,559.6,559.7,555.5,550.4,550.4,550.4,551.1,551.1,552.7,558.4,564.3,564.3,568.1,568.1,573.9,573.9,572.6,572.6,572.6,569.0,569.0,569.0,577.7,588.8,588.8,605.7,608.4,610.1,614.8,614.8,612.8,612.1,609.8,609.0,609.2,609.2,607.2,607.2,605.9,605.9,605.3,607.6,607.6,607.0,605.9,606.4,614.1,618.7,617.0,614.0,614.0,613.8,614.2,614.2,610.5,609.5,609.5],"pins":[],"stat10":"-0.0499 vs fr","stat60":"-0.0119 vs fr","mm_total":"+609.5 bps","uptime":"52.1%"},{"id":"unseen_invert","tab":"Concept Flip \u00b7 Dec 1","title":"Unseen concept inversion (Dec 1)","caption":"Unseen structural flip","is_real":false,"t0_idx":47.61,"t":[-2400,-2350,-2300,-2249,-2199,-2148,-2098,-2048,-1997,-1947,-1896,-1846,-1796,-1745,-1695,-1644,-1594,-1543,-1493,-1443,-1392,-1342,-1291,-1241,-1191,-1140,-1090,-1039,-989,-939,-888,-838,-787,-737,-686,-636,-586,-535,-485,-434,-384,-334,-283,-233,-182,-132,-82,-31,19,70,120,171,221,271,322,372,423,473,523,574,624,675,725,775,826,876,927,977,1028,1078,1128,1179,1229,1280,1330,1380,1431,1481,1532,1582,1632,1683,1733,1784,1834,1885,1935,1985,2036,2086,2137,2187,2237,2288,2338,2389,2439,2489,2540,2590,2641,2691,2742,2792,2842,2893,2943,2994,3044,3094,3145,3195,3246,3296,3346,3397,3447,3498,3548,3599],"tri":[0.0006,0.0003,0.0006,0.0004,0.0002,0.0,0.001,0.0012,0.0003,0.0007,0.0013,0.0019,0.0017,0.0018,0.0017,0.0,-0.0012,-0.0014,-0.0022,-0.0012,-0.0009,0.0001,0.0001,0.0004,0.001,0.0006,-0.0009,-0.0015,-0.0012,-0.0015,-0.0003,-0.0002,0.0033,0.0049,0.0055,0.0059,0.0036,0.0003,-0.0018,-0.0029,-0.0069,-0.0099,-0.0122,-0.0126,-0.0133,-0.0159,-0.0125,-0.0097,-0.0055,0.0207,0.0475,0.0455,0.0642,0.0778,0.0898,0.0866,0.0816,0.1059,0.1081,0.1326,0.145,0.1477,0.1524,0.1402,0.1209,0.087,0.066,0.0434,0.0269,0.022,0.0217,0.025,0.0199,0.017,0.0116,0.0112,0.004,0.0119,0.0122,0.0127,0.0147,0.018,0.0229,0.0147,0.0168,0.0177,0.021,0.0165,0.0183,0.0268,0.0249,0.0241,0.0261,0.0266,0.0235,0.0208,0.02,0.0182,0.0262,0.0251,0.0297,0.0339,0.0329,0.0303,0.0202,0.0161,0.0198,0.0076,0.0205,0.0221,0.0273,0.0221,0.0173,0.0229,0.0169,0.0183,0.0158,0.0226,0.027,0.0311],"ref":[0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,0.005,0.0298,0.0718,0.0804,0.1211,0.1551,0.1811,0.2155,0.234,0.293,0.3315,0.3728,0.4022,0.3898,0.3981,0.3583,0.3126,0.2617,0.2269,0.2296,0.2222,0.264,0.2667,0.2999,0.3098,0.289,0.2374,0.2339,0.192,0.2177,0.245,0.2479,0.2795,0.2758,0.322,0.2667,0.2458,0.2459,0.2369,0.2012,0.2156,0.2619,0.2851,0.2949,0.3109,0.3163,0.2982,0.263,0.2447,0.2107,0.1967,0.1963,0.2109,0.2254,0.2089,0.2052,0.2346,0.2175,0.2143,0.2116,0.2496,0.2409,0.2184,0.2227,0.24,0.2253,0.2113,0.2196,0.2465,0.249,0.2406,0.2351],"wc":[0.37,0.312,0.395,0.37,0.349,0.291,0.417,0.386,0.373,0.404,0.421,0.432,0.449,0.427,0.423,0.277,0.28,0.256,0.208,0.385,0.386,0.354,0.334,0.32,0.368,0.352,0.311,0.242,0.245,0.201,0.319,0.429,0.68,0.724,0.7,0.81,0.638,0.351,0.295,0.296,0.201,0.119,0.109,0.082,0.131,0.069,0.121,0.147,0.099,0.122,0.02,0.022,0.012,0.014,0.016,0.009,0.01,0.007,0.01,0.021,0.008,0.016,0.009,0.014,0.009,0.03,0.017,0.01,0.022,0.004,0.01,0.007,0.049,0.018,0.044,0.007,0.1,0.006,0.009,0.011,0.023,0.005,0.009,0.026,0.011,0.02,0.017,0.027,0.008,0.007,0.005,0.006,0.013,0.011,0.013,0.022,0.008,0.016,0.029,0.01,0.011,0.006,0.029,0.019,0.008,0.022,0.014,0.005,0.012,0.023,0.023,0.016,0.009,0.01,0.076,0.021,0.007,0.011,0.067,0.022],"ws":[0.211,0.356,0.193,0.243,0.283,0.221,0.136,0.199,0.212,0.152,0.135,0.109,0.088,0.125,0.146,0.394,0.427,0.441,0.53,0.214,0.223,0.27,0.321,0.344,0.226,0.269,0.17,0.096,0.08,0.071,0.154,0.159,0.083,0.033,0.054,0.034,0.085,0.115,0.215,0.287,0.236,0.269,0.186,0.315,0.305,0.347,0.188,0.242,0.382,0.291,0.02,0.02,0.011,0.012,0.016,0.01,0.009,0.008,0.009,0.019,0.009,0.023,0.01,0.015,0.01,0.03,0.023,0.012,0.023,0.004,0.01,0.008,0.048,0.014,0.042,0.006,0.064,0.006,0.009,0.012,0.017,0.005,0.009,0.034,0.011,0.019,0.017,0.029,0.008,0.011,0.007,0.006,0.015,0.012,0.013,0.033,0.009,0.018,0.025,0.01,0.011,0.014,0.024,0.015,0.009,0.019,0.014,0.006,0.022,0.036,0.021,0.015,0.009,0.012,0.032,0.021,0.007,0.01,0.044,0.02],"wa":[0.37,0.312,0.395,0.37,0.349,0.291,0.417,0.386,0.373,0.404,0.421,0.432,0.449,0.427,0.423,0.277,0.28,0.256,0.208,0.385,0.386,0.354,0.334,0.32,0.392,0.353,0.503,0.655,0.656,0.719,0.507,0.392,0.206,0.219,0.166,0.136,0.264,0.491,0.47,0.402,0.541,0.582,0.676,0.294,0.526,0.501,0.683,0.586,0.447,0.443,0.021,0.022,0.009,0.009,0.016,0.011,0.011,0.008,0.012,0.022,0.009,0.02,0.01,0.605,0.889,0.896,0.835,0.842,0.888,0.98,0.959,0.965,0.806,0.703,0.828,0.959,0.809,0.975,0.966,0.941,0.925,0.978,0.959,0.906,0.957,0.94,0.933,0.815,0.96,0.972,0.96,0.974,0.931,0.917,0.957,0.878,0.958,0.886,0.765,0.931,0.963,0.794,0.875,0.947,0.963,0.931,0.943,0.979,0.858,0.843,0.945,0.953,0.958,0.914,0.86,0.891,0.968,0.967,0.768,0.899],"wd":[0.048,0.02,0.017,0.017,0.02,0.196,0.03,0.028,0.042,0.041,0.023,0.026,0.014,0.02,0.007,0.053,0.013,0.048,0.053,0.016,0.005,0.022,0.012,0.017,0.015,0.026,0.015,0.008,0.019,0.009,0.02,0.02,0.031,0.024,0.079,0.021,0.013,0.042,0.019,0.015,0.021,0.03,0.028,0.309,0.037,0.083,0.009,0.026,0.073,0.144,0.939,0.936,0.968,0.965,0.952,0.97,0.97,0.977,0.969,0.938,0.975,0.941,0.971,0.365,0.092,0.044,0.125,0.136,0.068,0.012,0.021,0.02,0.097,0.265,0.086,0.028,0.027,0.013,0.017,0.036,0.035,0.012,0.023,0.034,0.021,0.021,0.033,0.129,0.025,0.011,0.028,0.014,0.041,0.059,0.017,0.067,0.025,0.081,0.181,0.048,0.015,0.187,0.072,0.019,0.02,0.027,0.029,0.009,0.108,0.098,0.012,0.015,0.025,0.064,0.033,0.067,0.018,0.012,0.12,0.059],"mm":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.9,13.3,21.1,28.9,41.3,41.3,41.3,41.3,41.3,41.3,41.3,41.3,41.3,41.3,35.0,32.7,32.7,32.9,36.3,40.6,40.6,42.3,45.6,47.5,47.0,48.8,48.5,48.6,51.3,52.3,50.5,50.5,51.6,54.3,54.3,55.0,56.6,56.6,58.0,73.9,77.3,83.3,85.9,88.8,89.4,100.3,102.1,103.1,106.8,105.4,114.4,117.1,138.8,143.3,149.0,150.7,152.3,157.9,170.5,180.3,182.4,187.9,192.8,205.6,210.3,217.3,224.3,227.7,237.8,239.9],"pins":[{"idx":53.6,"label":"L2"},{"idx":61.9,"label":"L2"}],"stat10":"-59% extra LL","stat60":"-84% extra LL","mm_total":"+239.9 bps","uptime":"73.1%"}];
 const QP = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
 
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
-  try { localStorage.setItem("triage_theme", t); } catch (_) {}
-  $("themeBtn").textContent = t === "light" ? "Dark" : "Light";
+  try { localStorage.setItem("triage_theme_v5", t); } catch (_) {}
+  $("themeBtn").textContent = t === "dark" ? "Light" : "Dark";
 }
-let initTheme = "light";
+let initTheme = "dark";
 const qt = QP.get("theme");
 if (qt === "light" || qt === "dark") {
   initTheme = qt;
 } else {
   try {
-    const s = localStorage.getItem("triage_theme");
+    const s = localStorage.getItem("triage_theme_v5");
     if (s === "light" || s === "dark") initTheme = s;
   } catch (_) {}
 }
 applyTheme(initTheme);
 $("themeBtn").onclick = () => {
-  applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 };
 document.addEventListener("keydown", e => {
-  if (e.key === "l" || e.key === "L") {
-    e.preventDefault();
-    $("themeBtn").click();
-  }
+  if (e.key === "l" || e.key === "L") { e.preventDefault(); $("themeBtn").click(); }
 });
+
+// Main section tabs (Replays vs Architecture)
+$("mainTabs").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    const isArch = b.dataset.t === "arch";
+    $("mainTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    $("panelReplays").classList.toggle("hidden", isArch);
+    $("panelArch").classList.toggle("hidden", !isArch);
+    $("epFilter").style.display = isArch ? "none" : "inline-flex";
+  };
+});
+
+// Primary vs Stress filter pills
+$("epFilter").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    const isStress = b.dataset.f === "stress";
+    $("epFilter").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    $("tbPrimary").classList.toggle("hidden", isStress);
+    $("tbStress").classList.toggle("hidden", !isStress);
+  };
+});
+
+// Subtle KPI count-up on initial load
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reducedMotion) {
+  document.querySelectorAll(".kpi-val[data-count]").forEach(el => {
+    const target = Number(el.dataset.count), finalTxt = el.dataset.fmt;
+    const t0 = performance.now(), dur = 720;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      if (p >= 1) { el.textContent = finalTxt; return; }
+      const v = target * ease;
+      if (finalTxt.includes("/ 11")) el.textContent = Math.round(v) + " / 11";
+      else if (finalTxt.endsWith("%")) el.textContent = v.toFixed(1) + "%";
+      else el.textContent = v.toFixed(2) + " ms";
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
 
 // ---------- Interactive Live Real-Data Hero Monitor
 const NS = "http://www.w3.org/2000/svg";
@@ -892,15 +867,13 @@ function fmtRel(sec) {
   return (x < 0 ? "-" : "+") + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0");
 }
 
-let activeIdx = 0;
 let curI = 0;
-let monPlaying = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let monPlaying = !reducedMotion;
 let monDrag = false;
 let pauseAtEnd = 0;
 let M = null;
 
 function buildHeroChart(idx) {
-  activeIdx = idx;
   const d = HERO_DATA[idx];
   if (!d) return;
   const m = d.t.length;
@@ -909,14 +882,13 @@ function buildHeroChart(idx) {
   pauseAtEnd = 0;
 
   $("monTabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.i === idx));
-  $("monTopLbl").textContent = d.is_real ? "TRIAGE v4 vs Frozen (5m delta)" : "Extra log loss vs Oracle (lower is better)";
+  $("monTopLbl").textContent = d.is_real ? "TRIAGE v4 vs Frozen (5m delta)" : "Extra log loss vs Oracle";
   $("monOpen").href = d.id + ".html";
 
-  const W = 460, H1 = 112, H2 = 64;
-  const pl = 10, pr = 10, pt1 = 14, pb1 = 10;
+  const W = 460, H1 = 124, H2 = 66;
+  const pl = 10, pr = 10, pt1 = 16, pb1 = 10;
   const x = i => pl + (i / (m - 1)) * (W - pl - pr);
 
-  // Panel 1: Error
   const svg1 = $("monErr");
   svg1.innerHTML = "";
   let lo = Infinity, hi = -Infinity;
@@ -932,16 +904,15 @@ function buildHeroChart(idx) {
 
   const defs1 = el("defs", {}, svg1);
   const grad = el("linearGradient", { id: "hGrad", x1: "0", y1: "0", x2: "0", y2: "1" }, defs1);
-  el("stop", { offset: "0%", "stop-color": "rgba(45, 212, 191, 0.34)" }, grad);
-  el("stop", { offset: "100%", "stop-color": "rgba(45, 212, 191, 0.02)" }, grad);
+  el("stop", { offset: "0%", "stop-color": "rgba(16, 185, 129, 0.36)" }, grad);
+  el("stop", { offset: "100%", "stop-color": "rgba(16, 185, 129, 0.02)" }, grad);
   const cp1 = el("clipPath", { id: "hClip1" }, defs1);
   const clip1 = el("rect", { x: 0, y: 0, width: x(curI), height: H1 }, cp1);
 
-  // Subtle horizontal guide + zero line
-  el("line", { x1: pl, x2: W - pr, y1: y1(0), y2: y1(0), stroke: "#28354C", "stroke-width": 1 }, svg1);
+  el("line", { x1: pl, x2: W - pr, y1: y1(0), y2: y1(0), stroke: "rgba(255,255,255,0.12)", "stroke-width": 1 }, svg1);
   const xt0 = x(d.t0_idx);
-  el("line", { x1: xt0, x2: xt0, y1: 4, y2: H1 - 4, stroke: "#F59E0B", "stroke-width": 1.2, "stroke-dasharray": "3 2.5", opacity: 0.85 }, svg1);
-  const t0t = el("text", { x: xt0 + 5, y: 12, fill: "#FBBF24", style: "font:650 9.5px/1 Cascadia Mono,Consolas,monospace" }, svg1);
+  el("line", { x1: xt0, x2: xt0, y1: 4, y2: H1 - 4, stroke: "#F59E0B", "stroke-width": 1.3, "stroke-dasharray": "3 2.5", opacity: 0.9 }, svg1);
+  const t0t = el("text", { x: xt0 + 6, y: 13, fill: "#FBBF24", style: "font:700 9.5px/1 Cascadia Mono,Consolas,monospace" }, svg1);
   t0t.textContent = d.is_real ? "CPI t0" : "Invert t0";
 
   const mkPath = arr => {
@@ -956,10 +927,9 @@ function buildHeroChart(idx) {
   };
   const dRef = mkPath(d.ref), dTri = mkPath(d.tri);
 
-  // Ribbon wherever tri < ref
-  const gGhost1 = el("g", { opacity: 0.20 }, svg1);
+  const gGhost1 = el("g", { opacity: 0.18 }, svg1);
   el("path", { d: dRef, fill: "none", stroke: "#64748B", "stroke-width": 1.3, "stroke-dasharray": "4 3" }, gGhost1);
-  el("path", { d: dTri, fill: "none", stroke: "#2DD4BF", "stroke-width": 2.0 }, gGhost1);
+  el("path", { d: dTri, fill: "none", stroke: "#34D399", "stroke-width": 2.0 }, gGhost1);
 
   const gLive1 = el("g", { "clip-path": "url(#hClip1)" }, svg1);
   let seg = [];
@@ -976,18 +946,18 @@ function buildHeroChart(idx) {
     else flushRib();
   }
   flushRib();
-  el("path", { d: dRef, fill: "none", stroke: "#94A3B8", "stroke-width": 1.3, "stroke-dasharray": "4 3" }, gLive1);
-  el("path", { d: dTri, fill: "none", stroke: "#2DD4BF", "stroke-width": 2.1, "stroke-linejoin": "round" }, gLive1);
+  el("path", { d: dRef, fill: "none", stroke: "#94A3B8", "stroke-width": 1.35, "stroke-dasharray": "4 3" }, gLive1);
+  el("path", { d: dTri, fill: "none", stroke: "#34D399", "stroke-width": 2.3, "stroke-linejoin": "round" }, gLive1);
 
   for (const p of (d.pins || [])) {
     const px = x(p.idx);
-    el("line", { x1: px, x2: px, y1: 3, y2: 11, stroke: "#5EEAD4", "stroke-width": 1.2 }, gLive1);
-    const pt = el("text", { x: px, y: 20, "text-anchor": "middle", fill: "#5EEAD4", style: "font:700 9px/1 Cascadia Mono,Consolas,monospace" }, gLive1);
+    el("line", { x1: px, x2: px, y1: 3, y2: 11, stroke: "#6EE7B7", "stroke-width": 1.2 }, gLive1);
+    const pt = el("text", { x: px, y: 20, "text-anchor": "middle", fill: "#6EE7B7", style: "font:700 9px/1 Cascadia Mono,Consolas,monospace" }, gLive1);
     pt.textContent = p.label;
   }
 
-  const curLine1 = el("line", { x1: x(curI), x2: x(curI), y1: 4, y2: H1 - 4, stroke: "#F8FAFC", "stroke-width": 1, opacity: 0.45 }, svg1);
-  const dot1 = el("circle", { r: 3.8, fill: "#2DD4BF", stroke: "#0B1220", "stroke-width": 1.6 }, svg1);
+  const curLine1 = el("line", { x1: x(curI), x2: x(curI), y1: 4, y2: H1 - 4, stroke: "#F8FAFC", "stroke-width": 1, opacity: 0.4 }, svg1);
+  const dot1 = el("circle", { r: 4.1, fill: "#34D399", stroke: "#0B111C", "stroke-width": 1.8 }, svg1);
 
   // Panel 2: 4-Head Stacked Wave
   const svg2 = $("monW");
@@ -997,14 +967,14 @@ function buildHeroChart(idx) {
   const defs2 = el("defs", {}, svg2);
   const cp2 = el("clipPath", { id: "hClip2" }, defs2);
   const clip2 = el("rect", { x: 0, y: 0, width: x(curI), height: H2 }, cp2);
-  const gGhost2 = el("g", { opacity: 0.18 }, svg2);
+  const gGhost2 = el("g", { opacity: 0.16 }, svg2);
   const gLive2 = el("g", { "clip-path": "url(#hClip2)" }, svg2);
 
   const layers = [
-    { k: "wc", fill: "#60A5FA", op: 0.65 },
-    { k: "ws", fill: "#F59E0B", op: 0.72 },
+    { k: "wc", fill: "#60A5FA", op: 0.68 },
+    { k: "ws", fill: "#F59E0B", op: 0.74 },
     { k: "wa", fill: "#14B8A6", op: 0.78 },
-    { k: "wd", fill: "#E11D48", op: 0.68 },
+    { k: "wd", fill: "#F43F5E", op: 0.68 },
   ];
   const cumPrev = new Float64Array(m);
   for (const lay of layers) {
@@ -1019,8 +989,8 @@ function buildHeroChart(idx) {
     el("path", { d: pd, fill: lay.fill, "fill-opacity": lay.op }, gLive2);
     cumPrev.set(cumNext);
   }
-  el("line", { x1: xt0, x2: xt0, y1: 2, y2: H2 - 2, stroke: "#F59E0B", "stroke-width": 1.1, "stroke-dasharray": "3 2.5", opacity: 0.85 }, svg2);
-  const curLine2 = el("line", { x1: x(curI), x2: x(curI), y1: 2, y2: H2 - 2, stroke: "#F8FAFC", "stroke-width": 1, opacity: 0.45 }, svg2);
+  el("line", { x1: xt0, x2: xt0, y1: 2, y2: H2 - 2, stroke: "#F59E0B", "stroke-width": 1.15, "stroke-dasharray": "3 2.5", opacity: 0.9 }, svg2);
+  const curLine2 = el("line", { x1: x(curI), x2: x(curI), y1: 2, y2: H2 - 2, stroke: "#F8FAFC", "stroke-width": 1, opacity: 0.4 }, svg2);
 
   M = { d, m, x, y1, clip1, clip2, curLine1, curLine2, dot1, startI };
   updateHeroFrame();
@@ -1041,7 +1011,7 @@ function updateHeroFrame() {
     M.dot1.setAttribute("visibility", "visible");
   } else M.dot1.setAttribute("visibility", "hidden");
 
-  $("monClock").textContent = "t = " + fmtRel(M.d.t[i]);
+  $("monClock").textContent = fmtRel(M.d.t[i]);
   const heads = [
     ["Calm", M.d.wc[i] ?? 0, "#60A5FA"],
     ["Stressed", M.d.ws[i] ?? 0, "#FBBF24"],
@@ -1054,7 +1024,7 @@ function updateHeroFrame() {
 
   const mmv = M.d.mm[i] ?? 0;
   $("monMM").textContent = (mmv >= 0 ? "+" : "") + mmv.toFixed(1) + " bps";
-  $("monMM").style.color = mmv >= 0 ? "#2DD4BF" : "#FB7185";
+  $("monMM").style.color = mmv >= 0 ? "#34D399" : "#FB7185";
 }
 
 function setMonPlay(p) {
@@ -1062,9 +1032,7 @@ function setMonPlay(p) {
   $("monPlay").textContent = p ? "Pause" : "Play";
 }
 $("monPlay").onclick = () => setMonPlay(!monPlaying);
-$("monTabs").querySelectorAll("button").forEach(b => {
-  b.onclick = () => buildHeroChart(+b.dataset.i);
-});
+$("monTabs").querySelectorAll("button").forEach(b => { b.onclick = () => buildHeroChart(+b.dataset.i); });
 
 for (const sid of ["monErr", "monW"]) {
   const s = $(sid);
@@ -1087,10 +1055,7 @@ function tick(ts) {
       if (pauseAtEnd <= 0) curI = M.startI;
     } else {
       curI += dt * 7.5;
-      if (curI >= M.m - 1) {
-        curI = M.m - 1;
-        pauseAtEnd = 2.6;
-      }
+      if (curI >= M.m - 1) { curI = M.m - 1; pauseAtEnd = 2.6; }
       updateHeroFrame();
     }
   }
