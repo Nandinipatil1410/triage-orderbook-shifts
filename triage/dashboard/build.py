@@ -1,10 +1,10 @@
-"""Build the TRIAGE v4 institutional offline replay terminal (zero external assets/CDNs).
+"""Build the TRIAGE v4 Quiet Editorial Quant offline replay terminal (zero external CDNs).
 
     python -m triage.dashboard.build            # -> results/dashboard/<episode>.html + index.html
 
-Generates 12 self-contained HTML replays (7 Real Macro Shocks across Binance & Bybit +
-5 Controlled Regime Shifts including Unseen Dec-1 Concept Inversion & Transient Rollback)
-plus an institutional landing index page with Dark Desk / Light Projector theme support.
+Generates 12 self-contained HTML replays (7 Real macro shocks across Binance & Bybit +
+5 Controlled regime shifts including Unseen Dec-1 concept inversion & transient rollback)
+plus a clean editorial landing page (Light default + Quiet Slate Dark toggle via L key).
 """
 from __future__ import annotations
 
@@ -19,14 +19,14 @@ import yaml
 from triage.adapt import Champion
 from triage.data import load_features, time_split, xy
 from triage.experts import ensure_stressed_head
-from triage.experiments.injected import EPISODES, per_second
+from triage.experiments.injected import per_second
 from triage.experiments.real_event_bybit_dec import ensure_bybit_model
 from triage.experiments.trading_eval import calibrate_trading_thresholds
 from triage.experiments.v4_dev_batch2 import DEV_DAYS, build_dev_transient_spike, episode_fwd_bps
 from triage.experiments.v4_sacred_eval import _real_stream_full, _tardis_fwd_bps
 from triage.features import FEATURES
 from triage.models import row_log_loss
-from triage.shifts import PRE_S, WARM_S, Episode, build, calibrate, calibrate_v4
+from triage.shifts import PRE_S, WARM_S, build, calibrate, calibrate_v4
 from triage.stream import RPS, Policy, simulate
 
 OUT = Path("results/dashboard")
@@ -36,35 +36,35 @@ TEMPLATE = Path(__file__).with_name("template.html")
 REAL_BINANCE_SPECS = [
     ("real_cpi_2026-12-10_fresh", "cpi_2026-12-10_champ1201",
      "Binance US CPI (10 Dec · Fresh 9d)",
-     "US CPI Release (13:30 UTC)", "lgbm_2026-12-01 (9d)"),
+     "US CPI release (13:30 UTC)", "lgbm_2026-12-01 (9d)", True),
     ("real_fomc_2026-12-09_fresh", "fomc_2026-12-09_champ1201",
      "Binance FOMC (9 Dec · Fresh 8d)",
-     "FOMC Decision (19:00 UTC)", "lgbm_2026-12-01 (8d)"),
+     "FOMC decision (19:00 UTC)", "lgbm_2026-12-01 (8d)", False),
     ("real_fomc_2026-12-09", "fomc_2026-12-09",
-     "Binance FOMC (9 Dec · 38d Champ)",
-     "FOMC Decision (19:00 UTC)", "lgbm_2026-11-01 (38d)"),
+     "Binance FOMC (9 Dec · 38d champ)",
+     "FOMC decision (19:00 UTC)", "lgbm_2026-11-01 (38d)", False),
     ("real_cpi_2026-12-10", "cpi_2026-12-10",
-     "Binance US CPI (10 Dec · 39d Champ)",
-     "US CPI Release (13:30 UTC)", "lgbm_2026-11-01 (39d)"),
+     "Binance US CPI (10 Dec · 39d champ)",
+     "US CPI release (13:30 UTC)", "lgbm_2026-11-01 (39d)", False),
     ("real_cpi_2026-11-10", "cpi_2026-11-10",
-     "Binance US CPI (10 Nov · 9d Champ)",
-     "US CPI Release (13:30 UTC)", "lgbm_2026-11-01 (9d)"),
+     "Binance US CPI (10 Nov · 9d champ)",
+     "US CPI release (13:30 UTC)", "lgbm_2026-11-01 (9d)", False),
     ("real_crash_2026-12-03", "crash_2026-12-03",
      "Binance Crash Day 1 (3 Dec · 700 bps)",
-     "Crash Onset (09:00 UTC)", "lgbm_2026-11-01 (32d)"),
+     "Crash onset (09:00 UTC)", "lgbm_2026-11-01 (32d)", False),
 ]
 
 SYNTH_SPECS = [
     ("unseen_invert", "concept_invert", "2026-12-01", None,
-     "Unseen Concept Inversion (Dec 1)", "Concept Inversion t0", "lgbm_2026-12-01"),
+     "Unseen concept inversion (Dec 1)", "Concept inversion t0", "lgbm_2026-12-01"),
     ("concept_invert", "concept_invert", "2026-10-01", None,
-     "Concept Inversion (Oct 1 Dev)", "Concept Inversion t0", "lgbm_2026-10-01"),
+     "Concept inversion (Oct 1 dev)", "Concept inversion t0", "lgbm_2026-10-01"),
     ("covariate_splice", "covariate_splice", "2026-08-01", "2026-09-01",
-     "Covariate Splice (Quiet -> Busy)", "Regime Splice t0", "lgbm_2026-08-01"),
+     "Covariate splice (quiet -> busy)", "Regime splice t0", "lgbm_2026-08-01"),
     ("prior_shift", "prior_shift", "2026-10-01", None,
-     "Class-Prior Shift (3x Flat Band)", "Prior Shift t0", "lgbm_2026-10-01"),
+     "Class-prior shift (3x flat band)", "Prior shift t0", "lgbm_2026-10-01"),
     ("transient_spike", "transient_spike", "2026-08-01", "2026-09-01",
-     "Transient 10m Shock & Calm Rollback", "10m Volatility Spike t0", "lgbm_2026-08-01"),
+     "Transient 10m shock & Calm rollback", "10m volatility spike t0", "lgbm_2026-08-01"),
 ]
 
 
@@ -100,7 +100,6 @@ def _mm_series(
     cum_fr = np.cumsum(diff_fr)
     cum_nv = np.cumsum(diff_nv)
 
-    # Running quoting uptime post-t0 (fraction of bid+ask side-seconds quoted)
     side_q = (tr_q_bid.astype(np.float64) + tr_q_ask.astype(np.float64)) * 0.5
     up_cum = np.full(n, np.nan, dtype=np.float64)
     if n > t0:
@@ -131,13 +130,12 @@ def _build_audit_and_pins(
     w_defensive: np.ndarray,
     low_trust: np.ndarray,
 ) -> tuple[list[dict], list[dict]]:
-    """Build clean institutional audit-tape entries (slow-path + fast Hedge transitions) and top pins."""
+    """Build crisp, executive decision-log entries (hiding blocked GUARD/REJ/pre-KS noise by default)."""
     audit: list[dict] = []
     pins: list[dict] = []
 
-    audit.append(dict(s=int(t0), tag="SHOCK", cls="shock", msg=t0_label))
+    audit.append(dict(s=int(t0), tag="Shock", cls="shock", msg=t0_label, blocked=False))
 
-    # Deduplicate consecutive minute alarms (show onset only)
     seen = {"input_alarm": set(), "model_wrong": set()}
     for e in events:
         k = e.get("kind")
@@ -154,97 +152,93 @@ def _build_audit_and_pins(
         if k == "input_alarm":
             nf = e.get("n_families", e.get("n_features", 0))
             unit = "feature families" if ("n_families" in e or nf <= 5) else "features"
-            audit.append(dict(s=s, tag="KS", cls="info", msg=f"Input shift ({nf} {unit} > thresh)"))
+            audit.append(dict(s=s, tag="KS", cls="rej", msg=f"Input shift ({nf} {unit} > thresh)", blocked=True))
         elif k == "model_wrong":
             mm = e.get("minute_mean")
-            extra = " · L1 anesthesia" if e.get("l1_anesthesia") else ""
+            extra = " (L1 anesthesia)" if e.get("l1_anesthesia") else ""
             if mm is not None and mm > tau:
                 msg = f"Surprise {mm:.3f} > tau {tau:.3f}{extra}"
             elif mm is not None:
                 msg = f"Raw/skill alert (cal {mm:.3f} masked; tau {tau:.3f})"
             else:
                 msg = f"Model-wrong alert{extra}"
-            audit.append(dict(s=s, tag="MODEL", cls="trust", msg=msg))
+            audit.append(dict(s=s, tag="Model", cls="trust", msg=msg, blocked=(s < t0)))
         elif k == "l1_reject":
             c_ho = e.get("ll_champion_ho")
             n_ho = e.get("ll_candidate_ho")
-            audit.append(dict(s=s, tag="GUARD", cls="rej",
-                              msg=f"L1+ holdout guard blocked recal ({c_ho:.3f} vs {n_ho:.3f})" if c_ho is not None else "L1+ holdout guard blocked recal"))
+            msg = (f"L1+ guard blocked recal ({c_ho:.3f} vs {n_ho:.3f})"
+                   if (c_ho is not None and n_ho is not None) else "L1+ holdout guard blocked recal")
+            audit.append(dict(s=s, tag="Guard", cls="rej", msg=msg, blocked=True))
         elif k == "promote":
             lv = int(e.get("level", 1))
             ver = e.get("version", "")
             if lv == 1:
                 T_val = e.get("T", 1.0)
-                esc = " · escalating" if e.get("l1_anesthesia") else ""
-                audit.append(dict(s=s, tag="L1+", cls="ok", msg=f"Recalibrated T={T_val:.2f}{esc} -> {ver}"))
+                esc = " -> escalating" if e.get("l1_anesthesia") else ""
+                audit.append(dict(s=s, tag="L1+", cls="ok", msg=f"Recalibrated T={T_val:.2f}{esc} ({ver})", blocked=(s < t0)))
                 pins.append(dict(s=s, level=1, kind="promote", label="L1+"))
             else:
                 llc = e.get("ll_champion")
                 lln = e.get("ll_candidate")
                 pct = ((lln - llc) / max(llc, 1e-6) * 100.0) if (llc is not None and lln is not None) else 0.0
-                msg = (f"Shadow LL {llc:.3f} -> {lln:.3f} ({pct:+.1f}%) -> {ver}"
-                       if (llc is not None and lln is not None) else f"Promoted L{lv} -> {ver}")
-                audit.append(dict(s=s, tag=f"L{lv} OK", cls="ok", msg=msg))
+                msg = (f"Promoted {ver}: shadow LL {llc:.3f} -> {lln:.3f} ({pct:+.1f}%)"
+                       if (llc is not None and lln is not None) else f"Promoted L{lv} ({ver})")
+                audit.append(dict(s=s, tag=f"L{lv}", cls="ok", msg=msg, blocked=False))
                 pins.append(dict(s=s, level=lv, kind="promote", label=f"L{lv}"))
         elif k == "reject":
             lv = int(e.get("level", 2))
             llc = e.get("ll_champion")
             lln = e.get("ll_candidate")
             rd = e.get("max_recall_drop")
-            msg = (f"Rejected L{lv}: LL {llc:.3f} -> {lln:.3f}, rec drop {rd:.2f}"
+            msg = (f"Gate rejected L{lv} (LL {llc:.3f} -> {lln:.3f}, rec drop {rd:.2f})"
                    if (llc is not None and lln is not None and rd is not None) else f"Shadow gate rejected L{lv}")
-            audit.append(dict(s=s, tag="REJ", cls="rej", msg=msg))
+            audit.append(dict(s=s, tag="Gate rej", cls="rej", msg=msg, blocked=True))
             pins.append(dict(s=s, level=lv, kind="reject", label=f"xL{lv}"))
         elif k == "l3_budget_exhausted":
-            audit.append(dict(s=s, tag="CAP", cls="info", msg="L3 skipped: hourly compute budget reached"))
+            audit.append(dict(s=s, tag="Cap", cls="rej", msg="L3 skipped: hourly budget reached", blocked=True))
 
-    # Fast-path Fixed-Share Hedge regime transition milestones (non-spammy with cooldown)
+    # Fast-path Fixed-Share Hedge regime transitions (executive milestones, well-spaced cooldowns)
     n = len(w_calm)
     last_ts = {"stressed": -999, "defensive": -999, "adapted": -999, "calm": -999, "trust": -999}
     was_calm_low = False
-    for s in range(max(warm + 5, t0 - 300), n):
+    for s in range(max(warm + 5, t0), n):
         prev_s = max(warm, s - 60)
-        if s >= t0 and w_calm[s] < 0.35:
+        if w_calm[s] < 0.35:
             was_calm_low = True
 
-        # Stressed head takeover
-        if w_stressed[s] >= 0.50 and w_stressed[prev_s] < 0.30 and (s - last_ts["stressed"] >= 240):
+        if w_stressed[s] >= 0.50 and w_stressed[prev_s] < 0.30 and (s - last_ts["stressed"] >= 480):
             audit.append(dict(
-                s=s, tag="HEDGE", cls="hedge",
-                msg=f"Stressed {int(round(w_stressed[prev_s]*100))}% -> {int(round(w_stressed[s]*100))}%",
+                s=s, tag="Hedge", cls="hedge", blocked=False,
+                msg=f"Stressed head {int(round(w_stressed[prev_s]*100))}% -> {int(round(w_stressed[s]*100))}%",
             ))
             last_ts["stressed"] = s
 
-        # Defensive shield takeover
-        if w_defensive[s] >= 0.45 and w_defensive[prev_s] < 0.25 and (s - last_ts["defensive"] >= 240):
+        if w_defensive[s] >= 0.45 and w_defensive[prev_s] < 0.25 and (s - last_ts["defensive"] >= 480):
             audit.append(dict(
-                s=s, tag="HEDGE", cls="trust",
+                s=s, tag="Hedge", cls="trust", blocked=False,
                 msg=f"Defensive shield {int(round(w_defensive[prev_s]*100))}% -> {int(round(w_defensive[s]*100))}%",
             ))
             last_ts["defensive"] = s
 
-        # Adapted head takeover post-t0
-        if s >= t0 + 60 and w_adapted[s] >= 0.55 and w_adapted[prev_s] < 0.35 and (s - last_ts["adapted"] >= 300):
+        if s >= t0 + 60 and w_adapted[s] >= 0.55 and w_adapted[prev_s] < 0.35 and (s - last_ts["adapted"] >= 480):
             audit.append(dict(
-                s=s, tag="ADAPT", cls="ok",
+                s=s, tag="Adapt", cls="ok", blocked=False,
                 msg=f"Adapted head {int(round(w_adapted[prev_s]*100))}% -> {int(round(w_adapted[s]*100))}%",
             ))
             last_ts["adapted"] = s
 
-        # Calm Anchor rollback after dropping post-t0
-        if s >= t0 + 120 and was_calm_low and w_calm[s] >= 0.55 and w_calm[prev_s] < 0.38 and (s - last_ts["calm"] >= 300):
+        if s >= t0 + 120 and was_calm_low and w_calm[s] >= 0.55 and w_calm[prev_s] < 0.38 and (s - last_ts["calm"] >= 480):
             audit.append(dict(
-                s=s, tag="CALM", cls="calm",
-                msg=f"Anchor restored ({int(round(w_calm[s]*100))}%)",
+                s=s, tag="Calm", cls="calm", blocked=False,
+                msg=f"Calm anchor restored ({int(round(w_calm[s]*100))}%)",
             ))
             last_ts["calm"] = s
             was_calm_low = False
 
-        # Low-trust onset
-        if s >= t0 and low_trust[s] > 0.5 and low_trust[s - 1] <= 0.5 and (s - last_ts["trust"] >= 300):
+        if low_trust[s] > 0.5 and low_trust[s - 1] <= 0.5 and (s - last_ts["trust"] >= 600):
             audit.append(dict(
-                s=s, tag="TRUST", cls="trust",
-                msg=f"Low-trust active (def {int(round(w_defensive[s]*100))}%)",
+                s=s, tag="Trust", cls="trust", blocked=False,
+                msg=f"Low-trust guard active (def {int(round(w_defensive[s]*100))}%)",
             ))
             last_ts["trust"] = s
 
@@ -254,7 +248,7 @@ def _build_audit_and_pins(
 
 
 def build_real_binance_from_logs(
-    dash_id: str, log_name: str, short_title: str, t0_label: str, champ_label: str,
+    dash_id: str, log_name: str, short_title: str, t0_label: str, champ_label: str, is_primary: bool,
 ) -> dict | None:
     d = SACRED_LOGS / log_name
     if not (d / "triage_v4_combined_events.json").exists():
@@ -299,7 +293,7 @@ def build_real_binance_from_logs(
     )
 
     return dict(
-        id=dash_id, group="Real Macro Shocks", is_real=True,
+        id=dash_id, group="Real macro shocks", is_real=True, is_primary=is_primary,
         short_title=short_title, title=short_title, champ_label=champ_label,
         t0_label=t0_label, note=ev["note"],
         t0=t0, warm=warm, n=len(tr),
@@ -372,7 +366,7 @@ def build_bybit_fresh_1d(cfg: dict) -> dict | None:
         log_fr.P[last, 0], log_fr.P[last, 2], lt_fr,
         fwd[last], spr[last], theta_mm, t0,
     )
-    t0_label = "US CPI Release (Bybit 13:30 UTC)"
+    t0_label = "US CPI release (Bybit 13:30 UTC)"
     audit, pins = _build_audit_and_pins(log_tr.events, t0, WARM_S, t0_label, float(tau_s), w_c, w_s, w_a, w_d, lt_tr)
 
     summary = dict(
@@ -388,12 +382,12 @@ def build_bybit_fresh_1d(cfg: dict) -> dict | None:
     )
 
     return dict(
-        id="real_bybit_cpi_2026-12-10_1d", group="Real Macro Shocks", is_real=True,
+        id="real_bybit_cpi_2026-12-10_1d", group="Real macro shocks", is_real=True, is_primary=True,
         short_title="Bybit US CPI (10 Dec · Fresh 1d)",
         title="Bybit US CPI (10 Dec · Fresh 1d)",
         champ_label="bybit_2026-12-09 (1d)",
         t0_label=t0_label,
-        note="Bybit BTCUSDT perpetual US CPI release (10 Dec 2026 13:30 UTC · fresh 1d champion · cross-exchange stressed head)",
+        note="Bybit BTCUSDT perpetual US CPI release (10 Dec 2026 13:30 UTC · fresh 1d champion)",
         t0=t0, warm=WARM_S, n=len(ll_tr),
         tau=float(tau_s), theta_mm=float(theta_mm),
         summary=summary, audit=audit, pins=pins,
@@ -483,7 +477,7 @@ def build_synth_v4(
     )
 
     return dict(
-        id=dash_id, group="Controlled Regime Shifts", is_real=False,
+        id=dash_id, group="Controlled regime shifts", is_real=False, is_primary=True,
         short_title=short_title, title=short_title, champ_label=champ_label,
         t0_label=t0_label, note=ep.note,
         t0=t0, warm=ep.warm_s, n=len(ll_tr),
@@ -510,41 +504,42 @@ def build_synth_v4(
 
 
 def _render_index(items: list[dict]) -> str:
-    """Render institutional Quant Trading Desk landing page (Dark Desk + Light Projector toggle)."""
+    """Render Quiet Editorial Quant cover page (Light default + Quiet Slate Dark toggle)."""
     by_id = {d["id"]: d for d in items}
     spot1 = by_id.get("real_cpi_2026-12-10_fresh", items[0])
     spot2 = by_id.get("unseen_invert", by_id.get("concept_invert", items[-1]))
 
-    def fmt_table_rows(group_name: str) -> str:
-        rows_html = []
-        for d in items:
-            if d["group"] != group_name:
-                continue
+    primary_items = [d for d in items if d.get("is_primary", True)]
+    stress_items = [d for d in items if not d.get("is_primary", True)]
+
+    def fmt_rows(subset: list[dict]) -> str:
+        out = []
+        for d in subset:
             sm = d["summary"]
             if d["is_real"]:
-                c10 = f'<span class="{"pos" if sm["v4_10m_vs_fr"] <= 0 else "neg"}">{sm["v4_10m_vs_fr"]:+.4f}</span> <span class="dim">vs fr</span>'
-                c60 = f'<span class="{"pos" if sm["v4_60m_vs_fr"] <= 0 else "neg"}">{sm["v4_60m_vs_fr"]:+.4f}</span> <span class="dim">vs fr</span>'
+                c10 = f'<span class="{"pos" if sm["v4_10m_vs_fr"] <= 0 else "neg"}">{sm["v4_10m_vs_fr"]:+.4f}</span> <span class="dim">vs frozen</span>'
+                c60 = f'<span class="{"pos" if sm["v4_60m_vs_fr"] <= 0 else "neg"}">{sm["v4_60m_vs_fr"]:+.4f}</span> <span class="dim">vs frozen</span>'
             else:
                 red10 = (1.0 - sm["v4_ex10"] / sm["fr_ex10"]) * 100.0 if sm["fr_ex10"] > 1e-6 else 0.0
                 red60 = (1.0 - sm["v4_ex60"] / sm["fr_ex60"]) * 100.0 if sm["fr_ex60"] > 1e-6 else 0.0
-                c10 = f'{sm["fr_ex10"]:+.4f} -> <span class="pos">{sm["v4_ex10"]:+.4f}</span> <span class="dim">({-red10:+.0f}%)</span>'
-                c60 = f'{sm["fr_ex60"]:+.4f} -> <span class="pos">{sm["v4_ex60"]:+.4f}</span> <span class="dim">({-red60:+.0f}%)</span>'
+                c10 = f'<span class="pos">{sm["v4_ex10"]:+.4f}</span> <span class="dim">({-red10:+.0f}%)</span>'
+                c60 = f'<span class="pos">{sm["v4_ex60"]:+.4f}</span> <span class="dim">({-red60:+.0f}%)</span>'
             mm_v = sm["mm_saved_vs_fr"]
             mm_cls = "pos" if mm_v >= 0 else "neg"
-            mm_txt = f'<span class="{mm_cls}">{mm_v:+.1f} bps</span> <span class="dim">(+{sm["mm_saved_vs_nv"]:.0f} nv)</span>'
+            mm_txt = f'<span class="{mm_cls}">{mm_v:+.1f} bps</span>'
             up_txt = f'{sm["mm_uptime"] * 100:.1f}%'
-            rows_html.append(
+            out.append(
                 f'<tr>'
                 f'<td class="ep-name"><a href="{d["id"]}.html">{d["short_title"]}</a></td>'
                 f'<td class="mono muted">{d["champ_label"]}</td>'
                 f'<td class="mono">{c10}</td>'
                 f'<td class="mono">{c60}</td>'
                 f'<td class="mono">{mm_txt}</td>'
-                f'<td class="mono">{up_txt}</td>'
-                f'<td style="text-align:right"><a class="open-btn" href="{d["id"]}.html">Open Replay</a></td>'
+                f'<td class="mono muted">{up_txt}</td>'
+                f'<td style="text-align:right"><a class="row-link" href="{d["id"]}.html">Open replay -&gt;</a></td>'
                 f'</tr>'
             )
-        return "\n".join(rows_html)
+        return "\n".join(out)
 
     s1 = spot1["summary"]
     s2 = spot2["summary"]
@@ -552,52 +547,46 @@ def _render_index(items: list[dict]) -> str:
     s2_red60 = (1.0 - s2["v4_ex60"] / s2["fr_ex60"]) * 100.0 if s2.get("fr_ex60", 0) > 1e-6 else 0.0
 
     return f"""<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRIAGE v4 · Regime-Adaptive Order Book Terminal</title>
+<title>TRIAGE · Order Book Forecasting Under Regime Shifts</title>
 <style>
-:root, [data-theme="dark"] {{
-  --bg: #0B0E14;
-  --surface: #111620;
-  --surface-alt: #161C28;
-  --border: #1F2937;
-  --border-strong: #2D3748;
-  --text: #E5E7EB;
-  --muted: #8B949E;
-  --dim: #64748B;
-  --triage: #10B981;
-  --calm: #3B82F6;
-  --stressed: #F59E0B;
-  --defensive: #EF4444;
-  --row-hover: #172030;
-  --btn-bg: #151C28;
-  --btn-hover: #1E2838;
-}}
-[data-theme="light"] {{
-  --bg: #FFFFFF;
+:root, [data-theme="light"] {{
+  --bg: #F8FAFC;
   --surface: #FFFFFF;
-  --surface-alt: #F8FAFC;
-  --border: #E5E7EB;
+  --surface-subtle: #F1F5F9;
+  --border: #E2E8F0;
   --border-strong: #CBD5E1;
-  --text: #111827;
-  --muted: #4B5563;
-  --dim: #64748B;
-  --triage: #059669;
-  --calm: #2563EB;
-  --stressed: #D97706;
-  --defensive: #DC2626;
-  --row-hover: #F1F5F9;
-  --btn-bg: #F8FAFC;
-  --btn-hover: #E2E8F0;
+  --text: #0F172A;
+  --muted: #64748B;
+  --dim: #94A3B8;
+  --triage: #0F766E;
+  --defensive: #BE123C;
+  --ink-btn: #0F172A;
+  --ink-btn-fg: #FFFFFF;
+}}
+[data-theme="dark"] {{
+  --bg: #0F1419;
+  --surface: #151B23;
+  --surface-subtle: #1C232E;
+  --border: #262E3A;
+  --border-strong: #343F4F;
+  --text: #E6EDF3;
+  --muted: #8B949E;
+  --dim: #6E7681;
+  --triage: #2DD4BF;
+  --defensive: #FB7185;
+  --ink-btn: #E6EDF3;
+  --ink-btn-fg: #0F1419;
 }}
 * {{ box-sizing: border-box; }}
 body {{
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
   -webkit-font-smoothing: antialiased;
 }}
 .mono {{
@@ -605,375 +594,406 @@ body {{
   font-variant-numeric: tabular-nums;
 }}
 .topbar {{
-  height: 48px;
-  padding: 0 20px;
+  height: 52px;
+  padding: 0 28px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
 }}
-.brand {{
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  font-size: 13.5px;
-  letter-spacing: 0.04em;
-}}
-.brand-tag {{
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 3px;
-  border: 1px solid var(--triage);
-  color: var(--triage);
-}}
-.top-meta {{ color: var(--muted); font-size: 12px; }}
-.btn {{
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 4px;
-  border: 1px solid var(--border-strong);
-  background: var(--btn-bg);
-  color: var(--text);
-  font: 12px/1 inherit;
-  cursor: pointer;
-}}
-.btn:hover {{ background: var(--btn-hover); }}
-
-.wrap {{
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 16px 20px 28px;
-}}
-
-/* Headline KPI Strip */
-.kpi-strip {{
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: var(--surface);
+.brand {{ font-weight: 700; font-size: 14.5px; letter-spacing: 0.02em; }}
+.top-right {{ display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: var(--muted); }}
+.theme-btn {{
+  background: transparent;
   border: 1px solid var(--border);
   border-radius: 4px;
-  margin-bottom: 14px;
+  padding: 4px 10px;
+  color: var(--text);
+  font: 12px/1.2 inherit;
+  cursor: pointer;
 }}
-.kpi {{
-  padding: 12px 16px;
-  border-right: 1px solid var(--border);
-}}
-.kpi:last-child {{ border-right: 0; }}
-.kpi-lbl {{
-  font-size: 10.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}}
-.kpi-val {{
-  font-size: 22px;
-  font-weight: 700;
-  margin-top: 3px;
-  color: var(--triage);
-}}
-.kpi-sub {{
-  font-size: 11.5px;
-  color: var(--muted);
-  margin-top: 2px;
+.theme-btn:hover {{ background: var(--surface-subtle); }}
+
+.wrap {{
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 28px 48px;
 }}
 
-/* Featured 2-Minute Demo Pair */
-.sec-hdr {{
-  font-size: 11px;
+/* Clean Editorial Header */
+.hero {{ margin-bottom: 24px; }}
+.hero h1 {{
+  margin: 0 0 6px;
+  font-size: 24px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: -0.02em;
+}}
+.hero p {{
+  margin: 0;
   color: var(--muted);
-  margin: 16px 0 8px;
+  font-size: 14px;
+  max-width: 720px;
+}}
+
+/* 4 Borderless Inline Headline Stats */
+.headlines {{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 18px 0;
+  margin-bottom: 28px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}}
+.hl {{
+  padding: 0 20px;
+  border-right: 1px solid var(--border);
+}}
+.hl:first-child {{ padding-left: 0; }}
+.hl:last-child {{ border-right: 0; padding-right: 0; }}
+.hl-val {{
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}}
+.hl-lbl {{
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+}}
+.hl-sub {{
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+}}
+
+/* Section Heading (Sentence Case) */
+.sec-title {{
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text);
+  margin: 0 0 12px;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
 }}
-.spotlight {{
+.sec-sub {{ font-size: 12px; font-weight: 400; color: var(--muted); }}
+
+/* Featured 2-Minute Demo Pair */
+.demo-grid {{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 16px;
+  margin-bottom: 32px;
 }}
-.spot-card {{
+.demo-card {{
   background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--triage);
-  border-radius: 4px;
-  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
-}}
-.spot-card.invert {{ border-left-color: var(--calm); }}
-.spot-kicker {{
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--stressed);
-}}
-.spot-card.invert .spot-kicker {{ color: var(--calm); }}
-.spot-title {{
-  font-size: 15px;
-  font-weight: 700;
-  margin: 2px 0 4px;
-}}
-.spot-desc {{
-  font-size: 12.5px;
-  color: var(--muted);
-  margin: 0;
-}}
-.spot-metrics {{
-  display: flex;
   gap: 16px;
-  flex-wrap: wrap;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-  font-size: 12px;
 }}
-.spot-foot {{
+.demo-kicker {{
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--triage);
+  margin-bottom: 4px;
+}}
+.demo-card h2 {{
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 650;
+}}
+.demo-card p {{
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}}
+.mini-stats {{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}}
+.ms-lbl {{ font-size: 11px; color: var(--muted); }}
+.ms-val {{ font-size: 14px; font-weight: 650; margin-top: 2px; }}
+.demo-foot {{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }}
-.launch-btn {{
+.cta {{
   display: inline-flex;
   align-items: center;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 4px;
-  background: var(--triage);
-  color: #06281E;
-  font-weight: 700;
-  font-size: 12px;
+  padding: 7px 14px;
+  border-radius: 5px;
+  background: var(--ink-btn);
+  color: var(--ink-btn-fg);
+  font-size: 12.5px;
+  font-weight: 600;
   text-decoration: none;
-  letter-spacing: 0.02em;
 }}
-[data-theme="light"] .launch-btn {{ color: #FFFFFF; }}
-.launch-btn:hover {{ opacity: 0.92; }}
+.cta:hover {{ opacity: 0.88; }}
 
-/* Compact Hairline Table */
-.tbl-wrap {{
+/* Clean Editorial Table */
+.tbl-card {{
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 6px;
   overflow-x: auto;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }}
 table {{
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
 }}
 th {{
   text-align: left;
-  padding: 8px 12px;
-  font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  padding: 10px 16px;
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--muted);
-  background: var(--surface-alt);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }}
 td {{
-  padding: 7px 12px;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }}
 tr:last-child td {{ border-bottom: 0; }}
-tbody tr:hover {{ background: var(--row-hover); }}
+tbody tr:hover {{ background: var(--surface-subtle); }}
 .ep-name a {{
   color: var(--text);
+  font-weight: 550;
+  text-decoration: none;
+}}
+.ep-name a:hover {{ color: var(--triage); }}
+.row-link {{
+  color: var(--triage);
+  font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
 }}
-.ep-name a:hover {{ color: var(--triage); text-decoration: underline; }}
-.open-btn {{
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 4px;
-  border: 1px solid var(--border-strong);
-  background: var(--btn-bg);
-  color: var(--text);
-  font-size: 11.5px;
-  font-weight: 600;
-  text-decoration: none;
-}}
-.open-btn:hover {{ border-color: var(--triage); color: var(--triage); }}
+.row-link:hover {{ text-decoration: underline; }}
 .pos {{ color: var(--triage); font-weight: 600; }}
 .neg {{ color: var(--defensive); font-weight: 600; }}
 .muted {{ color: var(--muted); }}
-.dim {{ color: var(--dim); font-size: 11px; }}
+.dim {{ color: var(--dim); font-size: 11.5px; }}
+
+/* Collapsible Stress Tests */
+details.stress {{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}}
+details.stress summary {{
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}}
+details.stress summary:hover {{ color: var(--text); }}
+details.stress[open] summary {{ border-bottom: 1px solid var(--border); color: var(--text); }}
 
 footer {{
-  margin-top: 8px;
-  font-size: 11.5px;
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
   color: var(--muted);
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
 }}
-@media (max-width: 900px) {{
-  .kpi-strip, .spotlight {{ grid-template-columns: 1fr; }}
-  .kpi {{ border-right: 0; border-bottom: 1px solid var(--border); }}
+
+@media (max-width: 860px) {{
+  .headlines, .demo-grid {{ grid-template-columns: 1fr; }}
+  .hl {{ border-right: 0; border-bottom: 1px solid var(--border); padding: 12px 0; }}
+  .hl:last-child {{ border-bottom: 0; }}
 }}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">
-    <span>TRIAGE</span><span class="brand-tag mono">v4</span>
-    <span class="top-meta">Order Book Forecasting Under Regime Shifts · Risk &amp; Model Monitoring Terminal</span>
-  </div>
-  <div style="display:flex;align-items:center;gap:12px">
-    <span class="top-meta mono">Team Anvesha · Perceptron Finals 2026</span>
-    <button class="btn mono" id="themeBtn" title="Toggle Dark Desk / Light Projector Mode (L)">Projector [L]</button>
+  <div class="brand">TRIAGE</div>
+  <div class="top-right">
+    <span>Team Anvesha · Perceptron Finals 2026</span>
+    <button class="theme-btn" id="themeBtn" title="Toggle Dark / Light theme (L)">Dark</button>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="kpi-strip">
-    <div class="kpi">
-      <div class="kpi-lbl">Real-Event Sweep (2 Exchanges)</div>
-      <div class="kpi-val mono">11 / 11</div>
-      <div class="kpi-sub">Binance + Bybit · incl. fresh 1d, 8d, 9d champions</div>
+  <section class="hero">
+    <h1>Order book forecasting under regime shifts</h1>
+    <p>Interactive offline replay of TRIAGE v4: a 4-head Fixed-Share Online Hedge paired with an anti-anesthesia tiered slow path (L1+ recalibration, L2 leaf refit, L3 full retrain) behind a fair shadow gate.</p>
+  </section>
+
+  <section class="headlines">
+    <div class="hl">
+      <div class="hl-val mono">11 / 11</div>
+      <div class="hl-lbl">Real macro shocks won</div>
+      <div class="hl-sub">Binance &amp; Bybit, incl. fresh 1d, 8d, 9d champions</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">28 Held-Out Extra Error Reduction</div>
-      <div class="kpi-val mono">-80.7%</div>
-      <div class="kpi-sub">First 10m: -64.5% (17x vs v2) · post-diag one-shot</div>
+    <div class="hl">
+      <div class="hl-val mono">-80.7%</div>
+      <div class="hl-lbl">60m extra error cut</div>
+      <div class="hl-sub">-64.5% in first 10m (17x vs v2) on 28 held-out</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Full L3 Tree Retrains Cut</div>
-      <div class="kpi-val mono">-92.9%</div>
-      <div class="kpi-sub">6 full retrains vs 84 scheduled · 3.8x faster recovery</div>
+    <div class="hl">
+      <div class="hl-val mono">-92.9%</div>
+      <div class="hl-lbl">Full L3 retrains cut</div>
+      <div class="hl-sub">6 retrains vs 84 scheduled · 3.8x faster recovery</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Idle 4-Head Fast-Path Latency</div>
-      <div class="kpi-val mono">1.75 ms p99</div>
-      <div class="kpi-sub">0.40 ms 4-head inference · 5.6x faster than ARF</div>
+    <div class="hl">
+      <div class="hl-val mono">1.75 ms</div>
+      <div class="hl-lbl">Idle 4-head fast-path p99</div>
+      <div class="hl-sub">0.40 ms inference · 5.6x faster than ARF</div>
     </div>
   </section>
 
-  <div class="sec-hdr">
-    <span>Featured 2-Minute Live Demo Pair (Double Dissociation: Fast Shock Protection + Novel Shift Relearning)</span>
-    <span class="mono">Keys inside replay: Space Play · Arrows +/-10s · J Shock · L Theme</span>
+  <div class="sec-title">
+    <span>Featured 2-minute live demo pair</span>
+    <span class="sec-sub">Proves double dissociation: fast transient protection + novel concept relearning</span>
   </div>
-  <section class="spotlight">
-    <div class="spot-card">
+  <section class="demo-grid">
+    <article class="demo-card">
       <div>
-        <div class="spot-kicker mono">Demo 1 · Real Macro Shock (Fresh 9-Day Champion)</div>
-        <div class="spot-title">{spot1["short_title"]}</div>
-        <p class="spot-desc">Fixed-Share Hedge switches to pre-event Stressed head within seconds of 13:30 UTC CPI release, avoiding toxic fills while scheduled retraining and ARF degrade.</p>
+        <div class="demo-kicker">Demo 1 · Real macro shock</div>
+        <h2>{spot1["short_title"]}</h2>
+        <p>Fixed-Share Hedge rotates to the pre-event Stressed head seconds after the 13:30 UTC CPI release, cutting first-10m error and avoiding toxic fills while scheduled retraining and ARF degrade.</p>
       </div>
-      <div class="spot-metrics mono">
-        <span>10m vs Fr: <strong class="pos">{s1["v4_10m_vs_fr"]:+.4f}</strong></span>
-        <span>60m vs Fr: <strong class="pos">{s1["v4_60m_vs_fr"]:+.4f}</strong></span>
-        <span>MM Saved vs Fr: <strong class="pos">{s1["mm_saved_vs_fr"]:+.1f} bps</strong></span>
-        <span>Uptime: <strong>{s1["mm_uptime"] * 100:.1f}%</strong></span>
+      <div class="mini-stats mono">
+        <div>
+          <div class="ms-lbl">First-10m vs frozen</div>
+          <div class="ms-val pos">{s1["v4_10m_vs_fr"]:+.4f}</div>
+        </div>
+        <div>
+          <div class="ms-lbl">MM saved vs frozen</div>
+          <div class="ms-val pos">{s1["mm_saved_vs_fr"]:+.1f} bps</div>
+        </div>
+        <div>
+          <div class="ms-lbl">Quoting uptime</div>
+          <div class="ms-val">{s1["mm_uptime"] * 100:.1f}%</div>
+        </div>
       </div>
-      <div class="spot-foot">
-        <span class="muted mono">{spot1["champ_label"]}</span>
-        <a class="launch-btn" href="{spot1["id"]}.html">Launch Real Macro Shock Replay</a>
+      <div class="demo-foot">
+        <span class="muted mono" style="font-size:11.5px">{spot1["champ_label"]}</span>
+        <a class="cta" href="{spot1["id"]}.html">Open replay -&gt;</a>
       </div>
-    </div>
+    </article>
 
-    <div class="spot-card invert">
+    <article class="demo-card">
       <div>
-        <div class="spot-kicker mono">Demo 2 · Novel Structural Shift (Unseen Dec 1 Data)</div>
-        <div class="spot-title">{spot2["short_title"]}</div>
-        <p class="spot-desc">Defensive head shields first 10 minutes while raw-surprise anti-anesthesia escalates through the fair shadow gate to L2/L3, flipping passive MM efficiency from 0.70x to 1.42x.</p>
+        <div class="demo-kicker">Demo 2 · Novel structural shift</div>
+        <h2>{spot2["short_title"]}</h2>
+        <p>The Defensive prior head shields the first 10 minutes while raw-surprise anti-anesthesia escalates through the fair shadow gate to L2/L3, lifting passive MM efficiency from 0.70x to 1.42x.</p>
       </div>
-      <div class="spot-metrics mono">
-        <span>10m Error: <strong class="pos">{s2["v4_ex10"]:+.4f} ({-s2_red10:+.0f}%)</strong></span>
-        <span>60m Error: <strong class="pos">{s2["v4_ex60"]:+.4f} ({-s2_red60:+.0f}%)</strong></span>
-        <span>MM Saved vs Fr: <strong class="pos">{s2["mm_saved_vs_fr"]:+.1f} bps</strong></span>
-        <span>Uptime: <strong>{s2["mm_uptime"] * 100:.1f}%</strong></span>
+      <div class="mini-stats mono">
+        <div>
+          <div class="ms-lbl">First-10m / 60m cut</div>
+          <div class="ms-val pos">{-s2_red10:+.0f}% / {-s2_red60:+.0f}%</div>
+        </div>
+        <div>
+          <div class="ms-lbl">MM saved vs frozen</div>
+          <div class="ms-val pos">{s2["mm_saved_vs_fr"]:+.1f} bps</div>
+        </div>
+        <div>
+          <div class="ms-lbl">Quoting uptime</div>
+          <div class="ms-val">{s2["mm_uptime"] * 100:.1f}%</div>
+        </div>
       </div>
-      <div class="spot-foot">
-        <span class="muted mono">{spot2["champ_label"]}</span>
-        <a class="launch-btn" href="{spot2["id"]}.html">Launch Concept Inversion Replay</a>
+      <div class="demo-foot">
+        <span class="muted mono" style="font-size:11.5px">{spot2["champ_label"]}</span>
+        <a class="cta" href="{spot2["id"]}.html">Open replay -&gt;</a>
       </div>
-    </div>
+    </article>
   </section>
 
-  <div class="sec-hdr">
-    <span>Real Macro Shocks &amp; Crashes (Binance &amp; Bybit Perpetuals)</span>
-    <span class="mono">7 replays · frozen v4 config</span>
+  <div class="sec-title">
+    <span>Primary evaluations</span>
+    <span class="sec-sub">Fresh champions &amp; controlled shifts (7 episodes)</span>
   </div>
-  <div class="tbl-wrap">
+  <div class="tbl-card">
     <table>
       <thead>
         <tr>
           <th>Episode</th>
           <th>Champion</th>
-          <th>First-10m Error</th>
-          <th>60m Error</th>
-          <th>MM AS Saved vs Frozen</th>
+          <th>First-10m error</th>
+          <th>60m error</th>
+          <th>MM saved vs frozen</th>
           <th>Uptime</th>
-          <th style="text-align:right">Replay</th>
+          <th style="text-align:right"></th>
         </tr>
       </thead>
       <tbody>
-        {fmt_table_rows("Real Macro Shocks")}
+        {fmt_rows(primary_items)}
       </tbody>
     </table>
   </div>
 
-  <div class="sec-hdr">
-    <span>Controlled Regime Shifts &amp; Transient Rollback (Tardis Binance Perpetuals)</span>
-    <span class="mono">5 replays · frozen v4 config</span>
-  </div>
-  <div class="tbl-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Episode</th>
-          <th>Champion</th>
-          <th>First-10m Extra LL (Fr -&gt; v4)</th>
-          <th>60m Extra LL (Fr -&gt; v4)</th>
-          <th>MM AS Saved vs Frozen</th>
-          <th>Uptime</th>
-          <th style="text-align:right">Replay</th>
-        </tr>
-      </thead>
-      <tbody>
-        {fmt_table_rows("Controlled Regime Shifts")}
-      </tbody>
-    </table>
-  </div>
+  <details class="stress">
+    <summary>Additional stale-champion &amp; extreme-shock stress tests ({len(stress_items)} episodes)</summary>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Episode</th>
+            <th>Champion</th>
+            <th>First-10m error</th>
+            <th>60m error</th>
+            <th>MM saved vs frozen</th>
+            <th>Uptime</th>
+            <th style="text-align:right"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {fmt_rows(stress_items)}
+        </tbody>
+      </table>
+    </div>
+  </details>
 
   <footer>
-    <span>100% offline self-contained HTML terminal · zero external CDNs or network calls · strictly causal online predictions &amp; validation-fixed MM thresholds.</span>
-    <span class="mono">Press L for Light Projector Mode</span>
+    <span>100% offline self-contained HTML · strictly causal online predictions &amp; validation-fixed MM thresholds.</span>
+    <span class="mono">Press L to toggle Dark / Light theme</span>
   </footer>
 </main>
 
 <script>
+const QP = new URLSearchParams(location.search);
 function applyTheme(t) {{
   document.documentElement.setAttribute("data-theme", t);
   try {{ localStorage.setItem("triage_theme", t); }} catch (_) {{}}
-  document.getElementById("themeBtn").textContent = t === "dark" ? "Projector [L]" : "Dark Desk [L]";
+  document.getElementById("themeBtn").textContent = t === "light" ? "Dark" : "Light";
 }}
-let initTheme = "dark";
-try {{
-  const s = localStorage.getItem("triage_theme");
-  if (s === "light" || s === "dark") initTheme = s;
-}} catch (_) {{}}
+let initTheme = "light";
+const qt = QP.get("theme");
+if (qt === "light" || qt === "dark") {{
+  initTheme = qt;
+}} else {{
+  try {{
+    const s = localStorage.getItem("triage_theme");
+    if (s === "light" || s === "dark") initTheme = s;
+  }} catch (_) {{}}
+}}
 applyTheme(initTheme);
 document.getElementById("themeBtn").onclick = () => {{
-  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
 }};
 document.addEventListener("keydown", e => {{
   if (e.key === "l" || e.key === "L") {{
@@ -989,7 +1009,6 @@ document.addEventListener("keydown", e => {{
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    # Ensure obsolete concept_shuffle.html is absent
     obsolete = OUT / "concept_shuffle.html"
     if obsolete.exists():
         obsolete.unlink()
@@ -998,7 +1017,6 @@ def main() -> None:
     cfg = yaml.safe_load(open("config/default.yaml", encoding="utf-8"))
 
     real_items: list[dict] = []
-    # 1) Fresh 9d Binance CPI first, then Fresh 1d Bybit CPI, then remaining 5 Binance real events
     cpi_fresh = build_real_binance_from_logs(*REAL_BINANCE_SPECS[0])
     if cpi_fresh is not None:
         real_items.append(cpi_fresh)
@@ -1021,11 +1039,12 @@ def main() -> None:
         html = tpl.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))
         out_p = OUT / f"{data['id']}.html"
         out_p.write_text(html, encoding="utf-8")
-        print(f"  {out_p.name:36s} ({len(html) / 1e3:6.1f} KB)  audit={len(data['audit']):2d}  pins={len(data['pins']):2d}", flush=True)
+        vis_ev = sum(1 for e in data["audit"] if not e["blocked"])
+        print(f"  {out_p.name:36s} ({len(html) / 1e3:6.1f} KB)  key_events={vis_ev:2d} (total={len(data['audit']):2d})", flush=True)
 
     index_html = _render_index(items)
     (OUT / "index.html").write_text(index_html, encoding="utf-8")
-    print(f"Built {OUT / 'index.html'} with {len(items)} self-contained v4 institutional replays.")
+    print(f"Built {OUT / 'index.html'} with {len(items)} self-contained v4 editorial replays.")
 
 
 if __name__ == "__main__":

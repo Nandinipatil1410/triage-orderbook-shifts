@@ -1,50 +1,44 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRIAGE v4 · Regime-Adaptive Order Book Terminal</title>
+<title>TRIAGE · Order Book Forecasting Under Regime Shifts</title>
 <style>
-:root, [data-theme="dark"] {
-  --bg: #0B0E14;
-  --surface: #111620;
-  --surface-alt: #161C28;
-  --border: #1F2937;
-  --border-strong: #2D3748;
-  --text: #E5E7EB;
-  --muted: #8B949E;
-  --dim: #64748B;
-  --triage: #10B981;
-  --calm: #3B82F6;
-  --stressed: #F59E0B;
-  --defensive: #EF4444;
-  --row-hover: #172030;
-  --btn-bg: #151C28;
-  --btn-hover: #1E2838;
-}
-[data-theme="light"] {
-  --bg: #FFFFFF;
+:root, [data-theme="light"] {
+  --bg: #F8FAFC;
   --surface: #FFFFFF;
-  --surface-alt: #F8FAFC;
-  --border: #E5E7EB;
+  --surface-subtle: #F1F5F9;
+  --border: #E2E8F0;
   --border-strong: #CBD5E1;
-  --text: #111827;
-  --muted: #4B5563;
-  --dim: #64748B;
-  --triage: #059669;
-  --calm: #2563EB;
-  --stressed: #D97706;
-  --defensive: #DC2626;
-  --row-hover: #F1F5F9;
-  --btn-bg: #F8FAFC;
-  --btn-hover: #E2E8F0;
+  --text: #0F172A;
+  --muted: #64748B;
+  --dim: #94A3B8;
+  --triage: #0F766E;
+  --defensive: #BE123C;
+  --ink-btn: #0F172A;
+  --ink-btn-fg: #FFFFFF;
+}
+[data-theme="dark"] {
+  --bg: #0F1419;
+  --surface: #151B23;
+  --surface-subtle: #1C232E;
+  --border: #262E3A;
+  --border-strong: #343F4F;
+  --text: #E6EDF3;
+  --muted: #8B949E;
+  --dim: #6E7681;
+  --triage: #2DD4BF;
+  --defensive: #FB7185;
+  --ink-btn: #E6EDF3;
+  --ink-btn-fg: #0F1419;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 .mono {
@@ -52,385 +46,416 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .topbar {
-  height: 48px;
-  padding: 0 20px;
+  height: 52px;
+  padding: 0 28px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  font-size: 13.5px;
-  letter-spacing: 0.04em;
-}
-.brand-tag {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 3px;
-  border: 1px solid var(--triage);
-  color: var(--triage);
-}
-.top-meta { color: var(--muted); font-size: 12px; }
-.btn {
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 4px;
-  border: 1px solid var(--border-strong);
-  background: var(--btn-bg);
-  color: var(--text);
-  font: 12px/1 inherit;
-  cursor: pointer;
-}
-.btn:hover { background: var(--btn-hover); }
-
-.wrap {
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 16px 20px 28px;
-}
-
-/* Headline KPI Strip */
-.kpi-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: var(--surface);
+.brand { font-weight: 700; font-size: 14.5px; letter-spacing: 0.02em; }
+.top-right { display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: var(--muted); }
+.theme-btn {
+  background: transparent;
   border: 1px solid var(--border);
   border-radius: 4px;
-  margin-bottom: 14px;
+  padding: 4px 10px;
+  color: var(--text);
+  font: 12px/1.2 inherit;
+  cursor: pointer;
 }
-.kpi {
-  padding: 12px 16px;
-  border-right: 1px solid var(--border);
-}
-.kpi:last-child { border-right: 0; }
-.kpi-lbl {
-  font-size: 10.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
-.kpi-val {
-  font-size: 22px;
-  font-weight: 700;
-  margin-top: 3px;
-  color: var(--triage);
-}
-.kpi-sub {
-  font-size: 11.5px;
-  color: var(--muted);
-  margin-top: 2px;
+.theme-btn:hover { background: var(--surface-subtle); }
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 28px 48px;
 }
 
-/* Featured 2-Minute Demo Pair */
-.sec-hdr {
-  font-size: 11px;
+/* Clean Editorial Header */
+.hero { margin-bottom: 24px; }
+.hero h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
   color: var(--muted);
-  margin: 16px 0 8px;
+  font-size: 14px;
+  max-width: 720px;
+}
+
+/* 4 Borderless Inline Headline Stats */
+.headlines {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 18px 0;
+  margin-bottom: 28px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.hl {
+  padding: 0 20px;
+  border-right: 1px solid var(--border);
+}
+.hl:first-child { padding-left: 0; }
+.hl:last-child { border-right: 0; padding-right: 0; }
+.hl-val {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.hl-lbl {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+.hl-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Section Heading (Sentence Case) */
+.sec-title {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text);
+  margin: 0 0 12px;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
 }
-.spotlight {
+.sec-sub { font-size: 12px; font-weight: 400; color: var(--muted); }
+
+/* Featured 2-Minute Demo Pair */
+.demo-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 16px;
+  margin-bottom: 32px;
 }
-.spot-card {
+.demo-card {
   background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--triage);
-  border-radius: 4px;
-  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
-}
-.spot-card.invert { border-left-color: var(--calm); }
-.spot-kicker {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--stressed);
-}
-.spot-card.invert .spot-kicker { color: var(--calm); }
-.spot-title {
-  font-size: 15px;
-  font-weight: 700;
-  margin: 2px 0 4px;
-}
-.spot-desc {
-  font-size: 12.5px;
-  color: var(--muted);
-  margin: 0;
-}
-.spot-metrics {
-  display: flex;
   gap: 16px;
-  flex-wrap: wrap;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-  font-size: 12px;
 }
-.spot-foot {
+.demo-kicker {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--triage);
+  margin-bottom: 4px;
+}
+.demo-card h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.demo-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.ms-lbl { font-size: 11px; color: var(--muted); }
+.ms-val { font-size: 14px; font-weight: 650; margin-top: 2px; }
+.demo-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
-.launch-btn {
+.cta {
   display: inline-flex;
   align-items: center;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 4px;
-  background: var(--triage);
-  color: #06281E;
-  font-weight: 700;
-  font-size: 12px;
+  padding: 7px 14px;
+  border-radius: 5px;
+  background: var(--ink-btn);
+  color: var(--ink-btn-fg);
+  font-size: 12.5px;
+  font-weight: 600;
   text-decoration: none;
-  letter-spacing: 0.02em;
 }
-[data-theme="light"] .launch-btn { color: #FFFFFF; }
-.launch-btn:hover { opacity: 0.92; }
+.cta:hover { opacity: 0.88; }
 
-/* Compact Hairline Table */
-.tbl-wrap {
+/* Clean Editorial Table */
+.tbl-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 6px;
   overflow-x: auto;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 th {
   text-align: left;
-  padding: 8px 12px;
-  font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  padding: 10px 16px;
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--muted);
-  background: var(--surface-alt);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 td {
-  padding: 7px 12px;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 tr:last-child td { border-bottom: 0; }
-tbody tr:hover { background: var(--row-hover); }
+tbody tr:hover { background: var(--surface-subtle); }
 .ep-name a {
   color: var(--text);
+  font-weight: 550;
+  text-decoration: none;
+}
+.ep-name a:hover { color: var(--triage); }
+.row-link {
+  color: var(--triage);
+  font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
 }
-.ep-name a:hover { color: var(--triage); text-decoration: underline; }
-.open-btn {
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 4px;
-  border: 1px solid var(--border-strong);
-  background: var(--btn-bg);
-  color: var(--text);
-  font-size: 11.5px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.open-btn:hover { border-color: var(--triage); color: var(--triage); }
+.row-link:hover { text-decoration: underline; }
 .pos { color: var(--triage); font-weight: 600; }
 .neg { color: var(--defensive); font-weight: 600; }
 .muted { color: var(--muted); }
-.dim { color: var(--dim); font-size: 11px; }
+.dim { color: var(--dim); font-size: 11.5px; }
+
+/* Collapsible Stress Tests */
+details.stress {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+details.stress summary {
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+details.stress summary:hover { color: var(--text); }
+details.stress[open] summary { border-bottom: 1px solid var(--border); color: var(--text); }
 
 footer {
-  margin-top: 8px;
-  font-size: 11.5px;
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
   color: var(--muted);
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
 }
-@media (max-width: 900px) {
-  .kpi-strip, .spotlight { grid-template-columns: 1fr; }
-  .kpi { border-right: 0; border-bottom: 1px solid var(--border); }
+
+@media (max-width: 860px) {
+  .headlines, .demo-grid { grid-template-columns: 1fr; }
+  .hl { border-right: 0; border-bottom: 1px solid var(--border); padding: 12px 0; }
+  .hl:last-child { border-bottom: 0; }
 }
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">
-    <span>TRIAGE</span><span class="brand-tag mono">v4</span>
-    <span class="top-meta">Order Book Forecasting Under Regime Shifts · Risk &amp; Model Monitoring Terminal</span>
-  </div>
-  <div style="display:flex;align-items:center;gap:12px">
-    <span class="top-meta mono">Team Anvesha · Perceptron Finals 2026</span>
-    <button class="btn mono" id="themeBtn" title="Toggle Dark Desk / Light Projector Mode (L)">Projector [L]</button>
+  <div class="brand">TRIAGE</div>
+  <div class="top-right">
+    <span>Team Anvesha · Perceptron Finals 2026</span>
+    <button class="theme-btn" id="themeBtn" title="Toggle Dark / Light theme (L)">Dark</button>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="kpi-strip">
-    <div class="kpi">
-      <div class="kpi-lbl">Real-Event Sweep (2 Exchanges)</div>
-      <div class="kpi-val mono">11 / 11</div>
-      <div class="kpi-sub">Binance + Bybit · incl. fresh 1d, 8d, 9d champions</div>
+  <section class="hero">
+    <h1>Order book forecasting under regime shifts</h1>
+    <p>Interactive offline replay of TRIAGE v4: a 4-head Fixed-Share Online Hedge paired with an anti-anesthesia tiered slow path (L1+ recalibration, L2 leaf refit, L3 full retrain) behind a fair shadow gate.</p>
+  </section>
+
+  <section class="headlines">
+    <div class="hl">
+      <div class="hl-val mono">11 / 11</div>
+      <div class="hl-lbl">Real macro shocks won</div>
+      <div class="hl-sub">Binance &amp; Bybit, incl. fresh 1d, 8d, 9d champions</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">28 Held-Out Extra Error Reduction</div>
-      <div class="kpi-val mono">-80.7%</div>
-      <div class="kpi-sub">First 10m: -64.5% (17x vs v2) · post-diag one-shot</div>
+    <div class="hl">
+      <div class="hl-val mono">-80.7%</div>
+      <div class="hl-lbl">60m extra error cut</div>
+      <div class="hl-sub">-64.5% in first 10m (17x vs v2) on 28 held-out</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Full L3 Tree Retrains Cut</div>
-      <div class="kpi-val mono">-92.9%</div>
-      <div class="kpi-sub">6 full retrains vs 84 scheduled · 3.8x faster recovery</div>
+    <div class="hl">
+      <div class="hl-val mono">-92.9%</div>
+      <div class="hl-lbl">Full L3 retrains cut</div>
+      <div class="hl-sub">6 retrains vs 84 scheduled · 3.8x faster recovery</div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Idle 4-Head Fast-Path Latency</div>
-      <div class="kpi-val mono">1.75 ms p99</div>
-      <div class="kpi-sub">0.40 ms 4-head inference · 5.6x faster than ARF</div>
+    <div class="hl">
+      <div class="hl-val mono">1.75 ms</div>
+      <div class="hl-lbl">Idle 4-head fast-path p99</div>
+      <div class="hl-sub">0.40 ms inference · 5.6x faster than ARF</div>
     </div>
   </section>
 
-  <div class="sec-hdr">
-    <span>Featured 2-Minute Live Demo Pair (Double Dissociation: Fast Shock Protection + Novel Shift Relearning)</span>
-    <span class="mono">Keys inside replay: Space Play · Arrows +/-10s · J Shock · L Theme</span>
+  <div class="sec-title">
+    <span>Featured 2-minute live demo pair</span>
+    <span class="sec-sub">Proves double dissociation: fast transient protection + novel concept relearning</span>
   </div>
-  <section class="spotlight">
-    <div class="spot-card">
+  <section class="demo-grid">
+    <article class="demo-card">
       <div>
-        <div class="spot-kicker mono">Demo 1 · Real Macro Shock (Fresh 9-Day Champion)</div>
-        <div class="spot-title">Binance US CPI (10 Dec · Fresh 9d)</div>
-        <p class="spot-desc">Fixed-Share Hedge switches to pre-event Stressed head within seconds of 13:30 UTC CPI release, avoiding toxic fills while scheduled retraining and ARF degrade.</p>
+        <div class="demo-kicker">Demo 1 · Real macro shock</div>
+        <h2>Binance US CPI (10 Dec · Fresh 9d)</h2>
+        <p>Fixed-Share Hedge rotates to the pre-event Stressed head seconds after the 13:30 UTC CPI release, cutting first-10m error and avoiding toxic fills while scheduled retraining and ARF degrade.</p>
       </div>
-      <div class="spot-metrics mono">
-        <span>10m vs Fr: <strong class="pos">-0.0499</strong></span>
-        <span>60m vs Fr: <strong class="pos">-0.0119</strong></span>
-        <span>MM Saved vs Fr: <strong class="pos">+609.5 bps</strong></span>
-        <span>Uptime: <strong>52.1%</strong></span>
+      <div class="mini-stats mono">
+        <div>
+          <div class="ms-lbl">First-10m vs frozen</div>
+          <div class="ms-val pos">-0.0499</div>
+        </div>
+        <div>
+          <div class="ms-lbl">MM saved vs frozen</div>
+          <div class="ms-val pos">+609.5 bps</div>
+        </div>
+        <div>
+          <div class="ms-lbl">Quoting uptime</div>
+          <div class="ms-val">52.1%</div>
+        </div>
       </div>
-      <div class="spot-foot">
-        <span class="muted mono">lgbm_2026-12-01 (9d)</span>
-        <a class="launch-btn" href="real_cpi_2026-12-10_fresh.html">Launch Real Macro Shock Replay</a>
+      <div class="demo-foot">
+        <span class="muted mono" style="font-size:11.5px">lgbm_2026-12-01 (9d)</span>
+        <a class="cta" href="real_cpi_2026-12-10_fresh.html">Open replay -&gt;</a>
       </div>
-    </div>
+    </article>
 
-    <div class="spot-card invert">
+    <article class="demo-card">
       <div>
-        <div class="spot-kicker mono">Demo 2 · Novel Structural Shift (Unseen Dec 1 Data)</div>
-        <div class="spot-title">Unseen Concept Inversion (Dec 1)</div>
-        <p class="spot-desc">Defensive head shields first 10 minutes while raw-surprise anti-anesthesia escalates through the fair shadow gate to L2/L3, flipping passive MM efficiency from 0.70x to 1.42x.</p>
+        <div class="demo-kicker">Demo 2 · Novel structural shift</div>
+        <h2>Unseen concept inversion (Dec 1)</h2>
+        <p>The Defensive prior head shields the first 10 minutes while raw-surprise anti-anesthesia escalates through the fair shadow gate to L2/L3, lifting passive MM efficiency from 0.70x to 1.42x.</p>
       </div>
-      <div class="spot-metrics mono">
-        <span>10m Error: <strong class="pos">+0.1130 (-59%)</strong></span>
-        <span>60m Error: <strong class="pos">+0.0412 (-84%)</strong></span>
-        <span>MM Saved vs Fr: <strong class="pos">+239.9 bps</strong></span>
-        <span>Uptime: <strong>73.1%</strong></span>
+      <div class="mini-stats mono">
+        <div>
+          <div class="ms-lbl">First-10m / 60m cut</div>
+          <div class="ms-val pos">-59% / -84%</div>
+        </div>
+        <div>
+          <div class="ms-lbl">MM saved vs frozen</div>
+          <div class="ms-val pos">+239.9 bps</div>
+        </div>
+        <div>
+          <div class="ms-lbl">Quoting uptime</div>
+          <div class="ms-val">73.1%</div>
+        </div>
       </div>
-      <div class="spot-foot">
-        <span class="muted mono">lgbm_2026-12-01</span>
-        <a class="launch-btn" href="unseen_invert.html">Launch Concept Inversion Replay</a>
+      <div class="demo-foot">
+        <span class="muted mono" style="font-size:11.5px">lgbm_2026-12-01</span>
+        <a class="cta" href="unseen_invert.html">Open replay -&gt;</a>
       </div>
-    </div>
+    </article>
   </section>
 
-  <div class="sec-hdr">
-    <span>Real Macro Shocks &amp; Crashes (Binance &amp; Bybit Perpetuals)</span>
-    <span class="mono">7 replays · frozen v4 config</span>
+  <div class="sec-title">
+    <span>Primary evaluations</span>
+    <span class="sec-sub">Fresh champions &amp; controlled shifts (7 episodes)</span>
   </div>
-  <div class="tbl-wrap">
+  <div class="tbl-card">
     <table>
       <thead>
         <tr>
           <th>Episode</th>
           <th>Champion</th>
-          <th>First-10m Error</th>
-          <th>60m Error</th>
-          <th>MM AS Saved vs Frozen</th>
+          <th>First-10m error</th>
+          <th>60m error</th>
+          <th>MM saved vs frozen</th>
           <th>Uptime</th>
-          <th style="text-align:right">Replay</th>
+          <th style="text-align:right"></th>
         </tr>
       </thead>
       <tbody>
-        <tr><td class="ep-name"><a href="real_cpi_2026-12-10_fresh.html">Binance US CPI (10 Dec · Fresh 9d)</a></td><td class="mono muted">lgbm_2026-12-01 (9d)</td><td class="mono"><span class="pos">-0.0499</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0119</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">+609.5 bps</span> <span class="dim">(+2946 nv)</span></td><td class="mono">52.1%</td><td style="text-align:right"><a class="open-btn" href="real_cpi_2026-12-10_fresh.html">Open Replay</a></td></tr>
-<tr><td class="ep-name"><a href="real_bybit_cpi_2026-12-10_1d.html">Bybit US CPI (10 Dec · Fresh 1d)</a></td><td class="mono muted">bybit_2026-12-09 (1d)</td><td class="mono"><span class="pos">-0.0110</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0036</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">+1034.8 bps</span> <span class="dim">(+2720 nv)</span></td><td class="mono">58.2%</td><td style="text-align:right"><a class="open-btn" href="real_bybit_cpi_2026-12-10_1d.html">Open Replay</a></td></tr>
-<tr><td class="ep-name"><a href="real_fomc_2026-12-09_fresh.html">Binance FOMC (9 Dec · Fresh 8d)</a></td><td class="mono muted">lgbm_2026-12-01 (8d)</td><td class="mono"><span class="pos">-0.0198</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0124</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">+3284.5 bps</span> <span class="dim">(+8015 nv)</span></td><td class="mono">1.6%</td><td style="text-align:right"><a class="open-btn" href="real_fomc_2026-12-09_fresh.html">Open Replay</a></td></tr>
-<tr><td class="ep-name"><a href="real_fomc_2026-12-09.html">Binance FOMC (9 Dec · 38d Champ)</a></td><td class="mono muted">lgbm_2026-11-01 (38d)</td><td class="mono"><span class="pos">-0.0542</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0506</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">+0.0 bps</span> <span class="dim">(+8240 nv)</span></td><td class="mono">0.0%</td><td style="text-align:right"><a class="open-btn" href="real_fomc_2026-12-09.html">Open Replay</a></td></tr>
-<tr><td class="ep-name"><a href="real_cpi_2026-12-10.html">Binance US CPI (10 Dec · 39d Champ)</a></td><td class="mono muted">lgbm_2026-11-01 (39d)</td><td class="mono"><span class="pos">-0.0683</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0459</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">+5.1 bps</span> <span class="dim">(+4530 nv)</span></td><td class="mono">0.0%</td><td style="text-align:right"><a class="open-btn" href="real_cpi_2026-12-10.html">Open Replay</a></td></tr>
-<tr><td class="ep-name"><a href="real_cpi_2026-11-10.html">Binance US CPI (10 Nov · 9d Champ)</a></td><td class="mono muted">lgbm_2026-11-01 (9d)</td><td class="mono"><span class="pos">-0.0755</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0535</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">+19.2 bps</span> <span class="dim">(+3099 nv)</span></td><td class="mono">0.1%</td><td style="text-align:right"><a class="open-btn" href="real_cpi_2026-11-10.html">Open Replay</a></td></tr>
-<tr><td class="ep-name"><a href="real_crash_2026-12-03.html">Binance Crash Day 1 (3 Dec · 700 bps)</a></td><td class="mono muted">lgbm_2026-11-01 (32d)</td><td class="mono"><span class="pos">-0.0649</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">-0.0548</span> <span class="dim">vs fr</span></td><td class="mono"><span class="pos">+0.0 bps</span> <span class="dim">(+10083 nv)</span></td><td class="mono">0.0%</td><td style="text-align:right"><a class="open-btn" href="real_crash_2026-12-03.html">Open Replay</a></td></tr>
+        <tr><td class="ep-name"><a href="real_cpi_2026-12-10_fresh.html">Binance US CPI (10 Dec · Fresh 9d)</a></td><td class="mono muted">lgbm_2026-12-01 (9d)</td><td class="mono"><span class="pos">-0.0499</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">-0.0119</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">+609.5 bps</span></td><td class="mono muted">52.1%</td><td style="text-align:right"><a class="row-link" href="real_cpi_2026-12-10_fresh.html">Open replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="real_bybit_cpi_2026-12-10_1d.html">Bybit US CPI (10 Dec · Fresh 1d)</a></td><td class="mono muted">bybit_2026-12-09 (1d)</td><td class="mono"><span class="pos">-0.0110</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">-0.0036</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">+1034.8 bps</span></td><td class="mono muted">58.2%</td><td style="text-align:right"><a class="row-link" href="real_bybit_cpi_2026-12-10_1d.html">Open replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="unseen_invert.html">Unseen concept inversion (Dec 1)</a></td><td class="mono muted">lgbm_2026-12-01</td><td class="mono"><span class="pos">+0.1130</span> <span class="dim">(-59%)</span></td><td class="mono"><span class="pos">+0.0412</span> <span class="dim">(-84%)</span></td><td class="mono"><span class="pos">+239.9 bps</span></td><td class="mono muted">73.1%</td><td style="text-align:right"><a class="row-link" href="unseen_invert.html">Open replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="concept_invert.html">Concept inversion (Oct 1 dev)</a></td><td class="mono muted">lgbm_2026-10-01</td><td class="mono"><span class="pos">+0.0560</span> <span class="dim">(-59%)</span></td><td class="mono"><span class="pos">+0.0156</span> <span class="dim">(-84%)</span></td><td class="mono"><span class="pos">+56.8 bps</span></td><td class="mono muted">81.4%</td><td style="text-align:right"><a class="row-link" href="concept_invert.html">Open replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="covariate_splice.html">Covariate splice (quiet -> busy)</a></td><td class="mono muted">lgbm_2026-08-01</td><td class="mono"><span class="pos">+0.0118</span> <span class="dim">(-88%)</span></td><td class="mono"><span class="pos">+0.0025</span> <span class="dim">(-96%)</span></td><td class="mono"><span class="neg">-44.7 bps</span></td><td class="mono muted">27.2%</td><td style="text-align:right"><a class="row-link" href="covariate_splice.html">Open replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="prior_shift.html">Class-prior shift (3x flat band)</a></td><td class="mono muted">lgbm_2026-10-01</td><td class="mono"><span class="pos">+0.0171</span> <span class="dim">(-45%)</span></td><td class="mono"><span class="pos">+0.0008</span> <span class="dim">(-94%)</span></td><td class="mono"><span class="neg">-11.9 bps</span></td><td class="mono muted">91.2%</td><td style="text-align:right"><a class="row-link" href="prior_shift.html">Open replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="transient_spike.html">Transient 10m shock & Calm rollback</a></td><td class="mono muted">lgbm_2026-08-01</td><td class="mono"><span class="pos">+0.0118</span> <span class="dim">(-88%)</span></td><td class="mono"><span class="pos">+0.0009</span> <span class="dim">(-95%)</span></td><td class="mono"><span class="pos">+19.5 bps</span></td><td class="mono muted">49.8%</td><td style="text-align:right"><a class="row-link" href="transient_spike.html">Open replay -&gt;</a></td></tr>
       </tbody>
     </table>
   </div>
 
-  <div class="sec-hdr">
-    <span>Controlled Regime Shifts &amp; Transient Rollback (Tardis Binance Perpetuals)</span>
-    <span class="mono">5 replays · frozen v4 config</span>
-  </div>
-  <div class="tbl-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Episode</th>
-          <th>Champion</th>
-          <th>First-10m Extra LL (Fr -&gt; v4)</th>
-          <th>60m Extra LL (Fr -&gt; v4)</th>
-          <th>MM AS Saved vs Frozen</th>
-          <th>Uptime</th>
-          <th style="text-align:right">Replay</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td class="ep-name"><a href="unseen_invert.html">Unseen Concept Inversion (Dec 1)</a></td><td class="mono muted">lgbm_2026-12-01</td><td class="mono">+0.2780 -> <span class="pos">+0.1130</span> <span class="dim">(-59%)</span></td><td class="mono">+0.2520 -> <span class="pos">+0.0412</span> <span class="dim">(-84%)</span></td><td class="mono"><span class="pos">+239.9 bps</span> <span class="dim">(+430 nv)</span></td><td class="mono">73.1%</td><td style="text-align:right"><a class="open-btn" href="unseen_invert.html">Open Replay</a></td></tr>
-<tr><td class="ep-name"><a href="concept_invert.html">Concept Inversion (Oct 1 Dev)</a></td><td class="mono muted">lgbm_2026-10-01</td><td class="mono">+0.1365 -> <span class="pos">+0.0560</span> <span class="dim">(-59%)</span></td><td class="mono">+0.1002 -> <span class="pos">+0.0156</span> <span class="dim">(-84%)</span></td><td class="mono"><span class="pos">+56.8 bps</span> <span class="dim">(+62 nv)</span></td><td class="mono">81.4%</td><td style="text-align:right"><a class="open-btn" href="concept_invert.html">Open Replay</a></td></tr>
-<tr><td class="ep-name"><a href="covariate_splice.html">Covariate Splice (Quiet -> Busy)</a></td><td class="mono muted">lgbm_2026-08-01</td><td class="mono">+0.0992 -> <span class="pos">+0.0118</span> <span class="dim">(-88%)</span></td><td class="mono">+0.0557 -> <span class="pos">+0.0025</span> <span class="dim">(-96%)</span></td><td class="mono"><span class="neg">-44.7 bps</span> <span class="dim">(+635 nv)</span></td><td class="mono">27.2%</td><td style="text-align:right"><a class="open-btn" href="covariate_splice.html">Open Replay</a></td></tr>
-<tr><td class="ep-name"><a href="prior_shift.html">Class-Prior Shift (3x Flat Band)</a></td><td class="mono muted">lgbm_2026-10-01</td><td class="mono">+0.0312 -> <span class="pos">+0.0171</span> <span class="dim">(-45%)</span></td><td class="mono">+0.0128 -> <span class="pos">+0.0008</span> <span class="dim">(-94%)</span></td><td class="mono"><span class="neg">-11.9 bps</span> <span class="dim">(+33 nv)</span></td><td class="mono">91.2%</td><td style="text-align:right"><a class="open-btn" href="prior_shift.html">Open Replay</a></td></tr>
-<tr><td class="ep-name"><a href="transient_spike.html">Transient 10m Shock & Calm Rollback</a></td><td class="mono muted">lgbm_2026-08-01</td><td class="mono">+0.0992 -> <span class="pos">+0.0118</span> <span class="dim">(-88%)</span></td><td class="mono">+0.0165 -> <span class="pos">+0.0009</span> <span class="dim">(-95%)</span></td><td class="mono"><span class="pos">+19.5 bps</span> <span class="dim">(+370 nv)</span></td><td class="mono">49.8%</td><td style="text-align:right"><a class="open-btn" href="transient_spike.html">Open Replay</a></td></tr>
-      </tbody>
-    </table>
-  </div>
+  <details class="stress">
+    <summary>Additional stale-champion &amp; extreme-shock stress tests (5 episodes)</summary>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Episode</th>
+            <th>Champion</th>
+            <th>First-10m error</th>
+            <th>60m error</th>
+            <th>MM saved vs frozen</th>
+            <th>Uptime</th>
+            <th style="text-align:right"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="ep-name"><a href="real_fomc_2026-12-09_fresh.html">Binance FOMC (9 Dec · Fresh 8d)</a></td><td class="mono muted">lgbm_2026-12-01 (8d)</td><td class="mono"><span class="pos">-0.0198</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">-0.0124</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">+3284.5 bps</span></td><td class="mono muted">1.6%</td><td style="text-align:right"><a class="row-link" href="real_fomc_2026-12-09_fresh.html">Open replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="real_fomc_2026-12-09.html">Binance FOMC (9 Dec · 38d champ)</a></td><td class="mono muted">lgbm_2026-11-01 (38d)</td><td class="mono"><span class="pos">-0.0542</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">-0.0506</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">+0.0 bps</span></td><td class="mono muted">0.0%</td><td style="text-align:right"><a class="row-link" href="real_fomc_2026-12-09.html">Open replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="real_cpi_2026-12-10.html">Binance US CPI (10 Dec · 39d champ)</a></td><td class="mono muted">lgbm_2026-11-01 (39d)</td><td class="mono"><span class="pos">-0.0683</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">-0.0459</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">+5.1 bps</span></td><td class="mono muted">0.0%</td><td style="text-align:right"><a class="row-link" href="real_cpi_2026-12-10.html">Open replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="real_cpi_2026-11-10.html">Binance US CPI (10 Nov · 9d champ)</a></td><td class="mono muted">lgbm_2026-11-01 (9d)</td><td class="mono"><span class="pos">-0.0755</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">-0.0535</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">+19.2 bps</span></td><td class="mono muted">0.1%</td><td style="text-align:right"><a class="row-link" href="real_cpi_2026-11-10.html">Open replay -&gt;</a></td></tr>
+<tr><td class="ep-name"><a href="real_crash_2026-12-03.html">Binance Crash Day 1 (3 Dec · 700 bps)</a></td><td class="mono muted">lgbm_2026-11-01 (32d)</td><td class="mono"><span class="pos">-0.0649</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">-0.0548</span> <span class="dim">vs frozen</span></td><td class="mono"><span class="pos">+0.0 bps</span></td><td class="mono muted">0.0%</td><td style="text-align:right"><a class="row-link" href="real_crash_2026-12-03.html">Open replay -&gt;</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
 
   <footer>
-    <span>100% offline self-contained HTML terminal · zero external CDNs or network calls · strictly causal online predictions &amp; validation-fixed MM thresholds.</span>
-    <span class="mono">Press L for Light Projector Mode</span>
+    <span>100% offline self-contained HTML · strictly causal online predictions &amp; validation-fixed MM thresholds.</span>
+    <span class="mono">Press L to toggle Dark / Light theme</span>
   </footer>
 </main>
 
 <script>
+const QP = new URLSearchParams(location.search);
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   try { localStorage.setItem("triage_theme", t); } catch (_) {}
-  document.getElementById("themeBtn").textContent = t === "dark" ? "Projector [L]" : "Dark Desk [L]";
+  document.getElementById("themeBtn").textContent = t === "light" ? "Dark" : "Light";
 }
-let initTheme = "dark";
-try {
-  const s = localStorage.getItem("triage_theme");
-  if (s === "light" || s === "dark") initTheme = s;
-} catch (_) {}
+let initTheme = "light";
+const qt = QP.get("theme");
+if (qt === "light" || qt === "dark") {
+  initTheme = qt;
+} else {
+  try {
+    const s = localStorage.getItem("triage_theme");
+    if (s === "light" || s === "dark") initTheme = s;
+  } catch (_) {}
+}
 applyTheme(initTheme);
 document.getElementById("themeBtn").onclick = () => {
-  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
 };
 document.addEventListener("keydown", e => {
   if (e.key === "l" || e.key === "L") {
