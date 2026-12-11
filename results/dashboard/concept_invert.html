@@ -6,56 +6,65 @@
 <title>TRIAGE · Regime-Adaptive Order Book Replay</title>
 <style>
 :root, [data-theme="light"] {
-  --bg: #F8FAFC;
+  --bg: #F5F3EE;
   --surface: #FFFFFF;
-  --surface-subtle: #F1F5F9;
-  --border: #E2E8F0;
-  --border-strong: #CBD5E1;
-  --grid: #EDF2F7;
+  --surface-subtle: #F7F6F2;
+  --masthead: #0F172A;
+  --masthead-text: #F8FAFC;
+  --masthead-muted: #94A3B8;
+  --masthead-border: #1E293B;
+  --border: #E5E1D8;
+  --border-strong: #CEC8BC;
+  --grid: #EFECE5;
   --text: #0F172A;
-  --muted: #64748B;
+  --muted: #5B6576;
   --dim: #94A3B8;
 
   --triage: #0F766E;
-  --triage-soft: rgba(15, 118, 110, 0.10);
-  --frozen: #94A3B8;
-  --ref-line: #CBD5E1;
+  --triage-fill: rgba(15, 118, 110, 0.12);
+  --loss-fill: rgba(190, 18, 60, 0.10);
+  --frozen: #8A94A6;
 
-  --calm: #60A5FA;
-  --calm-ink: #2563EB;
-  --stressed: #F59E0B;
+  --calm: #5B9BD5;
+  --calm-ink: #1D4ED8;
+  --stressed: #E59A28;
   --stressed-ink: #B45309;
-  --adapted: #14B8A6;
+  --adapted: #16A394;
   --adapted-ink: #0F766E;
-  --defensive: #E11D48;
+  --defensive: #D93855;
   --defensive-ink: #BE123C;
 
-  --trust-band: rgba(225, 29, 72, 0.065);
-  --crosshair: rgba(15, 23, 42, 0.38);
+  --trust-band: rgba(217, 56, 85, 0.07);
+  --crosshair: rgba(15, 23, 42, 0.40);
   --tip-bg: #FFFFFF;
-  --row-hover: #F8FAFC;
-  --row-active: #F0FDFA;
-  --btn-bg: #FFFFFF;
-  --btn-hover: #F1F5F9;
-  --play-bg: #0F766E;
+  --row-hover: #FAF9F5;
+  --row-active: #EFFAF8;
+  --btn-bg: #1E293B;
+  --btn-hover: #293548;
+  --play-bg: #0D9488;
   --play-fg: #FFFFFF;
+  --card-edge: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 [data-theme="dark"] {
-  --bg: #0F1419;
-  --surface: #151B23;
-  --surface-subtle: #1C232E;
-  --border: #262E3A;
-  --border-strong: #343F4F;
-  --grid: #1E2632;
+  --bg: #0C1017;
+  --surface: #131924;
+  --surface-subtle: #18202D;
+  --masthead: #080B10;
+  --masthead-text: #E6EDF3;
+  --masthead-muted: #8B949E;
+  --masthead-border: #1E2633;
+  --border: #232C3B;
+  --border-strong: #323E52;
+  --grid: #1B2331;
   --text: #E6EDF3;
   --muted: #8B949E;
-  --dim: #6E7681;
+  --dim: #636E7B;
 
   --triage: #2DD4BF;
-  --triage-soft: rgba(45, 212, 191, 0.10);
+  --triage-fill: rgba(45, 212, 191, 0.13);
+  --loss-fill: rgba(251, 113, 133, 0.12);
   --frozen: #7D8590;
-  --ref-line: #3D4756;
 
   --calm: #60A5FA;
   --calm-ink: #60A5FA;
@@ -67,14 +76,15 @@
   --defensive-ink: #FB7185;
 
   --trust-band: rgba(225, 29, 72, 0.11);
-  --crosshair: rgba(230, 237, 243, 0.38);
-  --tip-bg: #151B23;
-  --row-hover: #1A222D;
-  --row-active: #16282A;
-  --btn-bg: #151B23;
-  --btn-hover: #1E2734;
+  --crosshair: rgba(230, 237, 243, 0.40);
+  --tip-bg: #151C28;
+  --row-hover: #18202E;
+  --row-active: #14272A;
+  --btn-bg: #18202D;
+  --btn-hover: #222C3D;
   --play-bg: #0F766E;
-  --play-fg: #E6EDF3;
+  --play-fg: #F0FDFA;
+  --card-edge: none;
 }
 
 * { box-sizing: border-box; }
@@ -82,24 +92,29 @@ html, body { height: 100%; margin: 0; padding: 0; }
 body {
   background: var(--bg);
   color: var(--text);
-  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, sans-serif;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
+.serif {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
 .mono {
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-family: "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Minimal Top Bar (48px) ---------- */
+/* ---------- Editorial Obsidian Masthead (50px + 2px teal top rule) ---------- */
 .topbar {
-  height: 48px;
-  min-height: 48px;
-  padding: 0 20px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  height: 50px;
+  min-height: 50px;
+  padding: 0 22px;
+  background: var(--masthead);
+  color: var(--masthead-text);
+  border-top: 2px solid #0D9488;
+  border-bottom: 1px solid var(--masthead-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -112,29 +127,42 @@ body {
 }
 .brand {
   text-decoration: none;
-  color: var(--text);
+  color: var(--masthead-text);
   font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.02em;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
-.brand:hover { color: var(--triage); }
-.slash { color: var(--border-strong); font-weight: 300; }
+.brand-mark {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: #14B8A6;
+  display: inline-block;
+}
+.brand:hover { color: #5EEAD4; }
+.slash { color: #334155; font-weight: 300; }
 
 select.ep-select {
-  appearance: auto;
-  background: transparent;
-  color: var(--text);
-  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--masthead-text);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 4px;
-  padding: 4px 6px;
-  font: 13px/1.2 inherit;
+  padding: 4px 10px;
+  font: 12.5px/1.25 inherit;
   font-weight: 500;
-  max-width: 310px;
+  max-width: 315px;
   cursor: pointer;
 }
+select.ep-select option, select.ep-select optgroup {
+  background: #0F172A;
+  color: #F8FAFC;
+}
 select.ep-select:hover, select.ep-select:focus {
-  background: var(--surface-subtle);
-  border-color: var(--border);
+  background: rgba(255, 255, 255, 0.11);
+  border-color: #14B8A6;
   outline: none;
 }
 
@@ -142,66 +170,75 @@ select.ep-select:hover, select.ep-select:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   height: 28px;
   padding: 0 11px;
   border-radius: 4px;
-  border: 1px solid var(--border);
-  background: var(--btn-bg);
-  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--masthead-text);
   font: 12px/1 inherit;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  transition: background 120ms ease, border-color 120ms ease;
 }
-.btn:hover { background: var(--btn-hover); border-color: var(--border-strong); }
+.btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.26); }
 .btn.primary {
   background: var(--play-bg);
   color: var(--play-fg);
   border-color: var(--play-bg);
+  font-weight: 600;
   min-width: 74px;
 }
-.btn.primary:hover { opacity: 0.92; }
+.btn.primary:hover { background: #0F766E; border-color: #0F766E; }
+.btn.shock-btn {
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #FCD34D;
+  background: rgba(245, 158, 11, 0.10);
+}
+.btn.shock-btn:hover { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.7); }
 .btn.ghost {
   border-color: transparent;
   background: transparent;
-  color: var(--muted);
+  color: var(--masthead-muted);
   padding: 0 8px;
 }
-.btn.ghost:hover { color: var(--text); background: var(--surface-subtle); }
+.btn.ghost:hover { color: var(--masthead-text); background: rgba(255, 255, 255, 0.08); }
 
 .seg {
   display: inline-flex;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 4px;
   overflow: hidden;
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.04);
 }
 .seg button {
   height: 26px;
   padding: 0 8px;
   border: 0;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid rgba(255, 255, 255, 0.10);
   background: transparent;
-  color: var(--muted);
-  font: 11.5px/1 ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--masthead-muted);
+  font: 11.5px/1 "Cascadia Mono", Consolas, ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 .seg button:last-child { border-right: 0; }
-.seg button:hover { color: var(--text); background: var(--surface-subtle); }
+.seg button:hover { color: var(--masthead-text); background: rgba(255, 255, 255, 0.08); }
 .seg button.on {
-  background: var(--surface-subtle);
-  color: var(--text);
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
   font-weight: 600;
 }
 
 .clock-box {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text);
-  min-width: 88px;
+  color: var(--masthead-text);
+  min-width: 90px;
   text-align: right;
+  letter-spacing: 0.02em;
 }
 .trust-tag {
   display: none;
@@ -209,12 +246,12 @@ select.ep-select:hover, select.ep-select:focus {
   gap: 5px;
   height: 22px;
   padding: 0 8px;
-  border-radius: 4px;
+  border-radius: 3px;
   font-size: 11px;
   font-weight: 600;
-  border: 1px solid rgba(225, 29, 72, 0.35);
-  color: var(--defensive-ink);
-  background: rgba(225, 29, 72, 0.08);
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  color: #FDA4AF;
+  background: rgba(225, 29, 72, 0.22);
 }
 .trust-tag.show { display: inline-flex; }
 .dot {
@@ -225,53 +262,73 @@ select.ep-select:hover, select.ep-select:focus {
   flex-shrink: 0;
 }
 
-/* ---------- Borderless 4-Stat Strip ---------- */
+/* ---------- Precision Editorial 4-Stat Strip ---------- */
 .stat-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 10px 20px;
+  padding: 11px 22px;
 }
 .stat {
-  padding: 0 18px;
+  padding: 0 20px;
   border-right: 1px solid var(--border);
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .stat:first-child { padding-left: 0; }
 .stat:last-child { border-right: 0; padding-right: 0; }
 .stat-lbl {
   font-size: 11.5px;
   color: var(--muted);
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .stat-val {
   margin-top: 2px;
-  font-size: 16px;
-  font-weight: 650;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   display: flex;
   align-items: baseline;
-  gap: 7px;
+  gap: 8px;
   white-space: nowrap;
 }
 .stat-note {
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
+  letter-spacing: 0;
 }
 .pos { color: var(--triage); }
 .neg { color: var(--defensive-ink); }
 
-/* ---------- Main Workspace (72% Open Unified Canvas / 28% Quiet Log) ---------- */
+/* 4-segment micro allocation bar inside Leading Head stat */
+.head-bar {
+  display: flex;
+  height: 4px;
+  width: 100%;
+  max-width: 190px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--grid);
+  margin-top: 5px;
+  gap: 1px;
+}
+.head-bar span { height: 100%; display: block; transition: width 100ms linear; }
+
+/* ---------- Main Workspace (72% Editorial Paper Sheet / 28% Timeline Log) ---------- */
 .workspace {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 72fr) minmax(280px, 28fr);
+  grid-template-columns: minmax(0, 72fr) minmax(290px, 28fr);
   gap: 14px;
-  padding: 12px 20px 10px;
+  padding: 12px 22px 10px;
 }
 
 .canvas-card {
@@ -284,11 +341,11 @@ select.ep-select:hover, select.ep-select:focus {
   overflow: hidden;
 }
 
-/* Subtle Scrubber inside top of Canvas */
 .scrubber-row {
   height: 28px;
   min-height: 28px;
-  padding: 0 16px;
+  padding: 0 18px;
+  background: var(--surface-subtle);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -308,14 +365,14 @@ select.ep-select:hover, select.ep-select:focus {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-rows: 44fr 30fr 26fr;
+  grid-template-rows: 45fr 29fr 26fr;
 }
 
 .chart-sec {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 8px 16px 4px;
+  padding: 9px 18px 4px;
   border-bottom: 1px solid var(--border);
 }
 .chart-sec:last-child { border-bottom: 0; padding-bottom: 6px; }
@@ -330,37 +387,38 @@ select.ep-select:hover, select.ep-select:focus {
   margin-bottom: 2px;
 }
 .sec-title {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .inline-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 .inline-tabs button {
   background: transparent;
   border: 0;
-  border-bottom: 1.5px solid transparent;
-  padding: 2px 0;
+  border-bottom: 2px solid transparent;
+  padding: 2px 0 3px;
   color: var(--muted);
-  font: 12px/1.2 inherit;
+  font: 12.5px/1.2 inherit;
   font-weight: 500;
   cursor: pointer;
 }
 .inline-tabs button:hover { color: var(--text); }
 .inline-tabs button.on {
   color: var(--text);
-  font-weight: 600;
+  font-weight: 650;
   border-bottom-color: var(--triage);
 }
 
 .legend {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   font-size: 11px;
   color: var(--muted);
   white-space: nowrap;
@@ -371,7 +429,7 @@ select.ep-select:hover, select.ep-select:focus {
   gap: 5px;
 }
 .sw {
-  width: 11px;
+  width: 12px;
   height: 2px;
   display: inline-block;
   border-radius: 1px;
@@ -383,6 +441,13 @@ select.ep-select:hover, select.ep-select:focus {
   width: 8px;
   height: 8px;
   border-radius: 2px;
+}
+.sw.ribbon {
+  width: 12px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: var(--triage-fill);
+  border-top: 1.5px solid var(--triage);
 }
 
 .chart-body {
@@ -399,12 +464,12 @@ select.ep-select:hover, select.ep-select:focus {
 }
 svg text {
   fill: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
   font-size: 10.5px;
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Right Rail: Clean Decision Log ---------- */
+/* ---------- Right Rail: Bespoke Timeline Decision Log ---------- */
 .log-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -415,7 +480,8 @@ svg text {
   overflow: hidden;
 }
 .log-hdr {
-  padding: 10px 14px;
+  padding: 10px 16px;
+  background: var(--surface-subtle);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -423,7 +489,7 @@ svg text {
   gap: 8px;
 }
 .log-hdr-title {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
 }
@@ -444,46 +510,80 @@ svg text {
   overflow-y: auto;
   list-style: none;
   margin: 0;
-  padding: 4px 0;
+  padding: 6px 0;
+  position: relative;
 }
 .log-row {
   display: grid;
-  grid-template-columns: 50px 54px minmax(0, 1fr);
-  gap: 8px;
+  grid-template-columns: 14px 48px 52px minmax(0, 1fr);
+  gap: 7px;
   align-items: baseline;
-  padding: 7px 14px;
+  padding: 7px 14px 7px 14px;
   border-bottom: 1px solid var(--grid);
   font-size: 12px;
   cursor: pointer;
+  position: relative;
 }
 .log-row:last-child { border-bottom: 0; }
 .log-row:hover { background: var(--row-hover); }
 .log-row.active {
   background: var(--row-active);
-  border-left: 2px solid var(--triage);
-  padding-left: 12px;
 }
-.log-row.future { opacity: 0.40; }
+.log-row.future { opacity: 0.38; }
+
+.tl-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  align-self: stretch;
+}
+.tl-col::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  bottom: -7px;
+  left: 50%;
+  width: 1px;
+  background: var(--border);
+  transform: translateX(-50%);
+}
+.log-row:first-child .tl-col::before { top: 50%; }
+.log-row:last-child .tl-col::before { bottom: 50%; }
+.tl-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dim);
+  border: 1.5px solid var(--surface);
+  position: relative;
+  z-index: 1;
+}
+.log-row.active .tl-dot { width: 9px; height: 9px; }
+.tl-dot.shock, .tl-dot.hedge { background: var(--stressed); }
+.tl-dot.calm  { background: var(--calm-ink); }
+.tl-dot.ok    { background: var(--triage); }
+.tl-dot.trust { background: var(--defensive); }
+.tl-dot.rej   { background: var(--dim); }
+
 .log-ts { font-size: 11px; color: var(--muted); }
 .log-tag {
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--muted);
   white-space: nowrap;
 }
-.log-tag.shock { color: var(--stressed-ink); }
-.log-tag.hedge { color: var(--stressed-ink); }
+.log-tag.shock, .log-tag.hedge { color: var(--stressed-ink); }
 .log-tag.calm  { color: var(--calm-ink); }
 .log-tag.ok    { color: var(--adapted-ink); }
 .log-tag.trust { color: var(--defensive-ink); }
-.log-tag.rej   { color: var(--muted); }
 .log-msg { color: var(--text); line-height: 1.35; }
 
-/* ---------- Quiet Bottom Status Footer (28px) ---------- */
+/* ---------- Quiet Bottom Status Bar (28px) ---------- */
 .statusbar {
   height: 28px;
   min-height: 28px;
-  padding: 0 20px;
+  padding: 0 22px;
   border-top: 1px solid var(--border);
   background: var(--surface);
   font-size: 11px;
@@ -504,13 +604,13 @@ svg text {
   color: var(--text);
   border: 1px solid var(--border-strong);
   border-radius: 5px;
-  padding: 8px 10px;
+  padding: 8px 11px;
   font-size: 11.5px;
   line-height: 1.5;
-  min-width: 204px;
+  min-width: 210px;
 }
 .tip-hdr {
-  font-weight: 600;
+  font-weight: 700;
   padding-bottom: 4px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--border);
@@ -518,12 +618,12 @@ svg text {
   justify-content: space-between;
   gap: 12px;
 }
-.tip-row { display: flex; justify-content: space-between; gap: 12px; }
+.tip-row { display: flex; justify-content: space-between; gap: 14px; }
 .tip-k { color: var(--muted); }
 
 @media (max-width: 1060px) {
   body { overflow: auto; height: auto; }
-  .stat-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat-strip { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .stat { border-right: 0; padding: 0; }
   .workspace { grid-template-columns: 1fr; }
   .charts-stack { grid-template-rows: 240px 180px 170px; }
@@ -535,7 +635,7 @@ svg text {
 
 <header class="topbar">
   <div class="top-left">
-    <a class="brand" href="index.html" title="Back to TRIAGE overview">TRIAGE</a>
+    <a class="brand serif" href="index.html" title="Back to TRIAGE overview"><span class="brand-mark"></span>TRIAGE</a>
     <span class="slash">/</span>
     <select class="ep-select" id="nav" aria-label="Select replay episode"></select>
   </div>
@@ -544,7 +644,7 @@ svg text {
       <svg id="playIcon" width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5l8 4.5-8 4.5z"/></svg>
       <span id="playLbl">Play</span>
     </button>
-    <button class="btn" id="toShift" title="Jump to t0 - 1m and play at 20x (J)">Jump to shock</button>
+    <button class="btn shock-btn" id="toShift" title="Jump to t0 - 1m and play at 20x (J)">Jump to shock</button>
     <div class="seg" id="speedSeg" role="group" aria-label="Playback speed">
       <button data-spd="1">1x</button>
       <button data-spd="5">5x</button>
@@ -553,7 +653,7 @@ svg text {
     </div>
   </div>
   <div class="top-right">
-    <span class="trust-tag" id="trustTag"><span class="dot" style="background:var(--defensive)"></span>Low trust</span>
+    <span class="trust-tag" id="trustTag"><span class="dot" style="background:#FB7185"></span>Low trust</span>
     <span class="clock-box mono" id="clock">t = +20:00</span>
     <button class="btn ghost" id="themeBtn" title="Toggle Dark / Light mode (L)">Dark</button>
   </div>
@@ -575,6 +675,12 @@ svg text {
   <div class="stat">
     <div class="stat-lbl">Leading head</div>
     <div class="stat-val mono"><span class="dot" id="k4Dot" style="background:var(--calm)"></span><span id="k4Main">--</span></div>
+    <div class="head-bar" aria-hidden="true">
+      <span id="hbC" style="background:var(--calm);width:25%"></span>
+      <span id="hbS" style="background:var(--stressed);width:25%"></span>
+      <span id="hbA" style="background:var(--adapted);width:25%"></span>
+      <span id="hbD" style="background:var(--defensive);width:25%"></span>
+    </div>
   </div>
 </section>
 
@@ -589,7 +695,7 @@ svg text {
       <!-- Panel 1: Forecasting error -->
       <div class="chart-sec">
         <div class="sec-hdr">
-          <div style="display:flex;align-items:center;gap:14px">
+          <div style="display:flex;align-items:center;gap:16px">
             <span class="sec-title">Forecasting error</span>
             <div class="inline-tabs">
               <button id="mExtra" class="on">Extra error</button>
@@ -606,10 +712,10 @@ svg text {
         <div class="sec-hdr">
           <span class="sec-title">Regime head allocation</span>
           <div class="legend">
-            <span class="leg-item"><i class="sw sq" style="background:var(--calm);opacity:.7"></i>Calm</span>
-            <span class="leg-item"><i class="sw sq" style="background:var(--stressed);opacity:.75"></i>Stressed</span>
-            <span class="leg-item"><i class="sw sq" style="background:var(--adapted);opacity:.75"></i>Adapted</span>
-            <span class="leg-item"><i class="sw sq" style="background:var(--defensive);opacity:.7"></i>Defensive</span>
+            <span class="leg-item"><i class="sw sq" style="background:var(--calm);opacity:.72"></i>Calm</span>
+            <span class="leg-item"><i class="sw sq" style="background:var(--stressed);opacity:.78"></i>Stressed</span>
+            <span class="leg-item"><i class="sw sq" style="background:var(--adapted);opacity:.78"></i>Adapted</span>
+            <span class="leg-item"><i class="sw sq" style="background:var(--defensive);opacity:.72"></i>Defensive</span>
           </div>
         </div>
         <div class="chart-body"><svg id="svgWeights"></svg></div>
@@ -629,7 +735,7 @@ svg text {
     </div>
   </section>
 
-  <!-- Right Rail: Noise-free clickable decision log -->
+  <!-- Right Rail: Timeline Decision Log -->
   <aside class="log-card">
     <div class="log-hdr">
       <span class="log-hdr-title">Decision log</span>
@@ -659,10 +765,9 @@ const rel = s => {
   return (x < 0 ? "-" : "+") + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0");
 };
 
-// ---------- Parse optional URL query params (?t=<sec_from_t0>&theme=<light|dark>&tab=<mm|diag>)
+// ---------- Optional URL query params (?t=<sec_from_t0>&theme=<light|dark>&tab=<mm|diag>)
 const QP = new URLSearchParams(location.search);
 
-// ---------- Theme (Default: Crisp Light Editorial; L toggles Quiet Slate Dark)
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
   try { localStorage.setItem("triage_theme", theme); } catch (_) {}
@@ -680,7 +785,6 @@ if (qTheme === "light" || qTheme === "dark") {
 }
 applyTheme(initTheme);
 
-// ---------- State (Opens at t = +20:00 paused so shock & head wave are immediately visible)
 let initCur = Math.min(N - 1, Math.max(START, T0 + 20 * 60));
 if (QP.has("t")) {
   const qt = Number(QP.get("t"));
@@ -699,7 +803,7 @@ if (botTab === "diag") {
   $("tabDiag").classList.add("on");
 }
 
-// ---------- Episode switcher (grouped, sentence-case)
+// ---------- Episode switcher
 const groups = {};
 for (const item of D.nav) {
   const g = item.group || "Replays";
@@ -736,7 +840,7 @@ $("scrub").max = N - 1;
 $("scrubStart").textContent = rel(START);
 $("scrubEnd").textContent = rel(N - 1);
 
-// ---------- 15-second moving-average smoothing PURELY for visual stacked-area waves
+// ---------- 15-second moving-average smoothing purely for visual stacked-area waves
 function smoothWeights(win = 15) {
   const keys = ["w_calm", "w_stressed", "w_adapted", "w_defensive"];
   const raw = keys.map(k => S[k]);
@@ -758,7 +862,7 @@ function smoothWeights(win = 15) {
 }
 const W_SMOOTH = smoothWeights(15);
 
-// ---------- Static summary telemetry (Cells 1 & 2)
+// ---------- Static summary stats
 const M_SUM = D.summary;
 function initStaticStats() {
   if (D.is_real) {
@@ -766,7 +870,7 @@ function initStaticStats() {
     const d10 = M_SUM.v4_10m_vs_fr;
     $("k1Main").textContent = signed(d60, 4);
     $("k1Main").className = d60 <= 0 ? "pos" : "neg";
-    $("k1Note").textContent = `(v4 ${fmt(M_SUM.v4_ll60, 3)})`;
+    $("k1Note").textContent = `v4 ${fmt(M_SUM.v4_ll60, 3)}`;
 
     $("k2Main").textContent = signed(d10, 4);
     $("k2Main").className = d10 <= 0 ? "pos" : "neg";
@@ -776,18 +880,18 @@ function initStaticStats() {
     const red10 = M_SUM.fr_ex10 > 1e-6 ? (1 - M_SUM.v4_ex10 / M_SUM.fr_ex10) * 100 : 0;
     $("k1Main").textContent = signed(M_SUM.v4_ex60, 4);
     $("k1Main").className = M_SUM.v4_ex60 < M_SUM.fr_ex60 ? "pos" : "neg";
-    $("k1Note").textContent = `(${red60 >= 0 ? "-" : "+"}${Math.abs(red60).toFixed(0)}% vs frozen)`;
+    $("k1Note").textContent = `${red60 >= 0 ? "-" : "+"}${Math.abs(red60).toFixed(0)}% vs frozen`;
 
     $("k2Main").textContent = signed(M_SUM.v4_ex10, 4);
     $("k2Main").className = M_SUM.v4_ex10 < M_SUM.fr_ex10 ? "pos" : "neg";
-    $("k2Note").textContent = `(${red10 >= 0 ? "-" : "+"}${Math.abs(red10).toFixed(0)}% vs frozen)`;
+    $("k2Note").textContent = `${red10 >= 0 ? "-" : "+"}${Math.abs(red10).toFixed(0)}% vs frozen`;
   }
 }
 initStaticStats();
 
-// ---------- SVG Engine (Exact shared X-axis + 15% ghost future preview + unified crosshair)
+// ---------- SVG Engine (Exact shared X-axis + 15% ghost future + error-savings ribbon + live playhead dots)
 const NS = "http://www.w3.org/2000/svg";
-const PAD = { l: 48, r: 14, t: 10, b: 20 };
+const PAD = { l: 48, r: 58, t: 10, b: 20 };
 function svgEl(tag, attrs, parent) {
   const n = document.createElementNS(NS, tag);
   for (const k in attrs) n.setAttribute(k, attrs[k]);
@@ -856,9 +960,32 @@ function lineD(f, y, arr, step = 2) {
   }
   return d;
 }
+function ribbonBetweenD(f, y, arrTop, arrBot, condFn, step = 3) {
+  // Builds closed polygon segments where condFn(top, bot) is true (e.g. TRIAGE beats Frozen)
+  const paths = [];
+  let seg = [];
+  const flush = () => {
+    if (seg.length < 2) { seg = []; return; }
+    let d = "";
+    for (let i = 0; i < seg.length; i++) d += (i === 0 ? "M" : "L") + seg[i][0] + "," + seg[i][1];
+    for (let i = seg.length - 1; i >= 0; i--) d += "L" + seg[i][0] + "," + seg[i][2];
+    paths.push(d + "Z");
+    seg = [];
+  };
+  for (let s = START; s < N; s += step) {
+    const a = arrTop[s], b = arrBot[s];
+    if (a != null && b != null && isFinite(a) && isFinite(b) && condFn(a, b)) {
+      seg.push([f.x(s).toFixed(1), y(a).toFixed(1), y(b).toFixed(1)]);
+    } else {
+      flush();
+    }
+  }
+  flush();
+  return paths;
+}
 function drawShiftLine(g, f, labelText) {
   const xx = f.x(T0);
-  svgEl("line", { x1: xx, x2: xx, y1: PAD.t, y2: f.H - PAD.b, stroke: css("--stressed-ink"), "stroke-width": 1.1, "stroke-dasharray": "4 3", opacity: 0.75 }, g);
+  svgEl("line", { x1: xx, x2: xx, y1: PAD.t, y2: f.H - PAD.b, stroke: css("--stressed-ink"), "stroke-width": 1.1, "stroke-dasharray": "4 3", opacity: 0.78 }, g);
   if (labelText) {
     const tx = svgEl("text", { x: xx + 6, y: PAD.t + 10, style: `fill:${css("--stressed-ink")};font-size:10.5px;font-weight:600` }, g);
     tx.textContent = labelText;
@@ -871,29 +998,34 @@ function drawPanel1() {
   const svg = $("svgErr"), f = makeFrame(svg);
   const gBase = svgEl("g", {}, svg);
   let series = [];
+  let refKey = null, triKey = null, zeroRef = false;
   if (D.is_real) {
     if (errMode === "diff") {
       series = [
         { k: "extra_f", col: "--frozen", w: 1.5, dash: "5 3", lab: "Scheduled vs frozen" },
-        { k: "extra_t", col: "--triage", w: 2.0, dash: null, lab: "TRIAGE v4 vs frozen" },
+        { k: "extra_t", col: "--triage", w: 2.1, dash: null, lab: "TRIAGE v4 vs frozen" },
       ];
+      triKey = "extra_t"; zeroRef = true;
     } else {
       series = [
         { k: "ll_f", col: "--frozen", w: 1.5, dash: "5 3", lab: "Frozen" },
-        { k: "ll_t", col: "--triage", w: 2.0, dash: null, lab: "TRIAGE v4" },
+        { k: "ll_t", col: "--triage", w: 2.1, dash: null, lab: "TRIAGE v4" },
       ];
+      refKey = "ll_f"; triKey = "ll_t";
     }
   } else {
     if (errMode === "extra") {
       series = [
         { k: "extra_f", col: "--frozen", w: 1.5, dash: "5 3", lab: "Frozen" },
-        { k: "extra_t", col: "--triage", w: 2.0, dash: null, lab: "TRIAGE v4" },
+        { k: "extra_t", col: "--triage", w: 2.1, dash: null, lab: "TRIAGE v4" },
       ];
+      refKey = "extra_f"; triKey = "extra_t";
     } else {
       series = [
         { k: "ll_f", col: "--frozen", w: 1.5, dash: "5 3", lab: "Frozen" },
-        { k: "ll_t", col: "--triage", w: 2.0, dash: null, lab: "TRIAGE v4" },
+        { k: "ll_t", col: "--triage", w: 2.1, dash: null, lab: "TRIAGE v4" },
       ];
+      refKey = "ll_f"; triKey = "ll_t";
     }
   }
 
@@ -909,7 +1041,7 @@ function drawPanel1() {
   if (errMode === "extra" || errMode === "diff") { lo = Math.min(lo, 0); hi = Math.max(hi, 0.01); }
   const span = (hi - lo) || 0.05;
   lo -= span * 0.08;
-  hi += span * 0.22;
+  hi += span * 0.24;
   const y = yScale(lo, hi, f.H, PAD.t + 10, PAD.b - 4);
 
   drawAxes(gBase, f, y, niceTicks(lo, hi, 4), (errMode === "extra" || errMode === "diff") ? 3 : 2, false);
@@ -918,12 +1050,16 @@ function drawPanel1() {
   }
   drawBands(gBase, f, S.low_trust, css("--trust-band"));
 
-  // Ghost 15% future layer + full-opacity elapsed layer
   const gGhost = svgEl("g", { opacity: 0.16 }, svg);
   const defs = svgEl("defs", {}, svg);
   const cp = svgEl("clipPath", { id: "clipErr" }, defs);
   const clipRect = svgEl("rect", { x: 0, y: 0, width: f.x(cur), height: f.H }, cp);
   const gLive = svgEl("g", { "clip-path": "url(#clipErr)" }, svg);
+
+  // Subtle shaded error-savings ribbon between TRIAGE v4 and Frozen (or 0 baseline in vs-frozen mode)
+  const zeroArr = zeroRef ? new Float64Array(N) : S[refKey];
+  const winPaths = ribbonBetweenD(f, y, zeroArr, S[triKey], (ref, tri) => tri < ref, 3);
+  for (const d of winPaths) svgEl("path", { d, fill: css("--triage-fill") }, gLive);
 
   for (const sr of series) {
     const d = lineD(f, y, S[sr.k], 2);
@@ -933,7 +1069,7 @@ function drawPanel1() {
     svgEl("path", attrs, gLive);
   }
 
-  // Subtle pin markers along top edge (promotions only by default; rejections muted)
+  // Subtle pin markers along top edge
   const pins = (D.pins || []).filter(p => showBlocked || p.kind === "promote");
   let lastPinX = -999;
   pins.forEach((p, idx) => {
@@ -949,16 +1085,21 @@ function drawPanel1() {
 
   drawShiftLine(gBase, f, D.t0_label || (D.is_real ? "Event t0" : "Shift t0"));
 
-  const cursor = svgEl("line", { x1: f.x(cur), x2: f.x(cur), y1: PAD.t, y2: f.H - PAD.b + 4, stroke: css("--text"), "stroke-width": 1.1, opacity: 0.65 }, svg);
+  const cursor = svgEl("line", { x1: f.x(cur), x2: f.x(cur), y1: PAD.t, y2: f.H - PAD.b + 4, stroke: css("--text"), "stroke-width": 1, opacity: 0.45 }, svg);
   const hoverLine = svgEl("line", { x1: 0, x2: 0, y1: PAD.t, y2: f.H - PAD.b + 4, stroke: css("--crosshair"), "stroke-width": 1, "stroke-dasharray": "2 2", visibility: "hidden" }, svg);
+
+  // Live ringed playhead marker dots + right-margin live value readout
+  const dotFr = svgEl("circle", { r: 3.3, fill: css("--frozen"), stroke: css("--surface"), "stroke-width": 1.4 }, svg);
+  const dotTr = svgEl("circle", { r: 4.0, fill: css("--triage"), stroke: css("--surface"), "stroke-width": 1.6 }, svg);
+  const tagTr = svgEl("text", { x: f.W - PAD.r + 6, y: 0, style: `fill:${css("--triage")};font-size:10.5px;font-weight:700` }, svg);
 
   $("p1Leg").innerHTML = series.map(sr => {
     const cls = sr.dash ? "sw dashed" : "sw";
     const sty = sr.dash ? "" : `background:var(${sr.col})`;
     return `<span class="leg-item"><i class="${cls}" style="${sty}"></i>${sr.lab}</span>`;
-  }).join("");
+  }).join("") + `<span class="leg-item"><i class="sw ribbon"></i>Error saved</span>`;
 
-  C.err = { svg, f, clipRect, cursor, hoverLine };
+  C.err = { svg, f, y, clipRect, cursor, hoverLine, dotFr, dotTr, tagTr, frKey: series[0].k, trKey: triKey };
 }
 
 function drawPanel2() {
@@ -974,10 +1115,10 @@ function drawPanel2() {
   const gLive = svgEl("g", { "clip-path": "url(#clipW)" }, svg);
 
   const layers = [
-    { k: "w_calm", col: "--calm", op: 0.55 },
-    { k: "w_stressed", col: "--stressed", op: 0.60 },
-    { k: "w_adapted", col: "--adapted", op: 0.65 },
-    { k: "w_defensive", col: "--defensive", op: 0.55 },
+    { k: "w_calm", col: "--calm", stroke: "--calm-ink", op: 0.54 },
+    { k: "w_stressed", col: "--stressed", stroke: "--stressed-ink", op: 0.58 },
+    { k: "w_adapted", col: "--adapted", stroke: "--adapted-ink", op: 0.64 },
+    { k: "w_defensive", col: "--defensive", stroke: "--defensive-ink", op: 0.54 },
   ];
   const step = 4;
   const xs = [];
@@ -991,22 +1132,26 @@ function drawPanel2() {
     for (let i = 0; i < xs.length; i++) {
       cumNext[i] = Math.min(1, cumPrev[i] + arr[xs[i]]);
     }
-    let d = "";
+    let d = "", topD = "";
     for (let i = 0; i < xs.length; i++) {
-      d += (i === 0 ? "M" : "L") + f.x(xs[i]).toFixed(1) + "," + y(cumNext[i]).toFixed(1);
+      const pt = f.x(xs[i]).toFixed(1) + "," + y(cumNext[i]).toFixed(1);
+      d += (i === 0 ? "M" : "L") + pt;
+      topD += (i === 0 ? "M" : "L") + pt;
     }
     for (let i = xs.length - 1; i >= 0; i--) {
       d += "L" + f.x(xs[i]).toFixed(1) + "," + y(cumPrev[i]).toFixed(1);
     }
     d += "Z";
-    const attrs = { d, fill: css(lay.col), "fill-opacity": lay.op, stroke: css(lay.col), "stroke-width": 0.4, "stroke-opacity": 0.65 };
+    const attrs = { d, fill: css(lay.col), "fill-opacity": lay.op };
     svgEl("path", attrs, gGhost);
     svgEl("path", attrs, gLive);
+    // Crisp top-boundary contour for editorial clarity
+    svgEl("path", { d: topD, fill: "none", stroke: css(lay.stroke), "stroke-width": 0.9, opacity: 0.55 }, gLive);
     cumPrev.set(cumNext);
   }
 
   drawShiftLine(gBase, f, null);
-  const cursor = svgEl("line", { x1: f.x(cur), x2: f.x(cur), y1: PAD.t - 2, y2: f.H - PAD.b + 6, stroke: css("--text"), "stroke-width": 1.1, opacity: 0.65 }, svg);
+  const cursor = svgEl("line", { x1: f.x(cur), x2: f.x(cur), y1: PAD.t - 2, y2: f.H - PAD.b + 6, stroke: css("--text"), "stroke-width": 1, opacity: 0.45 }, svg);
   const hoverLine = svgEl("line", { x1: 0, x2: 0, y1: PAD.t - 2, y2: f.H - PAD.b + 6, stroke: css("--crosshair"), "stroke-width": 1, "stroke-dasharray": "2 2", visibility: "hidden" }, svg);
 
   C.weights = { svg, f, clipRect, cursor, hoverLine };
@@ -1021,8 +1166,10 @@ function drawPanel3() {
   const clipRect = svgEl("rect", { x: 0, y: 0, width: f.x(cur), height: f.H }, cp);
   const gLive = svgEl("g", { "clip-path": "url(#clipBot)" }, svg);
 
+  let y, liveKey = null, liveCol = css("--triage");
   if (botTab === "mm") {
     const arr = S.cum_mm_vs_frozen;
+    liveKey = "cum_mm_vs_frozen";
     let lo = 0, hi = 0;
     for (let s = START; s < N; s++) {
       const v = arr[s];
@@ -1032,7 +1179,7 @@ function drawPanel3() {
     const pad = (hi - lo) * 0.14;
     lo -= pad * 0.4;
     hi += pad;
-    const y = yScale(lo, hi, f.H, PAD.t - 2, PAD.b);
+    y = yScale(lo, hi, f.H, PAD.t - 2, PAD.b);
     drawAxes(gBase, f, y, niceTicks(lo, hi, 3), 0, true);
     svgEl("line", { x1: PAD.l, x2: f.W - PAD.r, y1: y(0), y2: y(0), stroke: css("--border-strong"), "stroke-width": 1 }, gBase);
     drawBands(gBase, f, S.low_trust, css("--trust-band"));
@@ -1047,15 +1194,17 @@ function drawPanel3() {
       lastX = xx;
     }
     const ld = lineD(f, y, arr, 2);
+    liveCol = (arr[N - 1] ?? 0) >= 0 ? css("--triage") : css("--defensive");
     if (pen && ld) {
       areaD += `L${lastX},${y(0).toFixed(1)}Z`;
-      const col = (arr[N - 1] ?? 0) >= 0 ? css("--triage") : css("--defensive");
-      svgEl("path", { d: areaD, fill: col, "fill-opacity": 0.10 }, gLive);
-      svgEl("path", { d: ld, fill: "none", stroke: col, "stroke-width": 1.9, "stroke-linejoin": "round" }, gGhost);
-      svgEl("path", { d: ld, fill: "none", stroke: col, "stroke-width": 1.9, "stroke-linejoin": "round" }, gLive);
+      svgEl("path", { d: areaD, fill: liveCol, "fill-opacity": 0.12 }, gLive);
+      svgEl("path", { d: ld, fill: "none", stroke: liveCol, "stroke-width": 2.0, "stroke-linejoin": "round" }, gGhost);
+      svgEl("path", { d: ld, fill: "none", stroke: liveCol, "stroke-width": 2.0, "stroke-linejoin": "round" }, gLive);
     }
     $("p3Leg").innerHTML = `<span class="leg-item"><i class="sw" style="background:var(--triage)"></i>Cumulative bps saved vs frozen (θ_mm = ${fmt(D.theta_mm, 3)})</span>`;
   } else {
+    liveKey = "surprise";
+    liveCol = css("--calm-ink");
     let lo = -0.04, hi = D.tau * 1.6;
     for (let s = START; s < N; s++) {
       const a = S.surprise[s], b = S.raw_surprise[s];
@@ -1065,7 +1214,7 @@ function drawPanel3() {
     const span = (hi - lo) || 0.2;
     lo -= span * 0.08;
     hi += span * 0.14;
-    const y = yScale(lo, hi, f.H, PAD.t - 2, PAD.b);
+    y = yScale(lo, hi, f.H, PAD.t - 2, PAD.b);
     drawAxes(gBase, f, y, niceTicks(lo, hi, 3), 2, true);
     drawBands(gBase, f, S.low_trust, css("--trust-band"));
     svgEl("line", { x1: PAD.l, x2: f.W - PAD.r, y1: y(D.tau), y2: y(D.tau), stroke: css("--frozen"), "stroke-width": 1, "stroke-dasharray": "4 3" }, gBase);
@@ -1075,12 +1224,12 @@ function drawPanel3() {
     const dRaw = lineD(f, y, S.raw_surprise, 2);
     const dCal = lineD(f, y, S.surprise, 2);
     if (dRaw) {
-      const aR = { d: dRaw, fill: "none", stroke: css("--stressed-ink"), "stroke-width": 1.4, "stroke-dasharray": "4 3" };
+      const aR = { d: dRaw, fill: "none", stroke: css("--stressed-ink"), "stroke-width": 1.5, "stroke-dasharray": "4 3" };
       svgEl("path", aR, gGhost);
       svgEl("path", aR, gLive);
     }
     if (dCal) {
-      const aC = { d: dCal, fill: "none", stroke: css("--calm-ink"), "stroke-width": 1.8 };
+      const aC = { d: dCal, fill: "none", stroke: css("--calm-ink"), "stroke-width": 1.9 };
       svgEl("path", aC, gGhost);
       svgEl("path", aC, gLive);
     }
@@ -1090,10 +1239,12 @@ function drawPanel3() {
   }
 
   drawShiftLine(gBase, f, null);
-  const cursor = svgEl("line", { x1: f.x(cur), x2: f.x(cur), y1: PAD.t - 2, y2: f.H - PAD.b, stroke: css("--text"), "stroke-width": 1.1, opacity: 0.65 }, svg);
+  const cursor = svgEl("line", { x1: f.x(cur), x2: f.x(cur), y1: PAD.t - 2, y2: f.H - PAD.b, stroke: css("--text"), "stroke-width": 1, opacity: 0.45 }, svg);
   const hoverLine = svgEl("line", { x1: 0, x2: 0, y1: PAD.t - 2, y2: f.H - PAD.b, stroke: css("--crosshair"), "stroke-width": 1, "stroke-dasharray": "2 2", visibility: "hidden" }, svg);
+  const dotBot = svgEl("circle", { r: 3.8, fill: liveCol, stroke: css("--surface"), "stroke-width": 1.5 }, svg);
+  const tagBot = svgEl("text", { x: f.W - PAD.r + 6, y: 0, style: `fill:${liveCol};font-size:10.5px;font-weight:700` }, svg);
 
-  C.bot = { svg, f, clipRect, cursor, hoverLine };
+  C.bot = { svg, f, y, clipRect, cursor, hoverLine, dotBot, tagBot, liveKey };
 }
 
 function drawAll() {
@@ -1104,7 +1255,7 @@ function drawAll() {
   updateFrame(true);
 }
 
-// ---------- Clean Decision Log (hides blocked GUARD/REJ checks by default, shows All key beats)
+// ---------- Bespoke Timeline Decision Log
 const AUDIT = D.audit || [];
 let lastKey = "";
 
@@ -1126,6 +1277,7 @@ function renderAudit(force) {
     const li = document.createElement("li");
     li.className = "log-row" + (i === activeIdx ? " active" : "") + (ev.s > s ? " future" : "");
     li.innerHTML =
+      `<span class="tl-col"><span class="tl-dot ${ev.cls}"></span></span>` +
       `<span class="log-ts mono">${rel(ev.s)}</span>` +
       `<span class="log-tag mono ${ev.cls}">${ev.tag}</span>` +
       `<span class="log-msg">${ev.msg}</span>`;
@@ -1137,7 +1289,7 @@ function renderAudit(force) {
   }
 }
 
-// ---------- Per-frame update (exact raw unsmoothed weights & live MM bps)
+// ---------- Per-frame update (live dots, right-edge tags, 4-segment head bar)
 const HEAD_META = [
   { k: "w_calm", name: "Calm", col: "--calm" },
   { k: "w_stressed", name: "Stressed", col: "--stressed" },
@@ -1154,33 +1306,70 @@ function updateFrame(forceAudit) {
     ch.cursor.setAttribute("x1", xx);
     ch.cursor.setAttribute("x2", xx);
   }
+  // Live playhead dots & right-margin numeric tags
+  if (C.err) {
+    const xx = C.err.f.x(s);
+    const vf = S[C.err.frKey][s], vt = S[C.err.trKey][s];
+    if (vf != null && isFinite(vf)) {
+      C.err.dotFr.setAttribute("cx", xx); C.err.dotFr.setAttribute("cy", C.err.y(vf));
+      C.err.dotFr.setAttribute("visibility", "visible");
+    } else C.err.dotFr.setAttribute("visibility", "hidden");
+    if (vt != null && isFinite(vt)) {
+      const yt = C.err.y(vt);
+      C.err.dotTr.setAttribute("cx", xx); C.err.dotTr.setAttribute("cy", yt);
+      C.err.dotTr.setAttribute("visibility", "visible");
+      C.err.tagTr.setAttribute("y", yt + 3.5);
+      C.err.tagTr.textContent = (errMode === "ll") ? vt.toFixed(3) : signed(vt, 3);
+    } else {
+      C.err.dotTr.setAttribute("visibility", "hidden");
+      C.err.tagTr.textContent = "";
+    }
+  }
+  if (C.bot) {
+    const xx = C.bot.f.x(s);
+    const vb = S[C.bot.liveKey][s];
+    if (vb != null && isFinite(vb)) {
+      const yb = C.bot.y(vb);
+      C.bot.dotBot.setAttribute("cx", xx); C.bot.dotBot.setAttribute("cy", yb);
+      C.bot.dotBot.setAttribute("visibility", "visible");
+      C.bot.tagBot.setAttribute("y", yb + 3.5);
+      C.bot.tagBot.textContent = botTab === "mm" ? ((vb >= 0 ? "+" : "") + Math.round(vb) + "b") : vb.toFixed(2);
+    } else {
+      C.bot.dotBot.setAttribute("visibility", "hidden");
+      C.bot.tagBot.textContent = "";
+    }
+  }
+
   $("scrub").value = s;
   $("clock").textContent = "t = " + rel(s);
 
-  // Quiet Low trust tag: shown ONLY when active
   const lt = (S.low_trust[s] ?? 0) > 0.5;
   $("trustTag").classList.toggle("show", lt);
 
-  // Cell 3: Live MM Adverse Selection Saved vs Frozen + uptime %
   const mmFr = S.cum_mm_vs_frozen[s] ?? 0;
   const liveUp = (S.mm_uptime_cum && S.mm_uptime_cum[s] != null) ? S.mm_uptime_cum[s] : M_SUM.mm_uptime;
   $("k3Main").textContent = (mmFr >= 0 ? "+" : "") + mmFr.toFixed(1) + " bps";
   $("k3Main").className = mmFr >= 0 ? "pos" : "neg";
-  $("k3Note").textContent = `(${(liveUp * 100).toFixed(0)}% uptime)`;
+  $("k3Note").textContent = `${(liveUp * 100).toFixed(0)}% uptime`;
 
-  // Cell 4: Leading Head (clean, exact raw unsmoothed weight)
   let best = HEAD_META[0], bestV = -1;
+  const ws = [];
   for (const h of HEAD_META) {
     const v = S[h.k][s] ?? 0;
+    ws.push(v);
     if (v > bestV) { bestV = v; best = h; }
   }
   $("k4Dot").style.background = css(best.col);
   $("k4Main").textContent = `${best.name} ${Math.round(bestV * 100)}%`;
+  $("hbC").style.width = (ws[0] * 100).toFixed(1) + "%";
+  $("hbS").style.width = (ws[1] * 100).toFixed(1) + "%";
+  $("hbA").style.width = (ws[2] * 100).toFixed(1) + "%";
+  $("hbD").style.width = (ws[3] * 100).toFixed(1) + "%";
 
   renderAudit(!!forceAudit);
 }
 
-// ---------- Unified Crosshair & Tooltip (shows exact raw unsmoothed head weights)
+// ---------- Unified Crosshair & Tooltip
 const tip = $("tip");
 function setHover(s, clientX, clientY) {
   if (s == null || s < START || s >= N) {
@@ -1213,7 +1402,7 @@ function setHover(s, clientX, clientY) {
     `<div class="tip-row"><span class="tip-k">MM saved vs frozen</span><span style="color:${mmv >= 0 ? css("--triage") : css("--defensive-ink")}">${signed(mmv, 1)} bps</span></div>` +
     `<div class="tip-row"><span class="tip-k">Cal / raw surprise</span><span>${fmt(S.surprise[s], 3)} / ${fmt(S.raw_surprise[s], 3)}</span></div>`;
   tip.style.display = "block";
-  const tw = tip.offsetWidth || 210, th = tip.offsetHeight || 125;
+  const tw = tip.offsetWidth || 215, th = tip.offsetHeight || 125;
   const left = (clientX + 16 + tw > window.innerWidth) ? (clientX - tw - 12) : (clientX + 16);
   const top = (clientY + 12 + th > window.innerHeight) ? (clientY - th - 12) : (clientY + 12);
   tip.style.left = left + "px";

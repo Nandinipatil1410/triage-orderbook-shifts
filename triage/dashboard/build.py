@@ -504,21 +504,22 @@ def build_synth_v4(
 
 
 def _render_index(items: list[dict]) -> str:
-    """Render Quiet Editorial Quant cover page (Light default + Quiet Slate Dark toggle)."""
+    """Render bespoke Quiet Editorial Quant cover page (Obsidian masthead + Warm Alabaster paper)."""
     by_id = {d["id"]: d for d in items}
     spot1 = by_id.get("real_cpi_2026-12-10_fresh", items[0])
     spot2 = by_id.get("unseen_invert", by_id.get("concept_invert", items[-1]))
 
     primary_items = [d for d in items if d.get("is_primary", True)]
     stress_items = [d for d in items if not d.get("is_primary", True)]
+    max_mm_prim = max([abs(d["summary"]["mm_saved_vs_fr"]) for d in primary_items] + [1.0])
 
-    def fmt_rows(subset: list[dict]) -> str:
+    def fmt_rows(subset: list[dict], scale_mm: float) -> str:
         out = []
         for d in subset:
             sm = d["summary"]
             if d["is_real"]:
-                c10 = f'<span class="{"pos" if sm["v4_10m_vs_fr"] <= 0 else "neg"}">{sm["v4_10m_vs_fr"]:+.4f}</span> <span class="dim">vs frozen</span>'
-                c60 = f'<span class="{"pos" if sm["v4_60m_vs_fr"] <= 0 else "neg"}">{sm["v4_60m_vs_fr"]:+.4f}</span> <span class="dim">vs frozen</span>'
+                c10 = f'<span class="{"pos" if sm["v4_10m_vs_fr"] <= 0 else "neg"}">{sm["v4_10m_vs_fr"]:+.4f}</span> <span class="dim">vs fr</span>'
+                c60 = f'<span class="{"pos" if sm["v4_60m_vs_fr"] <= 0 else "neg"}">{sm["v4_60m_vs_fr"]:+.4f}</span> <span class="dim">vs fr</span>'
             else:
                 red10 = (1.0 - sm["v4_ex10"] / sm["fr_ex10"]) * 100.0 if sm["fr_ex10"] > 1e-6 else 0.0
                 red60 = (1.0 - sm["v4_ex60"] / sm["fr_ex60"]) * 100.0 if sm["fr_ex60"] > 1e-6 else 0.0
@@ -526,8 +527,17 @@ def _render_index(items: list[dict]) -> str:
                 c60 = f'<span class="pos">{sm["v4_ex60"]:+.4f}</span> <span class="dim">({-red60:+.0f}%)</span>'
             mm_v = sm["mm_saved_vs_fr"]
             mm_cls = "pos" if mm_v >= 0 else "neg"
-            mm_txt = f'<span class="{mm_cls}">{mm_v:+.1f} bps</span>'
-            up_txt = f'{sm["mm_uptime"] * 100:.1f}%'
+            bar_w = min(100, int(round(abs(mm_v) / max(scale_mm, 1.0) * 100)))
+            bar_col = "var(--triage)" if mm_v >= 0 else "var(--defensive)"
+            mm_txt = (
+                f'<div class="bar-cell"><span class="{mm_cls}">{mm_v:+.1f} bps</span>'
+                f'<span class="mbar"><i style="width:{bar_w}%;background:{bar_col}"></i></span></div>'
+            )
+            up_pct = sm["mm_uptime"] * 100.0
+            up_txt = (
+                f'<div class="bar-cell"><span class="muted">{up_pct:4.1f}%</span>'
+                f'<span class="mbar sm"><i style="width:{min(100, int(round(up_pct)))}%;background:var(--calm)"></i></span></div>'
+            )
             out.append(
                 f'<tr>'
                 f'<td class="ep-name"><a href="{d["id"]}.html">{d["short_title"]}</a></td>'
@@ -535,8 +545,8 @@ def _render_index(items: list[dict]) -> str:
                 f'<td class="mono">{c10}</td>'
                 f'<td class="mono">{c60}</td>'
                 f'<td class="mono">{mm_txt}</td>'
-                f'<td class="mono muted">{up_txt}</td>'
-                f'<td style="text-align:right"><a class="row-link" href="{d["id"]}.html">Open replay -&gt;</a></td>'
+                f'<td class="mono">{up_txt}</td>'
+                f'<td style="text-align:right"><a class="row-link" href="{d["id"]}.html">Open -&gt;</a></td>'
                 f'</tr>'
             )
         return "\n".join(out)
@@ -545,6 +555,7 @@ def _render_index(items: list[dict]) -> str:
     s2 = spot2["summary"]
     s2_red10 = (1.0 - s2["v4_ex10"] / s2["fr_ex10"]) * 100.0 if s2.get("fr_ex10", 0) > 1e-6 else 0.0
     s2_red60 = (1.0 - s2["v4_ex60"] / s2["fr_ex60"]) * 100.0 if s2.get("fr_ex60", 0) > 1e-6 else 0.0
+    max_mm_str = max([abs(d["summary"]["mm_saved_vs_fr"]) for d in stress_items] + [1.0])
 
     return f"""<!doctype html>
 <html lang="en" data-theme="light">
@@ -554,113 +565,184 @@ def _render_index(items: list[dict]) -> str:
 <title>TRIAGE · Order Book Forecasting Under Regime Shifts</title>
 <style>
 :root, [data-theme="light"] {{
-  --bg: #F8FAFC;
+  --bg: #F5F3EE;
   --surface: #FFFFFF;
-  --surface-subtle: #F1F5F9;
-  --border: #E2E8F0;
-  --border-strong: #CBD5E1;
+  --surface-subtle: #F7F6F2;
+  --masthead: #0F172A;
+  --masthead-text: #F8FAFC;
+  --masthead-muted: #94A3B8;
+  --border: #E5E1D8;
+  --border-strong: #CEC8BC;
   --text: #0F172A;
-  --muted: #64748B;
+  --muted: #5B6576;
   --dim: #94A3B8;
   --triage: #0F766E;
+  --calm: #3B82F6;
+  --stressed: #D97706;
   --defensive: #BE123C;
   --ink-btn: #0F172A;
   --ink-btn-fg: #FFFFFF;
+  --bar-track: #ECE8DF;
 }}
 [data-theme="dark"] {{
-  --bg: #0F1419;
-  --surface: #151B23;
-  --surface-subtle: #1C232E;
-  --border: #262E3A;
-  --border-strong: #343F4F;
+  --bg: #0C1017;
+  --surface: #131924;
+  --surface-subtle: #18202D;
+  --masthead: #080B10;
+  --masthead-text: #E6EDF3;
+  --masthead-muted: #8B949E;
+  --border: #232C3B;
+  --border-strong: #323E52;
   --text: #E6EDF3;
   --muted: #8B949E;
-  --dim: #6E7681;
+  --dim: #636E7B;
   --triage: #2DD4BF;
+  --calm: #60A5FA;
+  --stressed: #F59E0B;
   --defensive: #FB7185;
   --ink-btn: #E6EDF3;
-  --ink-btn-fg: #0F1419;
+  --ink-btn-fg: #0C1017;
+  --bar-track: #1F2837;
 }}
 * {{ box-sizing: border-box; }}
 body {{
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, sans-serif;
   -webkit-font-smoothing: antialiased;
 }}
+.serif {{
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}}
 .mono {{
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-family: "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }}
+
+/* Editorial Obsidian Masthead */
 .topbar {{
   height: 52px;
-  padding: 0 28px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  background: var(--masthead);
+  color: var(--masthead-text);
+  border-top: 2px solid #0D9488;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }}
-.brand {{ font-weight: 700; font-size: 14.5px; letter-spacing: 0.02em; }}
-.top-right {{ display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: var(--muted); }}
+.brand {{
+  font-weight: 700;
+  font-size: 16.5px;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}}
+.brand-mark {{
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: #14B8A6;
+  display: inline-block;
+}}
+.top-right {{ display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: var(--masthead-muted); }}
 .theme-btn {{
-  background: transparent;
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 4px;
   padding: 4px 10px;
-  color: var(--text);
+  color: var(--masthead-text);
   font: 12px/1.2 inherit;
   cursor: pointer;
 }}
-.theme-btn:hover {{ background: var(--surface-subtle); }}
+.theme-btn:hover {{ background: rgba(255, 255, 255, 0.14); }}
 
 .wrap {{
-  max-width: 1120px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 32px 28px 48px;
+  padding: 34px 32px 52px;
 }}
 
-/* Clean Editorial Header */
-.hero {{ margin-bottom: 24px; }}
+/* Editorial Masthead Hero */
+.hero {{
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}}
+.eyebrow {{
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--triage);
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+}}
 .hero h1 {{
-  margin: 0 0 6px;
-  font-size: 24px;
+  margin: 0 0 8px;
+  font-size: 31px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  line-height: 1.15;
 }}
 .hero p {{
   margin: 0;
   color: var(--muted);
   font-size: 14px;
-  max-width: 720px;
+  max-width: 680px;
 }}
+
+/* Sleek 4-Step Architecture Flow Strip */
+.arch-strip {{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 26px;
+}}
+.arch-step {{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 10px 13px;
+}}
+.arch-num {{
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--triage);
+  margin-bottom: 2px;
+}}
+.arch-name {{ font-size: 12.5px; font-weight: 650; color: var(--text); }}
+.arch-desc {{ font-size: 11.5px; color: var(--muted); margin-top: 2px; }}
 
 /* 4 Borderless Inline Headline Stats */
 .headlines {{
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 18px 0;
-  margin-bottom: 28px;
-  border-top: 1px solid var(--border);
+  padding: 20px 0;
+  margin-bottom: 30px;
+  border-top: 1px solid var(--border-strong);
   border-bottom: 1px solid var(--border);
 }}
 .hl {{
-  padding: 0 20px;
+  padding: 0 22px;
   border-right: 1px solid var(--border);
 }}
 .hl:first-child {{ padding-left: 0; }}
 .hl:last-child {{ border-right: 0; padding-right: 0; }}
 .hl-val {{
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
   color: var(--text);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }}
+.hl-val.accent {{ color: var(--triage); }}
 .hl-lbl {{
-  margin-top: 2px;
+  margin-top: 5px;
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text);
 }}
 .hl-sub {{
@@ -669,51 +751,71 @@ body {{
   color: var(--muted);
 }}
 
-/* Section Heading (Sentence Case) */
+/* Section Heading */
 .sec-title {{
-  font-size: 14px;
-  font-weight: 650;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--text);
   margin: 0 0 12px;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
 }}
 .sec-sub {{ font-size: 12px; font-weight: 400; color: var(--muted); }}
 
-/* Featured 2-Minute Demo Pair */
+/* Featured 2-Minute Live Demo Pair */
 .demo-grid {{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 32px;
+  gap: 18px;
+  margin-bottom: 34px;
 }}
 .demo-card {{
   background: var(--surface);
   border: 1px solid var(--border);
+  border-top: 2px solid var(--triage);
   border-radius: 6px;
-  padding: 20px 22px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 16px;
+  transition: border-color 140ms ease;
+}}
+.demo-card.alt {{ border-top-color: var(--calm); }}
+.demo-card:hover {{ border-color: var(--border-strong); border-top-color: var(--triage); }}
+.demo-card.alt:hover {{ border-top-color: var(--calm); }}
+.demo-top {{
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}}
+.demo-idx {{
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--border-strong);
+  line-height: 1;
 }}
 .demo-kicker {{
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--triage);
   margin-bottom: 4px;
 }}
+.demo-card.alt .demo-kicker {{ color: var(--calm); }}
 .demo-card h2 {{
-  margin: 0 0 6px;
-  font-size: 16px;
-  font-weight: 650;
+  margin: 0 0 7px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }}
 .demo-card p {{
   margin: 0;
   font-size: 13px;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.55;
 }}
 .mini-stats {{
   display: grid;
@@ -723,7 +825,7 @@ body {{
   border-top: 1px solid var(--border);
 }}
 .ms-lbl {{ font-size: 11px; color: var(--muted); }}
-.ms-val {{ font-size: 14px; font-weight: 650; margin-top: 2px; }}
+.ms-val {{ font-size: 14.5px; font-weight: 700; margin-top: 2px; }}
 .demo-foot {{
   display: flex;
   align-items: center;
@@ -733,17 +835,19 @@ body {{
 .cta {{
   display: inline-flex;
   align-items: center;
-  padding: 7px 14px;
+  gap: 6px;
+  padding: 7px 15px;
   border-radius: 5px;
   background: var(--ink-btn);
   color: var(--ink-btn-fg);
   font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
+  transition: opacity 120ms ease;
 }}
-.cta:hover {{ opacity: 0.88; }}
+.cta:hover {{ opacity: 0.86; }}
 
-/* Clean Editorial Table */
+/* Editorial Comparison Table with Inline Mini-Bars */
 .tbl-card {{
   background: var(--surface);
   border: 1px solid var(--border);
@@ -762,6 +866,7 @@ th {{
   font-size: 11.5px;
   font-weight: 600;
   color: var(--muted);
+  background: var(--surface-subtle);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }}
@@ -774,7 +879,7 @@ tr:last-child td {{ border-bottom: 0; }}
 tbody tr:hover {{ background: var(--surface-subtle); }}
 .ep-name a {{
   color: var(--text);
-  font-weight: 550;
+  font-weight: 600;
   text-decoration: none;
 }}
 .ep-name a:hover {{ color: var(--triage); }}
@@ -785,12 +890,27 @@ tbody tr:hover {{ background: var(--surface-subtle); }}
   text-decoration: none;
 }}
 .row-link:hover {{ text-decoration: underline; }}
-.pos {{ color: var(--triage); font-weight: 600; }}
-.neg {{ color: var(--defensive); font-weight: 600; }}
+.pos {{ color: var(--triage); font-weight: 650; }}
+.neg {{ color: var(--defensive); font-weight: 650; }}
 .muted {{ color: var(--muted); }}
 .dim {{ color: var(--dim); font-size: 11.5px; }}
 
-/* Collapsible Stress Tests */
+.bar-cell {{
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}}
+.mbar {{
+  width: 78px;
+  height: 3px;
+  background: var(--bar-track);
+  border-radius: 2px;
+  overflow: hidden;
+  display: block;
+}}
+.mbar.sm {{ width: 52px; }}
+.mbar i {{ display: block; height: 100%; border-radius: 2px; }}
+
 details.stress {{
   background: var(--surface);
   border: 1px solid var(--border);
@@ -820,8 +940,8 @@ footer {{
   gap: 8px;
 }}
 
-@media (max-width: 860px) {{
-  .headlines, .demo-grid {{ grid-template-columns: 1fr; }}
+@media (max-width: 900px) {{
+  .headlines, .demo-grid, .arch-strip {{ grid-template-columns: 1fr; }}
   .hl {{ border-right: 0; border-bottom: 1px solid var(--border); padding: 12px 0; }}
   .hl:last-child {{ border-bottom: 0; }}
 }}
@@ -829,22 +949,48 @@ footer {{
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">TRIAGE</div>
+  <div class="brand serif"><span class="brand-mark"></span>TRIAGE</div>
   <div class="top-right">
-    <span>Team Anvesha · Perceptron Finals 2026</span>
+    <span>Team Anvesha · Perceptron Hackathon Finals 2026</span>
     <button class="theme-btn" id="themeBtn" title="Toggle Dark / Light theme (L)">Dark</button>
   </div>
 </header>
 
 <main class="wrap">
   <section class="hero">
-    <h1>Order book forecasting under regime shifts</h1>
-    <p>Interactive offline replay of TRIAGE v4: a 4-head Fixed-Share Online Hedge paired with an anti-anesthesia tiered slow path (L1+ recalibration, L2 leaf refit, L3 full retrain) behind a fair shadow gate.</p>
+    <div>
+      <div class="eyebrow mono">Theme 3 · Problem 4 · Binance &amp; Bybit BTCUSDT Perpetuals</div>
+      <h1 class="serif">Order book forecasting under regime shifts</h1>
+      <p>Interactive offline replay of TRIAGE v4: a 4-head Fixed-Share Online Hedge paired with an anti-anesthesia tiered slow path (L1+ recalibration, L2 leaf refit, L3 full retrain) behind a fair shadow gate.</p>
+    </div>
+  </section>
+
+  <section class="arch-strip">
+    <div class="arch-step">
+      <div class="arch-num mono">01 · Fast feed</div>
+      <div class="arch-name">Two-tier L2 order book</div>
+      <div class="arch-desc">100 ms top-10 microstructure features · 0 mismatches</div>
+    </div>
+    <div class="arch-step">
+      <div class="arch-num mono">02 · Fast path (&lt;2 ms)</div>
+      <div class="arch-name">4-Head Fixed-Share Hedge</div>
+      <div class="arch-desc">Calm / Stressed / Adapted / Defensive updated every 1 s</div>
+    </div>
+    <div class="arch-step">
+      <div class="arch-num mono">03 · Diagnostics</div>
+      <div class="arch-name">Anti-anesthesia checks</div>
+      <div class="arch-desc">Raw + calibrated surprise, skill floor, 5-family KS</div>
+    </div>
+    <div class="arch-step">
+      <div class="arch-num mono">04 · Slow path</div>
+      <div class="arch-name">Fair shadow gate</div>
+      <div class="arch-desc">Tiered L1+ / L2 / L3 promotion with recall protection</div>
+    </div>
   </section>
 
   <section class="headlines">
     <div class="hl">
-      <div class="hl-val mono">11 / 11</div>
+      <div class="hl-val mono accent">11 / 11</div>
       <div class="hl-lbl">Real macro shocks won</div>
       <div class="hl-sub">Binance &amp; Bybit, incl. fresh 1d, 8d, 9d champions</div>
     </div>
@@ -866,14 +1012,17 @@ footer {{
   </section>
 
   <div class="sec-title">
-    <span>Featured 2-minute live demo pair</span>
-    <span class="sec-sub">Proves double dissociation: fast transient protection + novel concept relearning</span>
+    <span class="serif" style="font-size:17px">Featured 2-minute live demo pair</span>
+    <span class="sec-sub">Double dissociation: fast transient shock protection + novel structural shift relearning</span>
   </div>
   <section class="demo-grid">
     <article class="demo-card">
       <div>
-        <div class="demo-kicker">Demo 1 · Real macro shock</div>
-        <h2>{spot1["short_title"]}</h2>
+        <div class="demo-top">
+          <div class="demo-kicker">Demo 1 · Real macro shock</div>
+          <span class="demo-idx serif">01</span>
+        </div>
+        <h2 class="serif">{spot1["short_title"]}</h2>
         <p>Fixed-Share Hedge rotates to the pre-event Stressed head seconds after the 13:30 UTC CPI release, cutting first-10m error and avoiding toxic fills while scheduled retraining and ARF degrade.</p>
       </div>
       <div class="mini-stats mono">
@@ -896,10 +1045,13 @@ footer {{
       </div>
     </article>
 
-    <article class="demo-card">
+    <article class="demo-card alt">
       <div>
-        <div class="demo-kicker">Demo 2 · Novel structural shift</div>
-        <h2>{spot2["short_title"]}</h2>
+        <div class="demo-top">
+          <div class="demo-kicker">Demo 2 · Novel structural shift</div>
+          <span class="demo-idx serif">02</span>
+        </div>
+        <h2 class="serif">{spot2["short_title"]}</h2>
         <p>The Defensive prior head shields the first 10 minutes while raw-surprise anti-anesthesia escalates through the fair shadow gate to L2/L3, lifting passive MM efficiency from 0.70x to 1.42x.</p>
       </div>
       <div class="mini-stats mono">
@@ -924,7 +1076,7 @@ footer {{
   </section>
 
   <div class="sec-title">
-    <span>Primary evaluations</span>
+    <span class="serif" style="font-size:17px">Primary evaluations</span>
     <span class="sec-sub">Fresh champions &amp; controlled shifts (7 episodes)</span>
   </div>
   <div class="tbl-card">
@@ -941,7 +1093,7 @@ footer {{
         </tr>
       </thead>
       <tbody>
-        {fmt_rows(primary_items)}
+        {fmt_rows(primary_items, max_mm_prim)}
       </tbody>
     </table>
   </div>
@@ -962,7 +1114,7 @@ footer {{
           </tr>
         </thead>
         <tbody>
-          {fmt_rows(stress_items)}
+          {fmt_rows(stress_items, max_mm_str)}
         </tbody>
       </table>
     </div>
