@@ -124,3 +124,13 @@ def calibrate(day: str, booster: lgb.Booster, cfg: dict, source: str = "tardis")
     tau_raw = SurpriseMonitor.calibrate_baseline(ll, w) + eff
     prior = np.bincount(xy(tr)[1], minlength=3) / len(tr)
     return thr, tau_s, tau_raw, prior, ks.calib_windows
+
+
+def calibrate_prior_tau(day: str, booster: lgb.Booster, cfg: dict, source: str = "tardis") -> float:
+    """Calibrate PriorMonitor TV threshold on the champion's validation block."""
+    from triage.checks import PriorMonitor
+    _, va, _ = _blocks(day, cfg, source)
+    Xv, yv = xy(va)
+    Pv = booster.predict(Xv)
+    w = cfg["adapt"]["surprise"]["window_s"] * 10
+    return PriorMonitor.calibrate_threshold(Pv, yv, window_rows=w)

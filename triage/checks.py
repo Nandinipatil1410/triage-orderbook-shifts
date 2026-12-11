@@ -142,3 +142,59 @@ class SurpriseMonitor:
         """Low-trust flag = the confirmed "model wrong" state. (A raw EWMA > tau flag was
         tried first and fired 15-38% of calm pre-shift time on development episodes.)"""
         return self.model_wrong()
+
+
+class PriorMonitor:
+    """Rolling Total Variation distance between mean predicted probabilities and realized
+    class frequencies: TV = 0.5 * sum_k |mean(p_k) - mean(1[y == k])|.
+
+    Catches prior / class-mix shifts (e.g. a jump in the "flat" share) where actual log
+    loss drops so upward-only surprise ADWIN stays silent.
+    """
+
+    def __init__(self, threshold: float, window_s: int = 180, consecutive: int = 2):
+        self.threshold = threshold
+        self.window_s = window_s
+        self.consecutive = consecutive
+        self.p_hist: deque = deque(maxlen=window_s)
+        self.y_hist: deque = deque(maxlen=window_s)
+        self.streak = 0
+
+    @staticmethod
+    def calibrate_threshold(P_val: np.ndarray, y_val: np.ndarray, window_rows: int = 1800,
+                            step_rows: int = 600, quantile: float = 0.99, margin: float = 0.03) -> float:
+        """Threshold = validation quantile of rolling 3-min TV + minimum effect margin."""
+        n = len(y_val)
+        y_oh = np.eye(3, dtype=np.float64)[y_val.astype(int)]
+        tvs = []
+        for s in range(0, n - window_rows + 1, step_rows):
+            pm = P_val[s:s + window_rows].mean(0)
+            ym = y_oh[s:s + window_rows].mean(0)
+            tvs.append(0.5 * float(np.abs(pm - ym).sum()))
+        if not tvs:
+            return 0.15
+        return float(np.quantile(tvs, quantile)) + margin
+
+    def update(self, p_mean_sec: np.ndarray, y_freq_sec: np.ndarray) -> None:
+        self.p_hist.append(np.asarray(p_mean_sec, dtype=np.float64))
+        self.y_hist.append(np.asarray(y_freq_sec, dtype=np.float64))
+
+    @property
+    def tv(self) -> float:
+        if len(self.p_hist) < self.window_s:
+            return 0.0
+        pm = np.mean(self.p_hist, axis=0)
+        ym = np.mean(self.y_hist, axis=0)
+        return 0.5 * float(np.abs(pm - ym).sum())
+
+    def evaluate(self) -> tuple[bool, float]:
+        if len(self.p_hist) < self.window_s:
+            return False, 0.0
+        v = self.tv
+        self.streak = self.streak + 1 if v > self.threshold else 0
+        return self.streak >= self.consecutive, v
+
+    def reset_after_fix(self) -> None:
+        self.p_hist.clear()
+        self.y_hist.clear()
+        self.streak = 0

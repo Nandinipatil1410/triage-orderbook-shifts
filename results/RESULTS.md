@@ -41,22 +41,25 @@ compared with a "fresh" LightGBM trained on that day's own first 60%.
   experiments are not limited to synthetic injections. Figure: `results/figures/pilot_frozen_vs_fresh.png`.
 
 ## 4. Timing (`python -m triage.experiments.latency` → `results/latency.json`, 1 CPU thread)
-| operation | measured | proposal target |
-|---|---|---|
-| one LightGBM prediction (model only) | p50 0.08 ms, **p99 0.20 ms** | p99 ≤ 2 ms ✓ |
-| **whole fast path** on recorded live data: JSON parse + book update + top-10 + 20 streaming features + LightGBM probabilities (see below) | p50 **0.36 ms**, p99 **2.02 ms**, p99.9 3.30 ms | p99 ≤ 2 ms: **at the limit (✗ by 0.02 ms)** |
-| one logistic prediction (sklearn) | p50 0.38 ms, p99 0.77 ms | – |
-| L1 temperature fit, 10 min of data | **8.9 ms** p50 | "under 1 ms" ✗ (slow path, not blocking; can be made faster) |
-| L2 leaf refit (decay 0.9), 10 / 30 min | 0.14 s / 0.41 s | "seconds" ✓ |
-| L3 full retrain on 2 h | 2.7 s | "minutes" ✓ (faster) |
+| operation | measured (2026-11-24 baseline) | measured (2026-12-11 optimised) | proposal target |
+|---|---|---|---|
+| one LightGBM prediction (model only) | p50 0.08 ms, p99 0.20 ms | p50 0.07 ms, **p99 0.22 ms** | p99 <= 2 ms ✓ |
+| **whole fast path** on recorded live data: JSON parse + book update + top-10 + 20 streaming features + LightGBM probabilities | p50 0.36 ms, p99 2.02 ms, p99.9 3.30 ms | p50 **0.26 ms**, **p99 1.27 ms**, p99.9 2.09 ms | p99 <= 2 ms **✓** |
+| one logistic prediction (sklearn) | p50 0.38 ms, p99 0.77 ms | p50 0.32 ms, p99 0.69 ms | – |
+| L1 temperature fit, 10 min (6,000 rows) | 8.9 ms p50 (scipy) | **0.96 ms p50** (Newton-Raphson) | "under 1 ms" **✓** |
+| L1+ affine fit (T + class bias), 10 min | – | **1.74 ms p50** (3x3 Newton) | slow path ✓ |
+| L2 leaf refit (decay 0.9), 10 / 30 min | 0.14 s / 0.41 s | **0.11 s / 0.30 s** | "seconds" ✓ |
+| L3 full retrain on 2 h (1 thread) | 2.7 s | **1.87 s** | "minutes" ✓ |
 
-Fast path (`python -m triage.experiments.latency_fastpath` → `results/latency_fastpath.json`, 2026-11-24):
-replays the recorded hour `20261124T074619Z_p0001` (08:00–09:00 UTC, 34,836 depth messages) message by message,
-with the live recorder running on the same laptop. Split: book parse + update p50 0.16 / p99 1.62 ms;
-top-10 + features + prediction p50 0.19 / p99 0.53 ms. The tail comes from large update messages (p99 1,059
-price levels, max 2,570; JSON parse alone p99 0.27 ms). Mitigation if needed: keep only levels near the
-mid-price in the book (not done). Streaming features (`triage/stream_features.py`) equal the batch features
-used in training (`tests/test_stream_features.py`, 12,000 rows across a gap, tolerance 1e-6).
+Fast path (`python -m triage.experiments.latency_fastpath` → `results/latency_fastpath.json`, updated 2026-12-11):
+replays the same recorded hour `20261124T074619Z_p0001` (08:00–09:00 UTC, 34,836 depth messages) message by message.
+Replacing the full-book `SortedDict` with an exact two-tier `OrderBook` (`triage/book.py`: O(1) dicts for all price
+levels plus a tiny +/-20 bps sorted hot zone around the touch that auto-recenters with zero approximation) cut book
+parse + update to p50 0.11 / p99 1.03 ms and top-10 + features + prediction to p50 0.14 / p99 0.32 ms, bringing the
+whole fast path to **p99 1.27 ms** with **0 / 34,836 top-10 mismatches** vs the legacy full `SortedDict`.
+Replacing `scipy.optimize.minimize_scalar` with exact 1D damped Newton-Raphson in `fit_temperature` cut L1 calibration
+from 8.9 ms to **0.96 ms p50** (same optimum T = 0.885). Streaming features (`triage/stream_features.py`) equal the
+batch features used in training (`tests/test_stream_features.py`, 12,000 rows across a gap, tolerance 1e-6).
 
 ## 5. Checks, fixes and gate on injected shifts — DEVELOPMENT episodes (2026-11-24)
 `python -m triage.experiments.injected` → `results/injected/summary.csv` (+ per-second series and event logs).
@@ -314,3 +317,108 @@ Note on ADWIN (11 Dec): Windows Smart App Control began blocking river's compile
 Re-running section 8 and the section 5 injected episodes with it reproduced every saved number exactly
 (64 files, every per-second value and event); `tests/test_adwin.py` checks it against river's own examples.
 river is no longer a dependency.
+
+Live recording total (`python -m triage.inspect_raw`, 11 Dec): 13 sessions, 62 parts, **45.2 h of valid book**
+(55.4 h spanned, 1.52 GB; ~43.5 unique hours due to a 1.7 h two-session overlap on 10 Dec), **0 sequence gaps**.
+
+## 10. Selective prediction & abstention (2026-12-11)
+
+`python -m triage.experiments.selective` → `results/selective/summary.csv`, `curves.json`; figure
+`results/figures/selective_risk_coverage.png`. Evaluates causal abstention across the 3 injected dev episodes and all
+6 real Binance events, measuring selective log loss across coverages 100% down to 20% (summarised by AURC, lower =
+better) and wrong-sign toxic directional rate (`yhat == up & y == down` or vice versa):
+
+| stream | Frozen 100% LL | Frozen 50% LL (entropy) | TRIAGE 50% LL (low-trust+ent) | Frozen AURC | TRIAGE AURC (comb) | TRIAGE AURC (vol_30s) |
+|---|---|---|---|---|---|---|
+| covariate_splice | 0.6130 | 0.5029 | **0.4651** | 0.5188 | **0.4796** | 0.4979 |
+| concept_invert | 0.3506 | 0.1702 | **0.1577** | 0.2057 | **0.1840** | 0.2218 |
+| prior_shift | 0.2323 | 0.1573 | **0.1561** | 0.1735 | **0.1695** | 0.1836 |
+| CPI 10 Nov | 0.9625 | 0.9274 | **0.8773** | 0.9341 | 0.8847 | **0.8681** |
+| CPI 10 Dec | 1.0650 | 1.0750 *(worse!)* | **1.0227** | 1.0728 | 1.0265 | **1.0179** |
+| FOMC 9 Dec | 1.1238 | 1.1473 *(worse!)* | **1.0901** | 1.1445 | 1.0889 | **1.0769** |
+| crash 3 Dec | 1.1163 | 1.1227 *(worse!)* | **1.0712** | 1.1214 | 1.0751 | **1.0631** |
+| crash 4 Dec | 1.1098 | 1.1289 *(worse!)* | **1.1001** | 1.1266 | 1.1022 | **1.0868** |
+| crash 5 Dec | 1.1123 | 1.1353 *(worse!)* | **1.0857** | 1.1338 | 1.0866 | **1.0796** |
+
+* **Abstention alone fails under real shocks (silent overconfidence):** On **5 of 6 real Binance shocks**, keeping
+  only the frozen model's 50% most confident (lowest-entropy) predictions actually makes log loss **worse** than
+  keeping all predictions (e.g., FOMC 1.124 → 1.147, crash 5 Dec 1.112 → 1.135).
+* **Adaptation + abstention wins on all 9 of 9 streams:** TRIAGE beats Frozen in AURC on every single stream. On
+  `concept_invert`, TRIAGE cuts toxic wrong-sign directional calls 3x (16.5% → 5.5%). On `covariate_splice`, abstaining
+  on the binary `low_trust` flag first reduces AURC further (0.4830 → 0.4796) and beats volatility gating (0.4979). On
+  the 6 real turbulent shocks, adding causal `vol_30s` gating on top of TRIAGE cuts AURC even further (1.063 to 1.087).
+
+## 11. Streaming / online baselines (2026-12-11)
+
+`python -m triage.experiments.online_compare` → `results/online_baselines/summary.csv`. Pure-Python + scikit-learn
+replacements for `river` ARF (blocked by Windows Smart App Control), built on our verified `triage/adwin.py`:
+* **OnlineSGDADWIN:** streaming logistic regression (`partial_fit` every second, `eta0=0.002`, `alpha=1e-3`) + ADWIN reset.
+* **AdaptiveForestADWIN:** ARF-style ensemble (Gomes et al., 2017): 10 feature-subsampled shallow trees (`max_depth=6`)
+  with Poisson(6) bagging and per-tree ADWIN warning (`delta=0.01`) / drift (`delta=0.002`) background-tree swaps.
+
+60-min log-loss difference vs oracle (injected) or vs frozen `lgbm_2026-11-01` (real Binance; negative = better):
+
+| stream | OnlineSGDADWIN | AdaptiveForestADWIN (swaps) | TRIAGE v2 (fixes) |
+|---|---|---|---|
+| covariate_splice *(vs oracle)* | +0.0711 | +0.0605 (47) | **+0.009** (3) |
+| concept_invert *(vs oracle)* | **+0.0182** | +0.0258 (61) | +0.032 (2) |
+| prior_shift *(vs oracle)* | **-0.0007** | +0.0594 (46) | +0.0007 (1) |
+| CPI 10 Nov *(vs frozen)* | +0.1058 | +0.0209 (38) | **-0.030** (2) |
+| CPI 10 Dec *(vs frozen)* | +0.2019 | -0.0242 (38) | **-0.027** (4) |
+| FOMC 9 Dec *(vs frozen)* | +0.2176 | -0.0341 (21) | **-0.038** (3) |
+| crash 3 Dec *(vs frozen)* | +0.2105 | -0.0248 (26) | **-0.037** (3) |
+| crash 4 Dec *(vs frozen)* | +0.1904 | **-0.0346** (28) | -0.015 (3) |
+| crash 5 Dec *(vs frozen)* | +0.2004 | -0.0199 (32) | **-0.025** (5) |
+
+* Continuous per-second linear SGD reacts fast on clean synthetic flips but degrades sharply (+0.11 to +0.22) on all 6
+  real noisy Binance shocks.
+* ARF-style per-tree ADWIN swapping reacts fast on `concept_invert` (+0.0694 in the first 10 min vs TRIAGE's +0.137)
+  and is competitive on crashes, but requires 21 to 61 tree swaps per hour and loses to TRIAGE on `covariate_splice`,
+  `prior_shift`, and **5 of 6 real Binance events** (including scoring worse than frozen on Nov 10 CPI).
+
+## 12. TRIAGE v3 validated strictly on brand-new unseen Binance data (2026-12-11, run once)
+
+`python -m triage.experiments.v3_unseen` → `results/v3_unseen/summary.csv`; figure
+`results/figures/v3_unseen_comparison.png`. Motivated directly by the Section 7 and Section 9 diagnoses, three opt-in
+extensions were added (`triage/adapt.py`, `triage/checks.py`, `triage/stream.py`) without altering v2 defaults:
+1. **Affine L1 (`fit_affine_l1`):** fits temperature `T` plus 3-class logit bias `b` in 1.7 ms so Level 1 can fix
+   class-prior shifts (scalar `T` alone cannot).
+2. **`PriorMonitor`:** tracks rolling 3-min Total Variation distance `0.5 * sum_k |mean(p_k) - realized_freq_k|`,
+   calibrated on the champion's validation block (99th pct + 0.03, 2 consecutive minutes), catching shifts toward
+   "flat" that upward-only surprise ADWIN misses.
+3. **Sustained-KS escalation:** repeated KS alarms within 30 min escalate L1 → L2 → L3 behind the 2-min shadow gate.
+
+Tested **once** on **4 completely unseen Binance streams** never used in development, Section 7, or Section 9:
+newly downloaded **Tardis `2026-12-01`** (3 shift episodes) plus unseen real **Binance `2026-11-21` 06:00 UTC**
+(5.33% hourly range, CryptoHFTData 4.0 h, 0 gaps, 0 missing trades):
+
+| unseen stream (metric) | frozen | scheduled (30m) | retrain on alarm | TRIAGE v2 | **TRIAGE v3** |
+|---|---|---|---|---|---|
+| splice `2026-11 -> 12` *(extra60 vs oracle)* | +0.0401 | +0.0539 | +0.0803 | +0.0253 | **+0.0201** (-50% vs frozen; 1 L1, 1 L2) |
+| invert `2026-12-01` *(extra60 vs oracle)* | +0.2520 | +0.1332 | +0.1027 | +0.2073 | **+0.0898** (-64% vs frozen; 2 L1, 2 L3) |
+| prior 3x `2026-12-01` *(extra60 vs oracle)* | +0.0599 | +0.0279 | +0.0340 | +0.0351 | **+0.0107** (-82% vs frozen; 2 L1+, 0 retrains) |
+| real shock `2026-11-21` *(60m vs frozen)* | 0.0000 | **-0.0515** | -0.0310 | -0.0286 | **-0.0497** `[-0.0587, -0.0404]` (7 L1+, 0 retrains) |
+
+* **TRIAGE v3 beat TRIAGE v2 on 4 of 4 unseen streams**, beat every baseline on all 3 unseen Tardis Dec 1 shifts, cut
+  prior-shift error by 82% with zero tree retrains, and matched scheduled retraining on the unseen real Nov 21 shock
+  (-0.0497 vs -0.0515) using only 1.7 ms affine L1 recalibrations.
+
+## 13. Second-exchange extra tests: Bybit Dec 9 FOMC & Dec 10 CPI (2026-12-11, run once)
+
+`python -m triage.bybit all 2026-12-09 2026-12-10 --delete-raw` (both 24.0 h, 0 gaps, 0 crossed bins) then
+`python -m triage.experiments.real_event_bybit_dec` → `results/bybit/dec_events/summary.csv`. Tests both a 30/31-day-old
+Bybit champion (`2026-11-09`, matching Binance champion age in Section 9) and a 1-day-old champion (`2026-12-09`,
+matching Section 8):
+
+60-min log-loss change vs never-updated model (bold = 95% CI excludes 0):
+
+| Bybit event (champion age) | scheduled (30m) | retrain on alarm | TRIAGE v2 | **TRIAGE v3** |
+|---|---|---|---|---|
+| FOMC 9 Dec *(30 d old)* | **-0.0281** [-0.046, -0.013] | **-0.0450** [-0.056, -0.035] | **-0.0087** [-0.013, -0.005] | **-0.0444** [-0.053, -0.036] *(10m -0.018, best)* |
+| CPI 10 Dec *(31 d old)* | -0.0059 [-0.026, +0.011] | -0.0007 [-0.016, +0.015] | -0.0024 [-0.005, +0.000] | **-0.0179** [-0.030, -0.008] *(only sig. win)* |
+| CPI 10 Dec *(1 d old)* | **+0.0217** [+0.013, +0.029] | **+0.0219** [+0.015, +0.029] | **0.0000** *(1 rej.)* | **0.0000** *(1 rej.)* |
+
+* This resolves the Section 8 vs Section 9 contrast: when the champion is **1 day old**, a transient CPI spike causes
+  blind retraining to hurt (+0.022), while TRIAGE's shadow gate rejects the bad candidate and does zero harm (0.000).
+  When the champion is **~1 month old**, TRIAGE v3 achieves the best or tied-best error on both Bybit FOMC (-0.0444)
+  and Bybit CPI (-0.0179, the only statistically significant improvement over frozen), with zero full retrains.

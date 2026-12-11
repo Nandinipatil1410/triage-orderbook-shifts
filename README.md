@@ -7,19 +7,19 @@ that checks *what changed* (inputs vs. model) before choosing the cheapest fix.
 **© 2026 Team Anvesha. All rights reserved.** This repository is public only so the competition
 judges can evaluate it. No licence is granted: do not copy, modify or reuse any part of it. See [LICENSE](LICENSE).
 
-## Status (2026-11-24)
+## Status (2026-12-11)
 
 | Component | State |
 |---|---|
-| Live recorder (diff-depth 100 ms + aggTrade, snapshot sync, gap checks, hourly parts, crash-safe) | **done**, laptop sessions since 2026-11-24 07:46 UTC |
-| Raw-data audit (`inspect_raw`), book check vs Binance top-10 | done |
-| Historical data (13 Tardis free days 2025-11-01 … 2026-11-01) | done |
-| Replay → 100 ms grid → 20 features → labels; streaming feature version for the live path | done |
-| Baselines (prior / logistic / LightGBM), frozen-vs-fresh pilot, latency incl. whole fast path | done |
-| Checks (KS, surprise + ADWIN), fixes L1–L3, shadow gate, stream simulator | done |
-| Development episodes + tuning; held-out evaluation of H1–H3 (28 episodes) | done (`results/RESULTS.md`) |
-| Replay dashboard | done (`results/dashboard/`) |
-| River ARF baseline, real CPI/FOMC episode (Dec 9–10), stretch goals | to do |
+| Live recorder (diff-depth 100 ms + aggTrade, snapshot sync, gap checks, hourly parts, crash-safe) | **done**, 45.2 h valid book across 13 sessions, 0 sequence gaps |
+| Raw-data audit (`inspect_raw`), book check vs Binance top-10 (30/30) & CryptoHFTData overlap (0 diffs) | **done** |
+| Historical data (14 Tardis free days 2025-11-01 … 2026-12-01 + CryptoHFTData Binance events + Bybit cross-exchange) | **done** |
+| Exact two-tier `OrderBook` + Newton L1 calibration; fast path **1.27 ms p99** (target <= 2 ms), L1 **0.96 ms p50** (target < 1 ms) | **done** |
+| Baselines (prior / logistic / LightGBM / OnlineSGDADWIN / AdaptiveForestADWIN), frozen-vs-fresh pilot | **done** |
+| Checks (KS, surprise + plain-Python ADWIN, PriorMonitor), fixes L1/L1+ affine/L2/L3, shadow gate, stream simulator | **done** |
+| Held-out evaluation of H1–H3 (28 episodes) + selective prediction / abstention analysis (9 streams) | **done** (`results/RESULTS.md`) |
+| Real Binance events (2 CPI, FOMC, 3-day Dec crash) + unseen TRIAGE v3 validation (Dec 1 + Nov 21) + Bybit Dec 9–10 | **done** (`results/RESULTS.md`) |
+| Self-contained replay dashboards (4 injected + 4 real Binance events) & finals figures | **done** (`results/dashboard/`, `results/figures/`) |
 
 ## Setup (Windows, Python 3.11)
 
@@ -76,13 +76,18 @@ Students did not accept our college email), so recording runs in laptop sessions
 
 ## Experiments
 ```powershell
-.\.venv\Scripts\python -m triage.experiments.baselines_pilot   # baselines + pilot -> results/
-.\.venv\Scripts\python -m triage.experiments.latency           # timings -> results/latency.json
-.\.venv\Scripts\python -m triage.experiments.injected          # shifts x policies -> results/injected/
-.\.venv\Scripts\python -m triage.experiments.latency_fastpath  # whole fast path on live data
-.\.venv\Scripts\python -m triage.experiments.tune_dev          # tuning comparison, development episodes only
-.\.venv\Scripts\python -m triage.experiments.heldout --workers 1   # held-out H1-H3 (protocol: docs/heldout_protocol.md)
-.\.venv\Scripts\python -m triage.experiments.figures           # -> results/figures/
+.\.venv\Scripts\python -m triage.experiments.baselines_pilot     # baselines + pilot -> results/
+.\.venv\Scripts\python -m triage.experiments.latency             # timings -> results/latency.json
+.\.venv\Scripts\python -m triage.experiments.injected            # shifts x policies -> results/injected/
+.\.venv\Scripts\python -m triage.experiments.latency_fastpath    # whole fast path on live data (two-tier book)
+.\.venv\Scripts\python -m triage.experiments.tune_dev            # tuning comparison, development episodes only
+.\.venv\Scripts\python -m triage.experiments.heldout --workers 1 # held-out H1-H3 (protocol: docs/heldout_protocol.md)
+.\.venv\Scripts\python -m triage.experiments.real_event_binance  # 6 real Binance events (CPI, FOMC, Dec crash)
+.\.venv\Scripts\python -m triage.experiments.selective           # selective prediction & abstention (low_trust + entropy)
+.\.venv\Scripts\python -m triage.experiments.online_compare      # OnlineSGDADWIN + AdaptiveForestADWIN streaming baselines
+.\.venv\Scripts\python -m triage.experiments.v3_unseen           # TRIAGE v3 strictly on unseen Dec 1 + Nov 21 data
+.\.venv\Scripts\python -m triage.experiments.real_event_bybit_dec # Bybit Dec 9 FOMC + Dec 10 CPI cross-exchange check
+.\.venv\Scripts\python -m triage.experiments.figures             # -> results/figures/
 ```
 Every number in `results/RESULTS.md` names the command and data window it came from. Run heavy experiments
 with one worker while the recorder is running (parallel runs grew the page file and stopped the recorder
@@ -92,16 +97,16 @@ on low disk once).
 ![TRIAGE replay of an injected covariate shift](results/figures/demo_covariate_splice.gif)
 
 ```powershell
-.\.venv\Scripts\python -m triage.dashboard.build             # -> results/dashboard/<episode>.html
-start results\dashboard\covariate_splice.html
+.\.venv\Scripts\python -m triage.dashboard.build             # -> results/dashboard/*.html (injected + real Binance events)
+start results\dashboard\index.html
 .\.venv\Scripts\python -m triage.experiments.demo_gif        # animated GIF of the same episode
 ```
-One self-contained HTML file per injected episode (no server or internet needed). It replays the stream
-second by second (play / pause, 10–120× speed, scrubber, jump to the shift) and shows: the model in use,
-the last action, both checks (KS input alarm and surprise vs τ), extra error of TRIAGE vs a never-updated
-model, the KS heat strip per feature, live up/flat/down probabilities, price, and a plain-English log of
-every alarm, candidate fix, gate decision and promotion. Built from `results/injected/` (run
-`triage.experiments.injected` first).
+One self-contained HTML file per episode (no server or internet needed), covering both the 4 injected shifts and 4 real
+Binance events (Dec 9 FOMC, Dec 10 CPI, Nov 10 CPI, Dec 3 crash). It replays the stream second by second (play / pause,
+10–120× speed, scrubber, jump to the shift/event) and shows: the model in use, the last action, both checks (KS input
+alarm and surprise vs τ), TRIAGE vs never-updated (and scheduled retraining on real events), the KS heat strip per
+feature, live up/flat/down probabilities, price, and a plain-English log of every alarm, candidate fix, gate decision
+and promotion.
 
 ## Event recording schedule (US Eastern = UTC−5 in December; IST = UTC+5:30)
 

@@ -134,16 +134,25 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 3) => v == null ? "–" : (+v).toFixed(d);
 const rel = s => { const x = s - T0, a = Math.abs(x); return (x < 0 ? "−" : "+") + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(Math.floor(a % 60)).padStart(2, "0"); };
-let cur = Math.max(START, T0 - 15 * 60), playing = false, speed = 60, mode = "extra";
+let cur = Math.max(START, T0 - 15 * 60), playing = false, speed = 60, mode = D.is_real ? "ll" : "extra";
 
 // ---------- header / nav
 $("sub").textContent = D.title + " · " + D.note;
 for (const e of D.nav) { const o = document.createElement("option"); o.value = e.id; o.textContent = e.title; o.selected = e.id === D.id; $("nav").appendChild(o); }
 $("nav").onchange = e => location.href = e.target.value + ".html";
 $("minF").textContent = D.min_features;
-$("foot").textContent = "Replay of a simulated stream built from Tardis.dev Binance BTCUSDT perpetual data (100 ms). " +
-  "The shift is injected at 00:00 with a known start time. Every prediction is made before its outcome is known; " +
-  "\"extra error\" compares with a model trained on held-out post-shift data (an evaluation reference, not available live).";
+if (D.is_real) {
+  $("mExtra").textContent = "vs frozen";
+  $("mExtra").classList.remove("on");
+  $("mLL").classList.add("on");
+  $("toShift").textContent = "Jump to event −2 min";
+  $("foot").textContent = "Replay of a real Binance BTCUSDT perpetual futures event (100 ms, CryptoHFTData verified identical to our live recorder). " +
+    "Every prediction is made before its outcome is known; no oracle exists on a real event, so TRIAGE is compared against the never-updated model and scheduled 30-min retraining.";
+} else {
+  $("foot").textContent = "Replay of a simulated stream built from Tardis.dev Binance BTCUSDT perpetual data (100 ms). " +
+    "The shift is injected at 00:00 with a known start time. Every prediction is made before its outcome is known; " +
+    "\"extra error\" compares with a model trained on held-out post-shift data (an evaluation reference, not available live).";
+}
 $("scrub").min = START; $("scrub").max = N - 1;
 
 // ---------- event list (condensed: alarms only at onset)
@@ -163,7 +172,7 @@ for (const e of D.events) {
   if (e.kind === "l3_budget_exhausted") txt = "L3 skipped: hourly compute cap reached";
   if (txt) evs.push({s: e.second, txt, kind: e.kind, e});
 }
-evs.push({s: T0, txt: "<b>Shift injected</b> (known start time, for evaluation)", kind: "shift"});
+evs.push({s: T0, txt: D.is_real ? "<b>Real event t0</b> (market shock / release)" : "<b>Shift injected</b> (known start time, for evaluation)", kind: "shift"});
 evs.sort((a, b) => a.s - b.s);
 
 // ---------- chart helpers
@@ -189,7 +198,7 @@ function path(f, y, arr, attrs, g) {
   return el("path", {d, fill: "none", "stroke-linejoin": "round", ...attrs}, g);
 }
 function clipFor(svg, id, f) { const defs = el("defs", {}, svg); const cp = el("clipPath", {id}, defs); return el("rect", {x: 0, y: 0, width: f.x(cur), height: f.H}, cp); }
-function shiftLine(g, f) { el("line", {x1: f.x(T0), x2: f.x(T0), y1: M.t, y2: f.H - M.b, stroke: css("--ink2"), "stroke-width": 1.2, "stroke-dasharray": "4 3"}, g); const t = el("text", {x: f.x(T0) + 4, y: M.t + 10}, g); t.textContent = "shift"; }
+function shiftLine(g, f) { el("line", {x1: f.x(T0), x2: f.x(T0), y1: M.t, y2: f.H - M.b, stroke: css("--ink2"), "stroke-width": 1.2, "stroke-dasharray": "4 3"}, g); const t = el("text", {x: f.x(T0) + 4, y: M.t + 10}, g); t.textContent = D.is_real ? "event" : "shift"; }
 function bands(g, f, arr, color, op) {
   let s0 = null;
   for (let s = START; s <= N; s++) { const on = s < N && arr[s] > 0.5; if (on && s0 == null) s0 = s; if (!on && s0 != null) { el("rect", {x: f.x(s0), y: M.t, width: Math.max(1, f.x(s) - f.x(s0)), height: f.H - M.t - M.b, fill: color, opacity: op}, g); s0 = null; } }
@@ -198,9 +207,13 @@ const charts = {};
 
 function drawA() {
   const svg = $("chartA"), f = frame(svg);
-  const ser = mode === "extra"
-    ? [["extra_f", "--frozen", 1.8, "never updated"], ["extra_t", "--triage", 2.4, "TRIAGE"]]
-    : [["ll_o", "--oracle", 1.4, "trained on post-shift data", "4 3"], ["ll_f", "--frozen", 1.8, "never updated"], ["ll_t", "--triage", 2.4, "TRIAGE"]];
+  const ser = D.is_real
+    ? (mode === "extra"
+        ? [["extra_f", "--frozen", 1.5, "scheduled − frozen", "4 3"], ["extra_t", "--triage", 2.4, "TRIAGE − frozen"]]
+        : [["ll_o", "--oracle", 1.6, "scheduled (30 min)", "4 3"], ["ll_f", "--frozen", 1.8, "never updated"], ["ll_t", "--triage", 2.4, "TRIAGE"]])
+    : (mode === "extra"
+        ? [["extra_f", "--frozen", 1.8, "never updated"], ["extra_t", "--triage", 2.4, "TRIAGE"]]
+        : [["ll_o", "--oracle", 1.4, "trained on post-shift data", "4 3"], ["ll_f", "--frozen", 1.8, "never updated"], ["ll_t", "--triage", 2.4, "TRIAGE"]]);
   let lo = Infinity, hi = -Infinity;
   for (const [k] of ser) for (let s = START; s < N; s++) { const v = S[k][s]; if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
   if (mode === "extra") lo = Math.min(lo, 0);
@@ -220,9 +233,13 @@ function drawA() {
     t.textContent = e.kind === "reject" ? "✕L" + e.e.level : "L" + e.e.level;
   });
   $("aLeg").innerHTML = ser.map(([k, c, , lab, dash]) => `<span><i style="background:var(${c})${dash ? ";opacity:.7" : ""}"></i>${lab}</span>`).join("") + `<span>▏L1/L2/L3 = fix applied, ✕ = rejected by the gate</span>`;
-  $("aCap").textContent = mode === "extra"
-    ? "Extra log loss vs a model trained on held-out post-shift data (5-min rolling). 0 = as good as a model that already knew the new regime."
-    : "Log loss, 2-min rolling. Lower is better. Both models see the same stream.";
+  $("aCap").textContent = D.is_real
+    ? (mode === "extra"
+        ? "Log-loss difference vs never-updated model (5-min rolling). Negative = better than frozen."
+        : "Log loss, 2-min rolling. Lower is better. All policies see the exact same live Binance stream.")
+    : (mode === "extra"
+        ? "Extra log loss vs a model trained on held-out post-shift data (5-min rolling). 0 = as good as a model that already knew the new regime."
+        : "Log loss, 2-min rolling. Lower is better. Both models see the same stream.");
   const cursor = el("line", {y1: M.t, y2: f.H - M.b, stroke: css("--ink"), "stroke-width": 1.6}, svg);
   charts.A = {svg, f, y, clip, cursor, keys: ser.map(s => [s[0], s[3]])};
 }
@@ -283,7 +300,9 @@ function drawPrice() {
   el("line", {x1: x(T0), x2: x(T0), y1: 0, y2: H - 6, stroke: css("--muted"), "stroke-dasharray": "3 3"}, svg);
   const cursor = el("circle", {r: 3.5, fill: css("--ink")}, svg);
   charts.P = {x, y: v => y(v), clip, cursor, pc};
-  $("priceCap").textContent = split ? "% change from the start of each day's segment (two different days are spliced at the shift)." : "% change from the start of the replay. Same day throughout; only the labels change after the shift.";
+  $("priceCap").textContent = D.is_real
+    ? "% change from the start of the replay (real Binance BTCUSDT perpetual mid-price)."
+    : (split ? "% change from the start of each day's segment (two different days are spliced at the shift)." : "% change from the start of the replay. Same day throughout; only the labels change after the shift.");
 }
 
 function drawPred() {

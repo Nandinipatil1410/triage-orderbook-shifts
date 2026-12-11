@@ -1,0 +1,2288 @@
+{
+ "covariate_splice": {
+  "stream": "covariate_splice",
+  "kind": "injected",
+  "frozen_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.6130064582634628,
+    "dir_rate": 0.9328888888888889,
+    "dir_acc": 0.16930681276798476,
+    "wrong_sign_rate": 0.04159718913768461,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.5646753366966542,
+    "dir_rate": 0.9161111111111111,
+    "dir_acc": 0.132315039417829,
+    "wrong_sign_rate": 0.03991055184960582,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.5231143203464411,
+    "dir_rate": 0.8881481481481481,
+    "dir_acc": 0.10920558798999166,
+    "wrong_sign_rate": 0.03966847372810676,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.5029299631050892,
+    "dir_rate": 0.8657777777777778,
+    "dir_acc": 0.10202772073921972,
+    "wrong_sign_rate": 0.0379235112936345,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.47569418061361946,
+    "dir_rate": 0.8322222222222222,
+    "dir_acc": 0.09495994659546061,
+    "wrong_sign_rate": 0.03496328437917223,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.40714116110080883,
+    "dir_rate": 0.6644444444444444,
+    "dir_acc": 0.08131270903010034,
+    "wrong_sign_rate": 0.027591973244147156,
+    "target_cov": 0.2
+   }
+  ],
+  "frozen_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.6130064582634628,
+    "dir_rate": 0.9328888888888889,
+    "dir_acc": 0.16930681276798476,
+    "wrong_sign_rate": 0.04159718913768461,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.5693574174205772,
+    "dir_rate": 0.9161111111111111,
+    "dir_acc": 0.13383110976349302,
+    "wrong_sign_rate": 0.041199211643420254,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.5352518008617346,
+    "dir_rate": 0.8881481481481481,
+    "dir_acc": 0.11525229357798165,
+    "wrong_sign_rate": 0.041128023352793995,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.5132661589471157,
+    "dir_rate": 0.8657777777777778,
+    "dir_acc": 0.10748203285420944,
+    "wrong_sign_rate": 0.04010523613963039,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.5005615713684952,
+    "dir_rate": 0.8322222222222222,
+    "dir_acc": 0.10572429906542057,
+    "wrong_sign_rate": 0.039135514018691586,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.45385811519774,
+    "dir_rate": 0.6644444444444444,
+    "dir_acc": 0.10848662207357859,
+    "wrong_sign_rate": 0.03867056856187291,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.5663634243450167,
+    "dir_rate": 0.9988888888888889,
+    "dir_acc": 0.16240266963292546,
+    "wrong_sign_rate": 0.03837597330367074,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.5248782535548546,
+    "dir_rate": 0.9986111111111111,
+    "dir_acc": 0.13118915159944367,
+    "wrong_sign_rate": 0.03765646731571627,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.48564539371387666,
+    "dir_rate": 0.9981481481481481,
+    "dir_acc": 0.1083951762523191,
+    "wrong_sign_rate": 0.036734693877551024,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.4651693509254031,
+    "dir_rate": 0.9977777777777778,
+    "dir_acc": 0.09732739420935412,
+    "wrong_sign_rate": 0.03641425389755011,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.44528517432031867,
+    "dir_rate": 0.9972222222222222,
+    "dir_acc": 0.0892757660167131,
+    "wrong_sign_rate": 0.03461002785515321,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.3866768511886743,
+    "dir_rate": 0.9944444444444445,
+    "dir_acc": 0.06829608938547486,
+    "wrong_sign_rate": 0.030167597765363128,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.5663634243450167,
+    "dir_rate": 0.9988888888888889,
+    "dir_acc": 0.16240266963292546,
+    "wrong_sign_rate": 0.03837597330367074,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.525276667098916,
+    "dir_rate": 0.9989236111111112,
+    "dir_acc": 0.14084604956724253,
+    "wrong_sign_rate": 0.03389064618165386,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.4826766652204256,
+    "dir_rate": 0.9985648148148148,
+    "dir_acc": 0.11071445129584126,
+    "wrong_sign_rate": 0.0351430293476749,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.4650622562518848,
+    "dir_rate": 0.9982777777777778,
+    "dir_acc": 0.10033947353775947,
+    "wrong_sign_rate": 0.03572819856419389,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.43738103967627023,
+    "dir_rate": 0.9978472222222222,
+    "dir_acc": 0.0922819959635326,
+    "wrong_sign_rate": 0.0316653907718004,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.3747774711056575,
+    "dir_rate": 0.9956944444444444,
+    "dir_acc": 0.0696052448040173,
+    "wrong_sign_rate": 0.027200446366299345,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_vol": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.5663634243450167,
+    "dir_rate": 0.9988888888888889,
+    "dir_acc": 0.16240266963292546,
+    "wrong_sign_rate": 0.03837597330367074,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.537959682437329,
+    "dir_rate": 0.9986111111111111,
+    "dir_acc": 0.1552155771905424,
+    "wrong_sign_rate": 0.03306675938803894,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.5081968950602425,
+    "dir_rate": 0.9981481481481481,
+    "dir_acc": 0.14234693877551022,
+    "wrong_sign_rate": 0.029730983302411872,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.4921244471414496,
+    "dir_rate": 0.9977777777777778,
+    "dir_acc": 0.13485523385300668,
+    "wrong_sign_rate": 0.028229398663697104,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.4744481892500899,
+    "dir_rate": 0.9972222222222222,
+    "dir_acc": 0.12903899721448467,
+    "wrong_sign_rate": 0.025974930362116993,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.3749741460715546,
+    "dir_rate": 0.9956944444444444,
+    "dir_acc": 0.09945599107267401,
+    "wrong_sign_rate": 0.01436741526014786,
+    "target_cov": 0.2
+   }
+  ]
+ },
+ "concept_invert": {
+  "stream": "concept_invert",
+  "kind": "injected",
+  "frozen_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.35061122996561933,
+    "dir_rate": 0.18822222222222224,
+    "dir_acc": 0.007378984651711925,
+    "wrong_sign_rate": 0.1648465171192444,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.22577378063893125,
+    "dir_rate": 0.004756944444444445,
+    "dir_acc": 0.0072992700729927005,
+    "wrong_sign_rate": 0.043795620437956206,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.18682229942103815,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.170173163209857,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.1620049037451346,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.1501818657234267,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.2
+   }
+  ],
+  "frozen_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.35061122996561933,
+    "dir_rate": 0.18822222222222224,
+    "dir_acc": 0.007378984651711925,
+    "wrong_sign_rate": 0.1648465171192444,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.24886526369393608,
+    "dir_rate": 0.05,
+    "dir_acc": 0.0020833333333333333,
+    "wrong_sign_rate": 0.10069444444444445,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.19457332813799802,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.17721865337962,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.1647976718909931,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.15311939501697006,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.28198807176258117,
+    "dir_rate": 0.1766111111111111,
+    "dir_acc": 0.10805284680717207,
+    "wrong_sign_rate": 0.05457691097829506,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.20848745695949322,
+    "dir_rate": 0.006145833333333333,
+    "dir_acc": 0.011299435028248588,
+    "wrong_sign_rate": 0.07344632768361582,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.17446294049061403,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.15696031140541572,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.15286844260212956,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.11436653090017677,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.28198807176258117,
+    "dir_rate": 0.1766111111111111,
+    "dir_acc": 0.10805284680717207,
+    "wrong_sign_rate": 0.05457691097829506,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.21304316460454856,
+    "dir_rate": 0.016180555555555556,
+    "dir_acc": 0.034334763948497854,
+    "wrong_sign_rate": 0.06223175965665236,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.17512906578448953,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.15773098252183582,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.15301280897100702,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.11436653090017677,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_vol": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.28198807176258117,
+    "dir_rate": 0.1766111111111111,
+    "dir_acc": 0.10805284680717207,
+    "wrong_sign_rate": 0.05457691097829506,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.24722909422203582,
+    "dir_rate": 0.10357638888888888,
+    "dir_acc": 0.13007039892725444,
+    "wrong_sign_rate": 0.0646999664767013,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.2145831246475504,
+    "dir_rate": 0.06939814814814815,
+    "dir_acc": 0.12208138759172782,
+    "wrong_sign_rate": 0.054036024016010674,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.20461947777056103,
+    "dir_rate": 0.06072222222222222,
+    "dir_acc": 0.1253430924062214,
+    "wrong_sign_rate": 0.055809698078682524,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.19849547851081642,
+    "dir_rate": 0.04479166666666667,
+    "dir_acc": 0.15348837209302327,
+    "wrong_sign_rate": 0.04806201550387597,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.17341367828879667,
+    "dir_rate": 0.0175,
+    "dir_acc": 0.023809523809523808,
+    "wrong_sign_rate": 0.15873015873015872,
+    "target_cov": 0.2
+   }
+  ]
+ },
+ "prior_shift": {
+  "stream": "prior_shift",
+  "kind": "injected",
+  "frozen_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.23228199360937632,
+    "dir_rate": 0.18822222222222224,
+    "dir_acc": 0.12293388429752067,
+    "wrong_sign_rate": 0.004279811097992916,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.18492408826720086,
+    "dir_rate": 0.004756944444444445,
+    "dir_acc": 0.0364963503649635,
+    "wrong_sign_rate": 0.0,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.16680701136000162,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.15729894981557657,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.15340911736559185,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.14792050082750766,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.2
+   }
+  ],
+  "frozen_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.23228199360937632,
+    "dir_rate": 0.18822222222222224,
+    "dir_acc": 0.12293388429752067,
+    "wrong_sign_rate": 0.004279811097992916,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.18492408826720086,
+    "dir_rate": 0.004756944444444445,
+    "dir_acc": 0.0364963503649635,
+    "wrong_sign_rate": 0.0,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.16680701136000162,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.15729894981557657,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.15340911736559185,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.14792050082750766,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.2202403088631192,
+    "dir_rate": 0.11980555555555555,
+    "dir_acc": 0.14722930674704382,
+    "wrong_sign_rate": 0.005100857871551124,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.17490698726590445,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.1601050149140404,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.1561141866921243,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.15616236325857225,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.15575972680725397,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.2202403088631192,
+    "dir_rate": 0.11980555555555555,
+    "dir_acc": 0.14722930674704382,
+    "wrong_sign_rate": 0.005100857871551124,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.17490698726590445,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.1601050149140404,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.1561141866921243,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.15616236325857225,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.15575972680725397,
+    "dir_rate": 0.0,
+    "dir_acc": NaN,
+    "wrong_sign_rate": NaN,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_vol": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.2202403088631192,
+    "dir_rate": 0.11980555555555555,
+    "dir_acc": 0.14722930674704382,
+    "wrong_sign_rate": 0.005100857871551124,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.19863528340518383,
+    "dir_rate": 0.08010416666666667,
+    "dir_acc": 0.14737754659731253,
+    "wrong_sign_rate": 0.0034677069787602947,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.17758090474709973,
+    "dir_rate": 0.06041666666666667,
+    "dir_acc": 0.12413793103448276,
+    "wrong_sign_rate": 0.0,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.17292342904292227,
+    "dir_rate": 0.051277777777777776,
+    "dir_acc": 0.13542795232936078,
+    "wrong_sign_rate": 0.0,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.17047324960147403,
+    "dir_rate": 0.03715277777777778,
+    "dir_acc": 0.17570093457943925,
+    "wrong_sign_rate": 0.0,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.15594132670321298,
+    "dir_rate": 0.017777777777777778,
+    "dir_acc": 0.1796875,
+    "wrong_sign_rate": 0.0,
+    "target_cov": 0.2
+   }
+  ]
+ },
+ "cpi_2026-11-10": {
+  "stream": "cpi_2026-11-10",
+  "kind": "real_binance",
+  "frozen_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.9625219453121444,
+    "dir_rate": 0.9998888888888889,
+    "dir_acc": 0.2913934881653517,
+    "wrong_sign_rate": 0.1363207023002556,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.9445093088975682,
+    "dir_rate": 0.9998611111111111,
+    "dir_acc": 0.29257535768856785,
+    "wrong_sign_rate": 0.12095429920822337,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.9344823889665828,
+    "dir_rate": 0.9998148148148148,
+    "dir_acc": 0.27699573995184296,
+    "wrong_sign_rate": 0.11585478792368957,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.927415866809734,
+    "dir_rate": 0.9997777777777778,
+    "dir_acc": 0.26289175372304957,
+    "wrong_sign_rate": 0.11363636363636363,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.9138480516403431,
+    "dir_rate": 0.9997222222222222,
+    "dir_acc": 0.2414559599888858,
+    "wrong_sign_rate": 0.11148930258405113,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.9213813184468744,
+    "dir_rate": 0.9994444444444445,
+    "dir_acc": 0.20302946081156198,
+    "wrong_sign_rate": 0.11561978877153975,
+    "target_cov": 0.2
+   }
+  ],
+  "frozen_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.9625219453121444,
+    "dir_rate": 0.9998888888888889,
+    "dir_acc": 0.2913934881653517,
+    "wrong_sign_rate": 0.1363207023002556,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.9519686535248374,
+    "dir_rate": 0.9998611111111111,
+    "dir_acc": 0.278198360883456,
+    "wrong_sign_rate": 0.1322058619252674,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.940951404623173,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2915740740740741,
+    "wrong_sign_rate": 0.1226388888888889,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.9263278874341339,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2922777777777778,
+    "wrong_sign_rate": 0.1111111111111111,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.9154793638735129,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2789583333333333,
+    "wrong_sign_rate": 0.10791666666666666,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.8923695323992481,
+    "dir_rate": 1.0,
+    "dir_acc": 0.22555555555555556,
+    "wrong_sign_rate": 0.10097222222222223,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.9328066766306179,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2911666666666667,
+    "wrong_sign_rate": 0.1365,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.907702395403505,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2925347222222222,
+    "wrong_sign_rate": 0.12118055555555556,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.8865655342091686,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2803703703703704,
+    "wrong_sign_rate": 0.11398148148148148,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.8773351147986729,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2723888888888889,
+    "wrong_sign_rate": 0.11238888888888889,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.8565298123384757,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2609722222222222,
+    "wrong_sign_rate": 0.10506944444444444,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.8371908488450236,
+    "dir_rate": 1.0,
+    "dir_acc": 0.21763888888888888,
+    "wrong_sign_rate": 0.10569444444444444,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.9328066766306179,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2911666666666667,
+    "wrong_sign_rate": 0.1365,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.907702395403505,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2925347222222222,
+    "wrong_sign_rate": 0.12118055555555556,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.8865655342091686,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2803703703703704,
+    "wrong_sign_rate": 0.11398148148148148,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.8773351147986729,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2723888888888889,
+    "wrong_sign_rate": 0.11238888888888889,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.8565298123384757,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2609722222222222,
+    "wrong_sign_rate": 0.10506944444444444,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.8371908488450236,
+    "dir_rate": 1.0,
+    "dir_acc": 0.21763888888888888,
+    "wrong_sign_rate": 0.10569444444444444,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_vol": [
+   {
+    "coverage": 1.0,
+    "log_loss": 0.9328066766306179,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2911666666666667,
+    "wrong_sign_rate": 0.1365,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 0.904202138971429,
+    "dir_rate": 1.0,
+    "dir_acc": 0.29659722222222223,
+    "wrong_sign_rate": 0.12111111111111111,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 0.8710609880527375,
+    "dir_rate": 1.0,
+    "dir_acc": 0.28541666666666665,
+    "wrong_sign_rate": 0.10550925925925926,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 0.8479791504785817,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2727222222222222,
+    "wrong_sign_rate": 0.09688888888888889,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 0.833596128095935,
+    "dir_rate": 1.0,
+    "dir_acc": 0.25972222222222224,
+    "wrong_sign_rate": 0.09555555555555556,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 0.798302752767741,
+    "dir_rate": 1.0,
+    "dir_acc": 0.25666666666666665,
+    "wrong_sign_rate": 0.08,
+    "target_cov": 0.2
+   }
+  ]
+ },
+ "cpi_2026-12-10": {
+  "stream": "cpi_2026-12-10",
+  "kind": "real_binance",
+  "frozen_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0650025966971999,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3293611111111111,
+    "wrong_sign_rate": 0.1937222222222222,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0657937390396763,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33826388888888886,
+    "wrong_sign_rate": 0.18378472222222222,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0707934532940213,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34194444444444444,
+    "wrong_sign_rate": 0.17796296296296296,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0750407535861286,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3427777777777778,
+    "wrong_sign_rate": 0.17522222222222222,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.0790713005035466,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34458333333333335,
+    "wrong_sign_rate": 0.170625,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.0856814855428636,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33458333333333334,
+    "wrong_sign_rate": 0.15777777777777777,
+    "target_cov": 0.2
+   }
+  ],
+  "frozen_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0650025966971999,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3293611111111111,
+    "wrong_sign_rate": 0.1937222222222222,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0742998206789613,
+    "dir_rate": 1.0,
+    "dir_acc": 0.32121527777777775,
+    "wrong_sign_rate": 0.19767361111111112,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0742383134792342,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3262037037037037,
+    "wrong_sign_rate": 0.19546296296296295,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0779690786779614,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3318333333333333,
+    "wrong_sign_rate": 0.19205555555555556,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.0813451626270625,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33479166666666665,
+    "wrong_sign_rate": 0.186875,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.0986245308964813,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3398611111111111,
+    "wrong_sign_rate": 0.17875,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0381860399844742,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33011111111111113,
+    "wrong_sign_rate": 0.1929722222222222,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0311648128147042,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3371875,
+    "wrong_sign_rate": 0.184375,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0268508737618016,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3438888888888889,
+    "wrong_sign_rate": 0.1789351851851852,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0226689405789036,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3448333333333333,
+    "wrong_sign_rate": 0.17394444444444446,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.0202321432043393,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34694444444444444,
+    "wrong_sign_rate": 0.17090277777777776,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.017896537107495,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34930555555555554,
+    "wrong_sign_rate": 0.16194444444444445,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0381860399844742,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33011111111111113,
+    "wrong_sign_rate": 0.1929722222222222,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0311648128147042,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3371875,
+    "wrong_sign_rate": 0.184375,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0268508737618016,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3438888888888889,
+    "wrong_sign_rate": 0.1789351851851852,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0226689405789036,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3448333333333333,
+    "wrong_sign_rate": 0.17394444444444446,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.0202321432043393,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34694444444444444,
+    "wrong_sign_rate": 0.17090277777777776,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.017896537107495,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34930555555555554,
+    "wrong_sign_rate": 0.16194444444444445,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_vol": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0381860399844742,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33011111111111113,
+    "wrong_sign_rate": 0.1929722222222222,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.027883895372744,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33902777777777776,
+    "wrong_sign_rate": 0.18618055555555554,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0145031745238988,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33740740740740743,
+    "wrong_sign_rate": 0.1700462962962963,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0098852505988556,
+    "dir_rate": 1.0,
+    "dir_acc": 0.335,
+    "wrong_sign_rate": 0.1666111111111111,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.00439250402971,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3385416666666667,
+    "wrong_sign_rate": 0.16159722222222223,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.0111678014490684,
+    "dir_rate": 1.0,
+    "dir_acc": 0.335,
+    "wrong_sign_rate": 0.17319444444444446,
+    "target_cov": 0.2
+   }
+  ]
+ },
+ "crash_2026-12-03": {
+  "stream": "crash_2026-12-03",
+  "kind": "real_binance",
+  "frozen_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.1163077710421854,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34558333333333335,
+    "wrong_sign_rate": 0.24541666666666667,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.120184574164858,
+    "dir_rate": 1.0,
+    "dir_acc": 0.35444444444444445,
+    "wrong_sign_rate": 0.23298611111111112,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.1227315729612888,
+    "dir_rate": 1.0,
+    "dir_acc": 0.365462962962963,
+    "wrong_sign_rate": 0.22013888888888888,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.122653335615595,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3713888888888889,
+    "wrong_sign_rate": 0.21266666666666667,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.1236450580223647,
+    "dir_rate": 1.0,
+    "dir_acc": 0.37548611111111113,
+    "wrong_sign_rate": 0.20555555555555555,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.122473258047607,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3804166666666667,
+    "wrong_sign_rate": 0.18930555555555556,
+    "target_cov": 0.2
+   }
+  ],
+  "frozen_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.1163077710421854,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34558333333333335,
+    "wrong_sign_rate": 0.24541666666666667,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.120184574164858,
+    "dir_rate": 1.0,
+    "dir_acc": 0.35444444444444445,
+    "wrong_sign_rate": 0.23298611111111112,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.1227315729612888,
+    "dir_rate": 1.0,
+    "dir_acc": 0.365462962962963,
+    "wrong_sign_rate": 0.22013888888888888,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.122653335615595,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3713888888888889,
+    "wrong_sign_rate": 0.21266666666666667,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.1236450580223647,
+    "dir_rate": 1.0,
+    "dir_acc": 0.37548611111111113,
+    "wrong_sign_rate": 0.20555555555555555,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.122473258047607,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3804166666666667,
+    "wrong_sign_rate": 0.18930555555555556,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0788947548967234,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3441388888888889,
+    "wrong_sign_rate": 0.24686111111111111,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0753503888205416,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3515625,
+    "wrong_sign_rate": 0.2351388888888889,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0722167109150786,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3625925925925926,
+    "wrong_sign_rate": 0.22185185185185186,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0712417770105909,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3690555555555556,
+    "wrong_sign_rate": 0.21538888888888888,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.0704246549513194,
+    "dir_rate": 1.0,
+    "dir_acc": 0.37631944444444443,
+    "wrong_sign_rate": 0.20854166666666665,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.0858669654735382,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3902777777777778,
+    "wrong_sign_rate": 0.20041666666666666,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0788947548967234,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3441388888888889,
+    "wrong_sign_rate": 0.24686111111111111,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0753503888205416,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3515625,
+    "wrong_sign_rate": 0.2351388888888889,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0722167109150786,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3625925925925926,
+    "wrong_sign_rate": 0.22185185185185186,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0712417770105909,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3690555555555556,
+    "wrong_sign_rate": 0.21538888888888888,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.0704246549513194,
+    "dir_rate": 1.0,
+    "dir_acc": 0.37631944444444443,
+    "wrong_sign_rate": 0.20854166666666665,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.0858669654735382,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3902777777777778,
+    "wrong_sign_rate": 0.20041666666666666,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_vol": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0788947548967234,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3441388888888889,
+    "wrong_sign_rate": 0.24686111111111111,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.073249985207012,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34274305555555556,
+    "wrong_sign_rate": 0.23038194444444443,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0649989985214068,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34125,
+    "wrong_sign_rate": 0.21953703703703703,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0559047107763768,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33716666666666667,
+    "wrong_sign_rate": 0.20605555555555555,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.0520215770047077,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33819444444444446,
+    "wrong_sign_rate": 0.2001388888888889,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.047931378165006,
+    "dir_rate": 1.0,
+    "dir_acc": 0.36875,
+    "wrong_sign_rate": 0.18638888888888888,
+    "target_cov": 0.2
+   }
+  ]
+ },
+ "crash_2026-12-04": {
+  "stream": "crash_2026-12-04",
+  "kind": "real_binance",
+  "frozen_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.1098392619580313,
+    "dir_rate": 1.0,
+    "dir_acc": 0.30877777777777776,
+    "wrong_sign_rate": 0.23833333333333334,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.1154874331243134,
+    "dir_rate": 1.0,
+    "dir_acc": 0.31635416666666666,
+    "wrong_sign_rate": 0.2304861111111111,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.122667284916976,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3253240740740741,
+    "wrong_sign_rate": 0.22189814814814815,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.1289076659050867,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3277777777777778,
+    "wrong_sign_rate": 0.2195,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.1363403615441938,
+    "dir_rate": 1.0,
+    "dir_acc": 0.32555555555555554,
+    "wrong_sign_rate": 0.21777777777777776,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.15475630095725,
+    "dir_rate": 1.0,
+    "dir_acc": 0.32666666666666666,
+    "wrong_sign_rate": 0.21138888888888888,
+    "target_cov": 0.2
+   }
+  ],
+  "frozen_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.1098392619580313,
+    "dir_rate": 1.0,
+    "dir_acc": 0.30877777777777776,
+    "wrong_sign_rate": 0.23833333333333334,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.1154874331243134,
+    "dir_rate": 1.0,
+    "dir_acc": 0.31635416666666666,
+    "wrong_sign_rate": 0.2304861111111111,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.122667284916976,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3253240740740741,
+    "wrong_sign_rate": 0.22189814814814815,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.1289076659050867,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3277777777777778,
+    "wrong_sign_rate": 0.2195,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.1363403615441938,
+    "dir_rate": 1.0,
+    "dir_acc": 0.32555555555555554,
+    "wrong_sign_rate": 0.21777777777777776,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.15475630095725,
+    "dir_rate": 1.0,
+    "dir_acc": 0.32666666666666666,
+    "wrong_sign_rate": 0.21138888888888888,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.094786187504408,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3079722222222222,
+    "wrong_sign_rate": 0.2391388888888889,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0959288857709082,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3173958333333333,
+    "wrong_sign_rate": 0.23684027777777777,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0980219711802737,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3255092592592593,
+    "wrong_sign_rate": 0.23032407407407407,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.1001185324863678,
+    "dir_rate": 1.0,
+    "dir_acc": 0.32705555555555554,
+    "wrong_sign_rate": 0.22511111111111112,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.1051376706725637,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33166666666666667,
+    "wrong_sign_rate": 0.220625,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.1262065173494145,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3277777777777778,
+    "wrong_sign_rate": 0.21180555555555555,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.094786187504408,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3079722222222222,
+    "wrong_sign_rate": 0.2391388888888889,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0959288857709082,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3173958333333333,
+    "wrong_sign_rate": 0.23684027777777777,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0980219711802737,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3255092592592593,
+    "wrong_sign_rate": 0.23032407407407407,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.1001185324863678,
+    "dir_rate": 1.0,
+    "dir_acc": 0.32705555555555554,
+    "wrong_sign_rate": 0.22511111111111112,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.1051376706725637,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33166666666666667,
+    "wrong_sign_rate": 0.220625,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.1262065173494145,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3277777777777778,
+    "wrong_sign_rate": 0.21180555555555555,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_vol": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.094786187504408,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3079722222222222,
+    "wrong_sign_rate": 0.2391388888888889,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0941160100164946,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3084375,
+    "wrong_sign_rate": 0.2312847222222222,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0923694130718722,
+    "dir_rate": 1.0,
+    "dir_acc": 0.31287037037037035,
+    "wrong_sign_rate": 0.23662037037037037,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0869055939273955,
+    "dir_rate": 1.0,
+    "dir_acc": 0.31155555555555553,
+    "wrong_sign_rate": 0.23155555555555554,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.0854296586253407,
+    "dir_rate": 1.0,
+    "dir_acc": 0.31006944444444445,
+    "wrong_sign_rate": 0.23145833333333332,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.0574756035384205,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3026388888888889,
+    "wrong_sign_rate": 0.2123611111111111,
+    "target_cov": 0.2
+   }
+  ]
+ },
+ "crash_2026-12-05": {
+  "stream": "crash_2026-12-05",
+  "kind": "real_binance",
+  "frozen_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.11228798772126,
+    "dir_rate": 1.0,
+    "dir_acc": 0.29638888888888887,
+    "wrong_sign_rate": 0.24991666666666668,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.118016581090145,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3001388888888889,
+    "wrong_sign_rate": 0.2442361111111111,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.1284911560215372,
+    "dir_rate": 1.0,
+    "dir_acc": 0.30430555555555555,
+    "wrong_sign_rate": 0.24097222222222223,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.1352837086483307,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3080555555555556,
+    "wrong_sign_rate": 0.23894444444444443,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.1441391984047666,
+    "dir_rate": 1.0,
+    "dir_acc": 0.31166666666666665,
+    "wrong_sign_rate": 0.236875,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.17823877841813,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3225,
+    "wrong_sign_rate": 0.23458333333333334,
+    "target_cov": 0.2
+   }
+  ],
+  "frozen_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.11228798772126,
+    "dir_rate": 1.0,
+    "dir_acc": 0.29638888888888887,
+    "wrong_sign_rate": 0.24991666666666668,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.1154348941179024,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3026041666666667,
+    "wrong_sign_rate": 0.2552083333333333,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.1241269359408084,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3068518518518519,
+    "wrong_sign_rate": 0.24958333333333332,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.1305934673251483,
+    "dir_rate": 1.0,
+    "dir_acc": 0.31066666666666665,
+    "wrong_sign_rate": 0.24711111111111111,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.1384883765159994,
+    "dir_rate": 1.0,
+    "dir_acc": 0.31743055555555555,
+    "wrong_sign_rate": 0.24368055555555557,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.1682173327522443,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33194444444444443,
+    "wrong_sign_rate": 0.23722222222222222,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0871824077960974,
+    "dir_rate": 1.0,
+    "dir_acc": 0.29394444444444445,
+    "wrong_sign_rate": 0.2523611111111111,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0859848014829108,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2964236111111111,
+    "wrong_sign_rate": 0.24663194444444445,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.086022416839311,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3025925925925926,
+    "wrong_sign_rate": 0.24328703703703702,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0857285261680323,
+    "dir_rate": 1.0,
+    "dir_acc": 0.307,
+    "wrong_sign_rate": 0.24044444444444443,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.086026798179299,
+    "dir_rate": 1.0,
+    "dir_acc": 0.31180555555555556,
+    "wrong_sign_rate": 0.236875,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.0901720276566251,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3165277777777778,
+    "wrong_sign_rate": 0.23416666666666666,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0871824077960974,
+    "dir_rate": 1.0,
+    "dir_acc": 0.29394444444444445,
+    "wrong_sign_rate": 0.2523611111111111,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0859848014829108,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2964236111111111,
+    "wrong_sign_rate": 0.24663194444444445,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.086022416839311,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3025925925925926,
+    "wrong_sign_rate": 0.24328703703703702,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0857285261680323,
+    "dir_rate": 1.0,
+    "dir_acc": 0.307,
+    "wrong_sign_rate": 0.24044444444444443,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.086026798179299,
+    "dir_rate": 1.0,
+    "dir_acc": 0.31180555555555556,
+    "wrong_sign_rate": 0.236875,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.0901720276566251,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3165277777777778,
+    "wrong_sign_rate": 0.23416666666666666,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_vol": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0871824077960974,
+    "dir_rate": 1.0,
+    "dir_acc": 0.29394444444444445,
+    "wrong_sign_rate": 0.2523611111111111,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0840557005714526,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2823263888888889,
+    "wrong_sign_rate": 0.24052083333333332,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0803615994736502,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2833333333333333,
+    "wrong_sign_rate": 0.23925925925925925,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0780968214322069,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2813333333333333,
+    "wrong_sign_rate": 0.23355555555555554,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.0761016335642073,
+    "dir_rate": 1.0,
+    "dir_acc": 0.2847222222222222,
+    "wrong_sign_rate": 0.23395833333333332,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.0687662237046325,
+    "dir_rate": 1.0,
+    "dir_acc": 0.28625,
+    "wrong_sign_rate": 0.23402777777777778,
+    "target_cov": 0.2
+   }
+  ]
+ },
+ "fomc_2026-12-09": {
+  "stream": "fomc_2026-12-09",
+  "kind": "real_binance",
+  "frozen_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.1237823833135647,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3393611111111111,
+    "wrong_sign_rate": 0.2503611111111111,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.1308331754657555,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34815972222222225,
+    "wrong_sign_rate": 0.24107638888888888,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.139162186222396,
+    "dir_rate": 1.0,
+    "dir_acc": 0.35597222222222225,
+    "wrong_sign_rate": 0.23185185185185186,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.1473471892210971,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3612222222222222,
+    "wrong_sign_rate": 0.2298888888888889,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.1542926997094667,
+    "dir_rate": 1.0,
+    "dir_acc": 0.36465277777777777,
+    "wrong_sign_rate": 0.22402777777777777,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.1829623006701189,
+    "dir_rate": 1.0,
+    "dir_acc": 0.37583333333333335,
+    "wrong_sign_rate": 0.21930555555555556,
+    "target_cov": 0.2
+   }
+  ],
+  "frozen_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.1237823833135647,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3393611111111111,
+    "wrong_sign_rate": 0.2503611111111111,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.1308331754657555,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34815972222222225,
+    "wrong_sign_rate": 0.24107638888888888,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.139162186222396,
+    "dir_rate": 1.0,
+    "dir_acc": 0.35597222222222225,
+    "wrong_sign_rate": 0.23185185185185186,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.1473471892210971,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3612222222222222,
+    "wrong_sign_rate": 0.2298888888888889,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.1542926997094667,
+    "dir_rate": 1.0,
+    "dir_acc": 0.36465277777777777,
+    "wrong_sign_rate": 0.22402777777777777,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.1829623006701189,
+    "dir_rate": 1.0,
+    "dir_acc": 0.37583333333333335,
+    "wrong_sign_rate": 0.21930555555555556,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_entropy": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0857288368124496,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3395,
+    "wrong_sign_rate": 0.25022222222222223,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0859068564340129,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3495138888888889,
+    "wrong_sign_rate": 0.24774305555555556,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0884611502417652,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3595833333333333,
+    "wrong_sign_rate": 0.2475462962962963,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.090144419613939,
+    "dir_rate": 1.0,
+    "dir_acc": 0.36733333333333335,
+    "wrong_sign_rate": 0.24583333333333332,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.0909862162188093,
+    "dir_rate": 1.0,
+    "dir_acc": 0.37430555555555556,
+    "wrong_sign_rate": 0.24145833333333333,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.0945042434112697,
+    "dir_rate": 1.0,
+    "dir_acc": 0.39361111111111113,
+    "wrong_sign_rate": 0.2311111111111111,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_combined": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0857288368124496,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3395,
+    "wrong_sign_rate": 0.25022222222222223,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.0859068564340129,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3495138888888889,
+    "wrong_sign_rate": 0.24774305555555556,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0884611502417652,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3595833333333333,
+    "wrong_sign_rate": 0.2475462962962963,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.090144419613939,
+    "dir_rate": 1.0,
+    "dir_acc": 0.36733333333333335,
+    "wrong_sign_rate": 0.24583333333333332,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.0909862162188093,
+    "dir_rate": 1.0,
+    "dir_acc": 0.37430555555555556,
+    "wrong_sign_rate": 0.24145833333333333,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.0945042434112697,
+    "dir_rate": 1.0,
+    "dir_acc": 0.39361111111111113,
+    "wrong_sign_rate": 0.2311111111111111,
+    "target_cov": 0.2
+   }
+  ],
+  "triage_vol": [
+   {
+    "coverage": 1.0,
+    "log_loss": 1.0857288368124496,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3395,
+    "wrong_sign_rate": 0.25022222222222223,
+    "target_cov": 1.0
+   },
+   {
+    "coverage": 0.8,
+    "log_loss": 1.079426553936337,
+    "dir_rate": 1.0,
+    "dir_acc": 0.33524305555555556,
+    "wrong_sign_rate": 0.23881944444444445,
+    "target_cov": 0.8
+   },
+   {
+    "coverage": 0.6,
+    "log_loss": 1.0759391946579038,
+    "dir_rate": 1.0,
+    "dir_acc": 0.34046296296296297,
+    "wrong_sign_rate": 0.23476851851851852,
+    "target_cov": 0.6
+   },
+   {
+    "coverage": 0.5,
+    "log_loss": 1.0762873464408496,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3373333333333333,
+    "wrong_sign_rate": 0.23433333333333334,
+    "target_cov": 0.5
+   },
+   {
+    "coverage": 0.4,
+    "log_loss": 1.0743139637953358,
+    "dir_rate": 1.0,
+    "dir_acc": 0.3279861111111111,
+    "wrong_sign_rate": 0.2311111111111111,
+    "target_cov": 0.4
+   },
+   {
+    "coverage": 0.2,
+    "log_loss": 1.0688966476356756,
+    "dir_rate": 1.0,
+    "dir_acc": 0.30833333333333335,
+    "wrong_sign_rate": 0.21569444444444444,
+    "target_cov": 0.2
+   }
+  ]
+ }
+}

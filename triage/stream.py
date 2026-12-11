@@ -18,8 +18,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from triage.adapt import Champion, fit_temperature, gate, l2_refit, l3_retrain
-from triage.checks import KSMonitor, SurpriseMonitor
+from triage.adapt import Champion, fit_affine_l1, fit_temperature, gate, l2_refit, l3_retrain
+from triage.checks import KSMonitor, PriorMonitor, SurpriseMonitor
 from triage.models import row_entropy, row_log_loss
 
 H = 10  # label horizon in rows (1 s)
@@ -34,6 +34,10 @@ class Policy:
     use_surprise: bool = True
     use_gate: bool = True
     force_l3: bool = False
+    # Optional v3 extensions (all False by default so v2/held-out results stay identical)
+    affine_l1: bool = False        # L1 fits temperature + class-prior logit bias (fixes prior shifts)
+    prior_check: bool = False      # monitor rolling TV(mean P, realized class freq) -> triggers L1
+    ks_escalate: bool = False      # repeated KS alarms within 30 min escalate L1 -> L2 -> L3 (gated)
 
 
 @dataclass
@@ -48,14 +52,15 @@ class RunLog:
 
 
 def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.ndarray, tau: float,
-             cfg: dict, policy: Policy) -> RunLog:
+             cfg: dict, policy: Policy, prior_tau: float | None = None) -> RunLog:
     a = cfg["adapt"]
     n_sec = len(y) // RPS
     n = n_sec * RPS
     P = np.zeros((n, 3), np.float32)
     vidx = np.zeros(n, np.int16)
     lowt = np.zeros(n, bool)
-    sec = {k: np.zeros(n_sec, np.float32) for k in ("ks_n", "input_alarm", "model_wrong", "ewma", "minute_mean")}
+    sec = {k: np.zeros(n_sec, np.float32) for k in
+           ("ks_n", "input_alarm", "model_wrong", "ewma", "minute_mean", "prior_tv", "prior_alarm")}
     log = RunLog(P, vidx, lowt, sec)
     versions = [champ.version]
 
@@ -64,6 +69,8 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
     ks.thresholds = ks_thresholds
     sm = SurpriseMonitor(tau, a["surprise"]["adwin_delta"], a["surprise"]["adwin_clock"],
                          a["surprise"]["ewma_halflife_s"], a["surprise"]["window_s"])
+    pmon = PriorMonitor(prior_tau if prior_tau is not None else 0.12,
+                        window_s=a["surprise"]["window_s"], consecutive=2)
 
     pending: list[tuple[int, str, object, dict]] = []   # (effective_second, action, payload, info)
     shadow = None          # dict(cand, start_row, end_row, P, level)
@@ -71,7 +78,9 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
     l3_times: list[int] = []
     last_fix = None        # (level, second)
     rejected_level = -1
-    input_alarm, model_wrong = False, False
+    ks_recent: list[tuple[int, int]] = []  # (second, level) of recent KS-driven fixes (for v3 ks_escalate)
+    ks_rejected_at: tuple[int, int] | None = None  # (second, level)
+    input_alarm, model_wrong, prior_alarm = False, False, False
 
     def event(s, kind, **kw):
         log.events.append(dict(second=int(s), kind=kind, version=champ.version, **kw))
@@ -87,13 +96,15 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
         return X[lo:m], y[lo:m].astype(int)
 
     def promote(s, cand, level, info):
-        nonlocal champ, cooling_until, last_fix, rejected_level
+        nonlocal champ, cooling_until, last_fix, rejected_level, ks_rejected_at
         champ = cand
         versions.append(champ.version)
         sm.reset_after_fix()
+        pmon.reset_after_fix()
         cooling_until = s + a["cooldown_s"]
         last_fix = (level, s)
         rejected_level = -1
+        ks_rejected_at = None
         event(s, "promote", level=level, **info)
 
     def start_fix(s, level, m, direct: bool):
@@ -107,8 +118,12 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
             l3_times.append(s)
         if level == 1:
             Xw, yw = window(m, a["fixes"]["l1_window_s"])
-            T = fit_temperature(champ.raw(Xw), yw)
-            pending.append((s + a["delay_s"]["l1"], "l1", T, {}))
+            if policy.affine_l1:
+                T, bias = fit_affine_l1(champ.raw(Xw), yw)
+                pending.append((s + a["delay_s"]["l1"], "l1_affine", (T, bias), {}))
+            else:
+                T = fit_temperature(champ.raw(Xw), yw)
+                pending.append((s + a["delay_s"]["l1"], "l1", T, {}))
         elif level == 2:
             Xw, yw = window(m, a["fixes"]["l2_window_s"], model_wrong and policy.kind == "triage")
             decays = a["fixes"]["l2_decay"]
@@ -124,7 +139,8 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
             pending.append((s + a["delay_s"]["l3"], "direct" if direct else "shadow",
                             cand if direct else [cand], {"level": 3, "decays": [None]}))
         cooling_until = max(cooling_until, s + a["delay_s"]["l3"] + 1)  # no new decision while a fix runs
-        event(s, "fix_started", level=level, input_alarm=input_alarm, model_wrong=model_wrong)
+        event(s, "fix_started", level=level, input_alarm=input_alarm, model_wrong=model_wrong,
+              prior_alarm=prior_alarm)
 
     for s in range(n_sec):
         r0, r1 = s * RPS, (s + 1) * RPS
@@ -135,6 +151,10 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
             if action == "l1":
                 nc = Champion(champ.booster, payload, champ.model_no, champ.cal_no + 1, champ.train_prior)
                 promote(s, nc, 1, {"T": round(payload, 3)})
+            elif action == "l1_affine":
+                T_val, b_val = payload
+                nc = Champion(champ.booster, T_val, champ.model_no, champ.cal_no + 1, champ.train_prior, bias=b_val)
+                promote(s, nc, 1, {"T": round(T_val, 3), "bias": [round(float(v), 3) for v in b_val]})
             elif action == "direct":
                 promote(s, payload, info["level"], {"gated": False})
             else:
@@ -159,6 +179,9 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
             ll = row_log_loss(ym, pm)
             sig = ll - row_entropy(pm) if policy.use_surprise else ll
             sm.update(float(sig.mean()))
+            if policy.prior_check:
+                yf = np.bincount(ym, minlength=3) / len(ym)
+                pmon.update(pm.mean(0), yf)
         m = r1 - H  # rows [0, m) have known outcomes
 
         # 4) shadow gate once the whole shadow block has matured
@@ -182,6 +205,8 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
             else:
                 rejected_level = shadow["level"]
                 last_fix = (shadow["level"], s)
+                ks_rejected_at = (s, shadow["level"])
+                cooling_until = max(cooling_until, s + a["cooldown_s"])
                 event(s, "reject", level=shadow["level"], **info)
             shadow = None
 
@@ -192,11 +217,19 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
                 log.ks_evals.append((s, [round(float(v), 4) for v in D]))
             input_alarm = ia and policy.use_ks
             model_wrong = sm.model_wrong()
+            if policy.prior_check:
+                pa, ptv = pmon.evaluate()
+                prior_alarm = pa
+                sec["prior_tv"][s] = ptv
+            else:
+                prior_alarm = False
             sec["ks_n"][s] = nshift
             if input_alarm:
                 event(s, "input_alarm", n_features=nshift)
             if model_wrong:
                 event(s, "model_wrong", minute_mean=round(sm.minute_mean, 4))
+            if prior_alarm:
+                event(s, "prior_alarm", tv=round(float(sec["prior_tv"][s]), 4))
             busy = s < cooling_until or shadow is not None or pending
             if policy.kind == "triage" and not sm.up_flag and a.get("forget_when_recovered", False):
                 last_fix, rejected_level = None, -1  # surprise back to normal: escalation starts afresh
@@ -208,17 +241,29 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
                     start_fix(s, 3, m, direct=True)
             elif policy.kind == "triage" and not busy:
                 level = {(False, False): 0, (True, False): 1, (False, True): 2, (True, True): 3}[(input_alarm, model_wrong)]
+                if prior_alarm and level == 0:
+                    level = 1
                 if model_wrong and last_fix is not None and s - last_fix[1] >= a["escalate_after_s"]:
                     level = max(level, min(last_fix[0] + 1, 3))
                 if model_wrong and rejected_level >= 0:
                     level = max(level, min(rejected_level + 1, 3))
+                if policy.ks_escalate and input_alarm and not model_wrong:
+                    ks_recent[:] = [(t, lv) for t, lv in ks_recent if s - t <= 1800]
+                    if ks_rejected_at is not None and s - ks_rejected_at[0] <= 1800:
+                        if ks_rejected_at[1] < 3:
+                            level = max(level, ks_rejected_at[1] + 1)
+                    elif ks_recent:
+                        level = max(level, min(max(lv for _, lv in ks_recent) + 1, 3))
                 if policy.force_l3 and level > 0:
                     level = 3
                 if level > 0:
+                    if policy.ks_escalate and input_alarm and not model_wrong:
+                        ks_recent.append((s, level))
                     start_fix(s, level, m, direct=not policy.use_gate)
 
         sec["input_alarm"][s] = input_alarm
         sec["model_wrong"][s] = model_wrong
+        sec["prior_alarm"][s] = prior_alarm
         sec["ewma"][s] = sm.ewma
         sec["minute_mean"][s] = sm.minute_mean
 

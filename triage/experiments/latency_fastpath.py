@@ -32,23 +32,12 @@ def pct(a):
             "p999_ms": round(float(np.percentile(a, 99.9)), 4), "max_ms": round(float(a.max()), 4), "n": len(a)}
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--part", default=None, help="raw part file (default: largest recorded part)")
-    ap.add_argument("--model", default="results/models/lgbm_2026-11-01.txt")
-    a = ap.parse_args()
-    part = Path(a.part) if a.part else max(list_parts("data/raw"), key=lambda p: p.stat().st_size)
-    recs = list(iter_file(part))
-    # live messages arrive as text: re-serialise once so the timed loop includes json.loads
-    msgs = [(r["c"], json.dumps(r["d"]) if r["c"] == "depth" else r["d"]) for r in recs]
-    champ = Champion(lgb.Booster(model_file=a.model))
-    for _ in range(200):  # warm-up
-        champ.proba(np.zeros((1, 20)))
-
-    book, sf = OrderBook(), StreamingFeatures()
+def _run_pass(msgs, champ: Champion, hot_bps: float | None = 20.0):
+    book, sf = OrderBook(hot_bps=hot_bps), StreamingFeatures()
     buy = sell = 0.0
     buffer: list[dict] = []   # depth events seen before the book is synced (not timed)
     t_book, t_tick, t_total = [], [], []
+    tops: list[tuple[int, list, list]] = []
     for c, d in msgs:
         if c == "snap":
             if not book.synced:
@@ -85,11 +74,53 @@ def main() -> None:
         t_book.append(t1 - t0)
         t_tick.append(t2 - t1)
         t_total.append(t2 - t0)
+        tops.append((ev["u"], b, a_))
     assert P.shape == (1, 3)
-    res = {"machine": platform.processor() or platform.machine(), "python": platform.python_version(),
-           "part": part.as_posix(), "depth_messages_timed": len(t_total),
-           "book_parse_and_update": pct(t_book), "tick_top10_features_predict": pct(t_tick),
-           "fast_path_total": pct(t_total)}
+    return {
+        "depth_messages_timed": len(t_total),
+        "book_parse_and_update": pct(t_book),
+        "tick_top10_features_predict": pct(t_tick),
+        "fast_path_total": pct(t_total),
+    }, tops
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--part", default="data/raw/BTCUSDT/2026-11-24/20261124T074619Z_p0001.jsonl.gz",
+                    help="raw part file (default: original 2026-11-24 benchmark hour)")
+    ap.add_argument("--model", default="results/models/lgbm_2026-11-01.txt")
+    ap.add_argument("--hot-bps", type=float, default=20.0,
+                    help="two-tier near-touch hot zone (+/- bps around touch)")
+    a = ap.parse_args()
+    part = Path(a.part)
+    if not part.exists():
+        part = max(list_parts("data/raw"), key=lambda p: p.stat().st_size)
+    recs = list(iter_file(part))
+    # live messages arrive as text: re-serialise once so the timed loop includes json.loads
+    msgs = [(r["c"], json.dumps(r["d"]) if r["c"] == "depth" else r["d"]) for r in recs]
+    champ = Champion(lgb.Booster(model_file=a.model))
+    for _ in range(200):  # warm-up
+        champ.proba(np.zeros((1, 20)))
+
+    full_res, full_tops = _run_pass(msgs, champ, hot_bps=None)
+    fast_res, fast_tops = _run_pass(msgs, champ, hot_bps=a.hot_bps)
+
+    assert len(full_tops) == len(fast_tops)
+    mismatches = sum(1 for a_t, b_t in zip(full_tops, fast_tops) if a_t != b_t)
+
+    res = {
+        "machine": platform.processor() or platform.machine(),
+        "python": platform.python_version(),
+        "part": part.as_posix(),
+        "hot_bps": a.hot_bps,
+        "top10_compared": len(fast_tops),
+        "top10_mismatches": mismatches,
+        "depth_messages_timed": fast_res["depth_messages_timed"],
+        "book_parse_and_update": fast_res["book_parse_and_update"],
+        "tick_top10_features_predict": fast_res["tick_top10_features_predict"],
+        "fast_path_total": fast_res["fast_path_total"],
+        "legacy_full_sorteddict": full_res,
+    }
     Path("results/latency_fastpath.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(json.dumps(res, indent=1))
 

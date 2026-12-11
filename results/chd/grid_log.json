@@ -226,5 +226,26 @@
   "first_ts": 1796414399900,
   "last_ts": 1796439599900,
   "grid_breaks": 0
+ },
+ "move_2026-11-21": {
+  "snapshots": 4,
+  "syncs": 1,
+  "updates": 547100,
+  "sequence_breaks": 0,
+  "snapshot_check_match": 3,
+  "na_placeholders_dropped": 266,
+  "trades": 3104699,
+  "trade_ids_missing": 0,
+  "hours_utc": [
+   "2026-11-21T04",
+   "2026-11-21T05",
+   "2026-11-21T06",
+   "2026-11-21T07"
+  ],
+  "grid_rows": 144001,
+  "grid_hours": 4.0,
+  "first_ts": 1795233599900,
+  "last_ts": 1795247999900,
+  "grid_breaks": 0
  }
 }
