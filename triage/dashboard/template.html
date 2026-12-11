@@ -1,488 +1,1354 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRIAGE v4 replay</title>
+<title>TRIAGE v4 · Risk &amp; Model Monitoring Terminal</title>
 <style>
-:root {
-  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
-  --grid: #e4e3df; --border: #dddcd7;
-  --triage: #2a78d6; --frozen: #898781; --oracle: #c3c2b7;
-  --warning: #fab219; --serious: #ec835a; --good: #0ca30c;
-  --w-calm: #2a78d6; --w-stressed: #e07b39; --w-adapted: #0ca30c; --w-defensive: #c84255;
-  --raw-sur: #9b59b6;
-  --r100: #cde2fb; --r250: #86b6ef; --r400: #3987e5; --r550: #1c5cab; --r700: #0d366b;
-  --future: rgba(0,0,0,0.03);
+:root, [data-theme="dark"] {
+  --bg: #0B0E14;
+  --surface: #111620;
+  --surface-alt: #161C28;
+  --border: #1F2937;
+  --border-strong: #2D3748;
+  --grid: #1B2332;
+  --text: #E5E7EB;
+  --muted: #8B949E;
+  --dim: #5A6577;
+
+  --frozen: #64748B;
+  --triage: #10B981;
+  --ref-line: #475569;
+
+  --calm: #3B82F6;
+  --stressed: #F59E0B;
+  --adapted: #10B981;
+  --defensive: #EF4444;
+
+  --trust-band: rgba(239, 68, 68, 0.09);
+  --future-mask: rgba(11, 14, 20, 0.45);
+  --crosshair: rgba(229, 231, 235, 0.55);
+  --tip-bg: #0F141D;
+  --row-hover: #172030;
+  --row-active: #1B273A;
+  --btn-bg: #151C28;
+  --btn-hover: #1E2838;
+  --btn-active-bg: #10B981;
+  --btn-active-fg: #06281E;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
-    --grid: #2e2e2c; --border: #383835;
-    --triage: #3987e5; --frozen: #898781; --oracle: #52514e;
-    --w-calm: #4b96f3; --w-stressed: #f29452; --w-adapted: #28c745; --w-defensive: #e35d70;
-    --raw-sur: #c084fc;
-    --r100: #104281; --r250: #1c5cab; --r400: #3987e5; --r550: #86b6ef; --r700: #cde2fb;
-    --future: rgba(255,255,255,0.03);
-  }
+
+[data-theme="light"] {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-alt: #F8FAFC;
+  --border: #E5E7EB;
+  --border-strong: #CBD5E1;
+  --grid: #E5E7EB;
+  --text: #111827;
+  --muted: #4B5563;
+  --dim: #9CA3AF;
+
+  --frozen: #64748B;
+  --triage: #059669;
+  --ref-line: #94A3B8;
+
+  --calm: #2563EB;
+  --stressed: #D97706;
+  --adapted: #059669;
+  --defensive: #DC2626;
+
+  --trust-band: rgba(239, 68, 68, 0.11);
+  --future-mask: rgba(255, 255, 255, 0.52);
+  --crosshair: rgba(17, 24, 39, 0.50);
+  --tip-bg: #FFFFFF;
+  --row-hover: #F1F5F9;
+  --row-active: #E2E8F0;
+  --btn-bg: #F8FAFC;
+  --btn-hover: #F1F5F9;
+  --btn-active-bg: #059669;
+  --btn-active-fg: #FFFFFF;
 }
+
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
-header { padding: 14px 20px 6px; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
-header h1 { font-size: 20px; margin: 0; }
-header .sub { color: var(--ink2); font-size: 13px; }
-header select { margin-left: auto; font: inherit; padding: 4px 6px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; }
-.controls { display: flex; gap: 10px; align-items: center; padding: 6px 20px 10px; flex-wrap: wrap; }
-.controls button, .controls select { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
-.controls button.primary { background: var(--triage); color: #fff; border-color: var(--triage); min-width: 84px; }
-.controls input[type=range] { flex: 1; min-width: 200px; accent-color: var(--triage); }
-.clock { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 150px; }
-.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 0 20px 10px; }
-.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-height: 78px; }
-.tile .k { color: var(--ink2); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
-.tile .v { font-size: 19px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.tile .d { color: var(--ink2); font-size: 11.5px; margin-top: 2px; }
-.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 650; padding: 2px 8px; border-radius: 6px; margin-top: 4px; }
-.badge .dot { width: 8px; height: 8px; border-radius: 50%; }
-.grid { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(290px, 1fr); gap: 10px; padding: 0 20px 14px; }
-figure { margin: 0 0 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; position: relative; }
-figure h2 { font-size: 14px; margin: 0; font-weight: 650; }
-figure .cap { color: var(--ink2); font-size: 12px; margin: 1px 0 4px; }
-.legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--ink2); flex-wrap: wrap; }
-.legend i { display: inline-block; width: 13px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
-.toggle { position: absolute; right: 12px; top: 9px; display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-.toggle button { font: 12px system-ui; border: 0; padding: 3px 9px; background: var(--surface); color: var(--ink2); cursor: pointer; }
-.toggle button.on { background: var(--triage); color: #fff; }
-svg { display: block; width: 100%; overflow: visible; }
-svg text { fill: var(--ink2); font-size: 11px; }
-.events { list-style: none; margin: 4px 0 0; padding: 0; max-height: 310px; overflow-y: auto; }
-.events li { padding: 5px 0; border-top: 1px solid var(--grid); font-size: 12.5px; display: grid; grid-template-columns: 56px 1fr; gap: 6px; }
-.events li:first-child { border-top: 0; }
-.events .t { color: var(--ink2); font-variant-numeric: tabular-nums; }
-.events .new { animation: flash 1.2s ease-out; }
-@keyframes flash { from { background: rgba(42,120,214,.18); } to { background: transparent; } }
-.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.12); display: none; z-index: 10; font-variant-numeric: tabular-nums; }
-footer { color: var(--ink2); font-size: 12px; padding: 0 20px 20px; }
-@media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
+html, body { height: 100%; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Top Command Bar (~48px) ---------- */
+.topbar {
+  height: 48px;
+  min-height: 48px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.top-left, .top-center, .top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  padding-right: 8px;
+  border-right: 1px solid var(--border);
+}
+.brand-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--triage);
+  color: var(--triage);
+  letter-spacing: 0.05em;
+}
+select.ep-select {
+  background: var(--btn-bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font: 12.5px/1.2 inherit;
+  max-width: 310px;
+  cursor: pointer;
+}
+select.ep-select:focus { outline: 1px solid var(--triage); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--btn-bg);
+  color: var(--text);
+  font: 12px/1 inherit;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--btn-hover); }
+.btn.primary {
+  background: var(--btn-active-bg);
+  color: var(--btn-active-fg);
+  border-color: var(--btn-active-bg);
+  font-weight: 600;
+  min-width: 78px;
+}
+.btn.jump {
+  border-color: var(--stressed);
+  color: var(--stressed);
+  font-weight: 600;
+}
+.btn.jump:hover {
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.seg button {
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: var(--btn-bg);
+  color: var(--muted);
+  font: 11.5px/1 ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.seg button:last-child { border-right: 0; }
+.seg button:hover { color: var(--text); background: var(--btn-hover); }
+.seg button.on {
+  background: var(--border-strong);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.clock-box {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 96px;
+  text-align: right;
+  padding: 0 4px;
+}
+.trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--triage);
+  color: var(--triage);
+  background: rgba(16, 185, 129, 0.08);
+  min-width: 88px;
+  justify-content: center;
+}
+.trust-pill.low {
+  border-color: var(--defensive);
+  color: var(--defensive);
+  background: rgba(239, 68, 68, 0.12);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* ---------- Compact Telemetry Strip ---------- */
+.telemetry {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  min-height: 52px;
+}
+.tcell {
+  padding: 7px 14px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.tcell:last-child { border-right: 0; }
+.tcell .lbl {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tcell .val {
+  font-size: 15px;
+  font-weight: 650;
+  margin-top: 1px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tcell .sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pos { color: var(--triage); }
+.neg { color: var(--defensive); }
+.amb { color: var(--stressed); }
+
+/* ---------- Slim Scrubber Bar ---------- */
+.scrubbar {
+  height: 26px;
+  min-height: 26px;
+  padding: 0 14px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.scrubbar input[type=range] {
+  flex: 1;
+  height: 4px;
+  accent-color: var(--triage);
+  cursor: pointer;
+  margin: 0;
+}
+.scrub-meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 44%;
+}
+
+/* ---------- Main Split Workspace (72% / 28%) ---------- */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 72fr) minmax(290px, 28fr);
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg);
+}
+
+.left-stack {
+  display: grid;
+  grid-template-rows: 44fr 30fr 26fr;
+  gap: 8px;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.panel-hdr {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.panel-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+  white-space: nowrap;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.swatch {
+  width: 12px;
+  height: 2.5px;
+  display: inline-block;
+  border-radius: 1px;
+}
+.swatch.dashed {
+  background: repeating-linear-gradient(90deg, var(--frozen) 0 4px, transparent 4px 7px);
+}
+.swatch.box {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.panel-body svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  user-select: none;
+}
+svg text {
+  fill: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabs {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.tabs button {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font: 11px/1 inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tabs button:last-child { border-right: 0; }
+.tabs button.on {
+  background: var(--border-strong);
+  color: var(--text);
+}
+
+/* ---------- Right Rail: Decision Audit Tape ---------- */
+.audit-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.audit-sub {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.audit-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.audit-row {
+  display: grid;
+  grid-template-columns: 56px 54px minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  cursor: pointer;
+}
+.audit-row:hover { background: var(--row-hover); }
+.audit-row.active {
+  background: var(--row-active);
+  border-left: 2px solid var(--triage);
+  padding-left: 8px;
+}
+.audit-row.future { opacity: 0.42; }
+.audit-ts {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tag {
+  display: inline-block;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tag.shock { border-color: var(--stressed); color: var(--stressed); background: rgba(245, 158, 11, 0.10); }
+.tag.hedge { border-color: var(--stressed); color: var(--stressed); background: rgba(245, 158, 11, 0.08); }
+.tag.calm  { border-color: var(--calm); color: var(--calm); background: rgba(59, 130, 246, 0.10); }
+.tag.ok    { border-color: var(--triage); color: var(--triage); background: rgba(16, 185, 129, 0.10); }
+.tag.rej   { border-color: var(--frozen); color: var(--frozen); }
+.tag.trust { border-color: var(--defensive); color: var(--defensive); background: rgba(239, 68, 68, 0.10); }
+.tag.info  { border-color: var(--border-strong); color: var(--muted); }
+.audit-msg {
+  color: var(--text);
+  line-height: 1.3;
+  word-break: break-word;
+}
+.audit-footer {
+  padding: 6px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-size: 10.5px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ---------- Floating Monospace Tooltip ---------- */
+.tip {
+  position: fixed;
+  pointer-events: none;
+  display: none;
+  z-index: 50;
+  background: var(--tip-bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 7px 9px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  min-width: 196px;
+}
+.tip-hdr {
+  font-weight: 700;
+  padding-bottom: 3px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tip-k { color: var(--muted); }
+
+@media (max-width: 1080px) {
+  body { overflow: auto; height: auto; }
+  .telemetry { grid-template-columns: repeat(2, 1fr); }
+  .workspace { grid-template-columns: 1fr; }
+  .left-stack { grid-template-rows: 260px 190px 180px; }
+  .audit-panel { max-height: 360px; }
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>TRIAGE v4 replay</h1>
-  <span class="sub" id="sub"></span>
-  <select id="nav" aria-label="Episode"></select>
-</header>
-<section class="controls">
-  <button class="primary" id="play">▶ Play</button>
-  <select id="speed" aria-label="Replay speed">
-    <option value="10">10×</option><option value="30">30×</option><option value="60" selected>60×</option><option value="120">120×</option>
-  </select>
-  <button id="toShift">Jump to shift −2 min</button>
-  <input type="range" id="scrub" min="0" max="1" step="1" aria-label="Replay position">
-  <span class="clock" id="clock"></span>
-</section>
-<section class="tiles">
-  <div class="tile"><div class="k">Active head / version</div><div class="v" id="tVer"></div><div class="d" id="tVerD"></div></div>
-  <div class="tile"><div class="k">Last slow-path action</div><div class="v" id="tAct" style="font-size:15px"></div><div class="d" id="tActD"></div></div>
-  <div class="tile"><div class="k">Check 1 · inputs (KS)</div><div id="tKS"></div><div class="d" id="tKSD"></div></div>
-  <div class="tile"><div class="k">Check 2 · model (surprise)</div><div id="tSur"></div><div class="d" id="tSurD"></div></div>
-  <div class="tile"><div class="k">Prediction trust</div><div id="tTrust"></div><div class="d" id="tTrustD"></div></div>
-  <div class="tile"><div class="k">MM toxic bps saved</div><div class="v" id="tMM"></div><div class="d" id="tMMD"></div></div>
-</section>
-<main class="grid">
-  <div>
-    <figure>
-      <h2 id="aTitle">Error: TRIAGE v4 vs never-updated model</h2>
-      <div class="cap" id="aCap"></div>
-      <div class="toggle"><button id="mExtra" class="on">extra error</button><button id="mLL">log loss</button></div>
-      <div class="legend" id="aLeg"></div>
-      <svg id="chartA" height="210"></svg>
-    </figure>
-    <figure>
-      <h2>Fast Path · Fixed-Share 4-Head Regime Bank Weights</h2>
-      <div class="cap">Causal Hedge updates every second on matured t−1s log loss: switches to Stressed/Defensive within seconds and rolls back to Calm after transient spikes.</div>
-      <div class="legend">
-        <span><i style="background:var(--w-calm)"></i>Calm anchor</span>
-        <span><i style="background:var(--w-stressed)"></i>Stressed (pre-event)</span>
-        <span><i style="background:var(--w-adapted)"></i>Adapted (L1+/L2/L3)</span>
-        <span><i style="background:var(--w-defensive)"></i>Defensive prior</span>
-      </div>
-      <svg id="chartW" height="145"></svg>
-    </figure>
-    <figure>
-      <h2>Check 2 · Calibrated vs Raw Booster Surprise &amp; Low-Trust</h2>
-      <div class="cap">Monitoring uncalibrated booster surprise (dashed) alongside calibrated surprise (solid) kills L1 self-anesthesia and catches concept inversions cleanly.</div>
-      <div class="legend">
-        <span><i style="background:var(--triage)"></i>calibrated surprise</span>
-        <span><i style="background:var(--raw-sur)"></i>raw booster surprise</span>
-        <span><i style="background:var(--muted)"></i>threshold τ</span>
-        <span><i style="background:var(--serious);opacity:.5;height:9px"></i>model wrong</span>
-        <span><i style="background:var(--w-defensive);opacity:.4;height:9px"></i>low trust</span>
-      </div>
-      <svg id="chartB" height="145"></svg>
-    </figure>
-    <figure>
-      <h2>Check 1 · Feature-Family KS Shift Map (every minute)</h2>
-      <div class="cap">Each cell: KS statistic ÷ feature threshold (grouped across 5 orthogonal microstructure families vs champion training reference). Alarm = ≥ 2 families for 2 min.</div>
-      <svg id="chartC" height="310"></svg>
-    </figure>
+
+<header class="topbar">
+  <div class="top-left">
+    <a class="brand" href="index.html" title="Back to TRIAGE v4 Terminal Index">
+      <span>TRIAGE</span><span class="brand-tag mono">v4</span>
+    </a>
+    <select class="ep-select" id="nav" aria-label="Select replay episode"></select>
   </div>
-  <aside>
-    <figure>
-      <h2>Prediction now: price 1 s ahead</h2>
-      <div class="legend"><span><i style="background:var(--triage)"></i>TRIAGE v4</span><span><i style="background:var(--frozen)"></i>never updated</span></div>
-      <svg id="pred" height="140"></svg>
-      <div class="cap" id="outcome"></div>
-    </figure>
-    <figure>
-      <h2>Cumulative Passive MM Adverse-Selection Saved</h2>
-      <div class="cap" id="mmCap"></div>
-      <svg id="mmChart" height="105"></svg>
-    </figure>
-    <figure>
-      <h2>BTCUSDT perpetual mid-price</h2>
-      <div class="cap" id="priceCap"></div>
-      <svg id="price" height="85"></svg>
-    </figure>
-    <figure>
-      <h2>What the system did</h2>
-      <ul class="events" id="events"></ul>
-    </figure>
+  <div class="top-center">
+    <button class="btn primary" id="play" title="Play / Pause (Space)">
+      <svg id="playIcon" width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5l8 4.5-8 4.5z"/></svg>
+      <span id="playLbl">Play</span>
+    </button>
+    <div class="seg" id="speedSeg" role="group" aria-label="Playback speed">
+      <button data-spd="1">1x</button>
+      <button data-spd="5">5x</button>
+      <button data-spd="20" class="on">20x</button>
+      <button data-spd="60">60x</button>
+    </div>
+    <button class="btn jump" id="toShift" title="Jump to t0 - 60s (J)">Jump to Shock (t0 - 1m)</button>
+  </div>
+  <div class="top-right">
+    <span class="clock-box mono" id="clock">t = -15:00</span>
+    <span class="trust-pill mono" id="trustPill"><span class="dot" id="trustDot" style="background:var(--triage)"></span><span id="trustTxt">NORMAL</span></span>
+    <button class="btn mono" id="themeBtn" title="Toggle Dark Desk / Light Projector Mode (L)">Projector [L]</button>
+  </div>
+</header>
+
+<section class="telemetry">
+  <div class="tcell">
+    <div class="lbl" id="k1Lbl">Extra Log Loss (Live / 60m)</div>
+    <div class="val mono"><span id="k1Main">--</span><span id="k1Delta" style="font-size:12px"></span></div>
+    <div class="sub mono" id="k1Sub">--</div>
+  </div>
+  <div class="tcell">
+    <div class="lbl" id="k2Lbl">First-10m Extra Error</div>
+    <div class="val mono"><span id="k2Main">--</span><span id="k2Delta" style="font-size:12px"></span></div>
+    <div class="sub mono" id="k2Sub">--</div>
+  </div>
+  <div class="tcell">
+    <div class="lbl">MM Adverse Selection Saved</div>
+    <div class="val mono"><span id="k3Main">--</span><span id="k3Up" style="font-size:11.5px;color:var(--muted)"></span></div>
+    <div class="sub mono" id="k3Sub">--</div>
+  </div>
+  <div class="tcell">
+    <div class="lbl">Dominant Regime Head</div>
+    <div class="val mono"><span class="dot" id="k4Dot" style="background:var(--calm)"></span><span id="k4Main">--</span></div>
+    <div class="sub mono" id="k4Sub">--</div>
+  </div>
+  <div class="tcell">
+    <div class="lbl">Fast-Path Latency</div>
+    <div class="val mono"><span>1.75 ms p99</span></div>
+    <div class="sub mono">0.40 ms 4-head · 5.6x faster than ARF</div>
+  </div>
+</section>
+
+<div class="scrubbar">
+  <span class="mono" id="scrubStart">-40:00</span>
+  <input type="range" id="scrub" min="0" max="1" step="1" aria-label="Timeline scrubber">
+  <span class="mono" id="scrubEnd">+60:00</span>
+  <span class="scrub-meta" id="epMeta"></span>
+</div>
+
+<main class="workspace">
+  <div class="left-stack">
+    <!-- Panel 1: Forecasting Error & Interventions -->
+    <section class="panel">
+      <div class="panel-hdr">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <span class="panel-title" id="p1Title">Forecasting Error &amp; Interventions</span>
+          <div class="tabs" id="errTabs">
+            <button id="mExtra" class="on">Extra Error</button>
+            <button id="mLL">Log Loss</button>
+          </div>
+        </div>
+        <div class="legend" id="p1Leg"></div>
+      </div>
+      <div class="panel-body"><svg id="svgErr"></svg></div>
+    </section>
+
+    <!-- Panel 2: Multi-Head Regime Allocation (100% Stacked Area) -->
+    <section class="panel">
+      <div class="panel-hdr">
+        <span class="panel-title">Multi-Head Regime Allocation (Fixed-Share Hedge · 100% Stacked)</span>
+        <div class="legend">
+          <span class="legend-item"><i class="swatch box" style="background:var(--calm)"></i>Calm</span>
+          <span class="legend-item"><i class="swatch box" style="background:var(--stressed)"></i>Stressed</span>
+          <span class="legend-item"><i class="swatch box" style="background:var(--adapted)"></i>Adapted</span>
+          <span class="legend-item"><i class="swatch box" style="background:var(--defensive)"></i>Defensive</span>
+        </div>
+      </div>
+      <div class="panel-body"><svg id="svgWeights"></svg></div>
+    </section>
+
+    <!-- Panel 3: Economic Impact & Anti-Anesthesia Diagnostics -->
+    <section class="panel">
+      <div class="panel-hdr">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <span class="panel-title">Economic Impact &amp; Diagnostics</span>
+          <div class="tabs" id="p3Tabs">
+            <button id="tabMM" class="on">MM AS Saved (bps)</button>
+            <button id="tabDiag">Anti-Anesthesia Diagnostics</button>
+          </div>
+        </div>
+        <div class="legend" id="p3Leg"></div>
+      </div>
+      <div class="panel-body"><svg id="svgBot"></svg></div>
+    </section>
+  </div>
+
+  <!-- Right Rail: Clickable Decision Audit Tape -->
+  <aside class="panel audit-panel">
+    <div class="panel-hdr">
+      <span class="panel-title">Decision Audit Tape</span>
+      <div class="tabs" id="auditTabs">
+        <button id="audLive" class="on">Live</button>
+        <button id="audAll">All</button>
+      </div>
+    </div>
+    <div class="audit-sub mono">
+      <span id="audCount">0 events</span>
+      <span>Click row to scrub</span>
+    </div>
+    <ul class="audit-list" id="auditList"></ul>
+    <div class="audit-footer mono">
+      <span>Space: Play</span>
+      <span>Arrows: +/-10s</span>
+      <span>J: Shock</span>
+      <span>L: Theme</span>
+    </div>
   </aside>
 </main>
-<footer id="foot"></footer>
-<div class="tip" id="tip"></div>
+
+<div class="tip mono" id="tip"></div>
 
 <script>
 const D = /*__DATA__*/null;
 const S = D.s, T0 = D.t0, START = D.warm, N = D.n;
-const LEVEL = {1: "L1+ recalibrate", 2: "L2 leaf refit", 3: "L3 full retrain"};
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const $ = id => document.getElementById(id);
-const fmt = (v, d = 3) => v == null ? "–" : (+v).toFixed(d);
-const rel = s => { const x = s - T0, a = Math.abs(x); return (x < 0 ? "−" : "+") + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(Math.floor(a % 60)).padStart(2, "0"); };
-let cur = Math.max(START, T0 - 15 * 60), playing = false, speed = 60, mode = D.is_real ? "ll" : "extra";
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (v, d = 4) => (v == null || !isFinite(v)) ? "--" : (+v).toFixed(d);
+const signed = (v, d = 4) => (v == null || !isFinite(v)) ? "--" : ((+v >= 0 ? "+" : "") + (+v).toFixed(d));
+const rel = s => {
+  const x = Math.round(s - T0);
+  const a = Math.abs(x);
+  return (x < 0 ? "-" : "+") + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0");
+};
 
-// ---------- header / nav
-$("sub").textContent = D.title + " · " + D.note;
-for (const e of D.nav) { const o = document.createElement("option"); o.value = e.id; o.textContent = e.title; o.selected = e.id === D.id; $("nav").appendChild(o); }
-$("nav").onchange = e => location.href = e.target.value + ".html";
+// ---------- Theme persistence (Dark Desk default / Light Projector mode)
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  try { localStorage.setItem("triage_theme", theme); } catch (_) {}
+  $("themeBtn").textContent = theme === "dark" ? "Projector [L]" : "Dark Desk [L]";
+}
+let initTheme = "dark";
+try {
+  const saved = localStorage.getItem("triage_theme");
+  if (saved === "light" || saved === "dark") initTheme = saved;
+} catch (_) {}
+applyTheme(initTheme);
+
+// ---------- State
+let cur = Math.max(START, T0 - 600);
+let playing = false;
+let speed = 20;
+let errMode = D.is_real ? "diff" : "extra";
+let botTab = "mm";
+let auditScope = "live";
+let hoverS = null;
+let dragging = false;
+
+// ---------- Episode Switcher (grouped)
+const groups = {};
+for (const item of D.nav) {
+  const g = item.group || "Replays";
+  if (!groups[g]) groups[g] = [];
+  groups[g].push(item);
+}
+for (const [gName, items] of Object.entries(groups)) {
+  const og = document.createElement("optgroup");
+  og.label = gName;
+  for (const e of items) {
+    const o = document.createElement("option");
+    o.value = e.id;
+    o.textContent = e.short_title || e.title;
+    o.selected = e.id === D.id;
+    og.appendChild(o);
+  }
+  $("nav").appendChild(og);
+}
+$("nav").onchange = e => { location.href = e.target.value + ".html"; };
+
 if (D.is_real) {
-  $("mExtra").textContent = "vs frozen";
-  $("mExtra").classList.remove("on");
-  $("mLL").classList.add("on");
-  $("toShift").textContent = "Jump to event −2 min";
-  $("foot").textContent = "TRIAGE v4 replay of a real Binance BTCUSDT perpetual futures event (100 ms, CryptoHFTData verified identical to our live recorder). " +
-    "Stressed head trained strictly on earlier high-volatility days (< champion day). Passive MM evaluation uses strictly causal validation-fixed theta_mm = " + fmt(D.theta_mm, 4) + ".";
+  $("mExtra").textContent = "vs Frozen";
+  $("mLL").textContent = "Log Loss";
+  $("k1Lbl").textContent = "60m Log Loss vs Frozen";
+  $("k2Lbl").textContent = "First-10m vs Frozen";
 } else {
-  $("foot").textContent = "TRIAGE v4 replay of a simulated stream built from Tardis.dev Binance BTCUSDT perpetual data (100 ms). " +
-    "Stressed head trained strictly on earlier pre-dev high-volatility days. Passive MM evaluation uses validation-fixed theta_mm = " + fmt(D.theta_mm, 4) + ".";
+  $("mExtra").textContent = "Extra Error";
+  $("mLL").textContent = "Log Loss";
+  $("k1Lbl").textContent = "Extra Log Loss (Live / 60m)";
+  $("k2Lbl").textContent = "First-10m Extra Error";
 }
-$("scrub").min = START; $("scrub").max = N - 1;
+$("scrub").min = START;
+$("scrub").max = N - 1;
+$("scrubStart").textContent = rel(START);
+$("scrubEnd").textContent = rel(N - 1);
+$("epMeta").textContent = D.note;
 
-// ---------- event list (condensed: alarms only at onset)
-const evs = [];
-const seen = {input_alarm: new Set(), model_wrong: new Set()};
-for (const e of D.events) if (e.kind in seen) seen[e.kind].add(e.second);
-for (const e of D.events) {
-  if ((e.kind in seen) && seen[e.kind].has(e.second - 60)) continue;
-  let txt = null;
-  if (e.kind === "input_alarm") txt = `<b>Input alarm</b>: ${e.n_families ?? e.n_features} families/features shifted (KS)`;
-  if (e.kind === "model_wrong") txt = `<b>Model check</b>: surprise ${fmt(e.minute_mean)} &gt; τ ${fmt(D.tau)}${e.l1_anesthesia ? " (L1 anesthesia)" : ""}`;
-  if (e.kind === "fix_started") txt = `Diagnosis → <b>${LEVEL[e.level]}</b> (${e.input_alarm ? "inputs shifted" : "inputs same"}, ${e.model_wrong ? "model wrong" : e.underconf_alarm ? "underconfident" : "model OK"})`;
-  if (e.kind === "shadow_start") txt = `Shadow test: ${LEVEL[e.level]} candidate predicts next 2 min unseen`;
-  if (e.kind === "l1_reject") txt = `<b>L1+ guard</b>: skipped noisy recalibration (HO ${fmt(e.ll_champion_ho)} vs ${fmt(e.ll_candidate_ho)})`;
-  if (e.kind === "promote") txt = e.level === 1
-     ? `<b>Applied L1+</b>: T=${fmt(e.T, 2)}${e.l1_anesthesia ? " (escalating to L2/L3)" : ""} → ${e.version}`
-     : `<b>Gate: promoted ${e.version}</b> (LL ${fmt(e.ll_champion)} → ${fmt(e.ll_candidate)})`;
-  if (e.kind === "reject") txt = `<b>Gate: rejected</b> ${LEVEL[e.level]} (LL ${fmt(e.ll_champion)} → ${fmt(e.ll_candidate)}, rec drop ${fmt(e.max_recall_drop, 2)})`;
-  if (e.kind === "l3_budget_exhausted") txt = "L3 skipped: hourly compute cap reached";
-  if (txt) evs.push({s: e.second, txt, kind: e.kind, e});
+// ---------- Static summary telemetry (First-10m & 60m)
+const M_SUM = D.summary;
+function initSummaryTelemetry() {
+  if (D.is_real) {
+    const d10 = M_SUM.v4_10m_vs_fr;
+    $("k2Main").textContent = signed(d10, 4);
+    $("k2Main").className = d10 <= 0 ? "pos" : "neg";
+    $("k2Delta").textContent = "LL";
+    $("k2Delta").className = "";
+    $("k2Sub").textContent = `v4 ${fmt(M_SUM.v4_ll10, 3)} vs frozen ${fmt(M_SUM.fr_ll10, 3)}`;
+  } else {
+    const red10 = M_SUM.fr_ex10 > 1e-6 ? (1 - M_SUM.v4_ex10 / M_SUM.fr_ex10) * 100 : 0;
+    $("k2Main").textContent = signed(M_SUM.v4_ex10, 4);
+    $("k2Main").className = M_SUM.v4_ex10 < M_SUM.fr_ex10 ? "pos" : "neg";
+    $("k2Delta").textContent = `${red10 >= 0 ? "-" : "+"}${Math.abs(red10).toFixed(0)}%`;
+    $("k2Delta").className = red10 >= 0 ? "pos" : "neg";
+    $("k2Sub").textContent = `frozen ${signed(M_SUM.fr_ex10, 4)} · 10m post-t0`;
+  }
 }
-evs.push({s: T0, txt: D.is_real ? "<b>Real event t0</b> (market shock / release)" : "<b>Shift injected</b> (known start time, for evaluation)", kind: "shift"});
-evs.sort((a, b) => a.s - b.s);
+initSummaryTelemetry();
 
-// ---------- chart helpers
+// ---------- SVG Chart Engine (Shared exact X-axis & unified crosshair)
 const NS = "http://www.w3.org/2000/svg";
-function el(tag, attrs, parent) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
-const M = {l: 46, r: 14, t: 10, b: 22};
-function frame(svg) {
+const PAD = { l: 52, r: 16, t: 14, b: 22 };
+function svgEl(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function makeFrame(svg) {
   svg.innerHTML = "";
-  const W = svg.clientWidth, H = +svg.getAttribute("height");
-  const x = s => M.l + (s - START) / (N - 1 - START) * (W - M.l - M.r);
-  const sx = px => START + (px - M.l) / (W - M.l - M.r) * (N - 1 - START);
-  return {W, H, x, sx};
+  const rect = svg.getBoundingClientRect();
+  const W = Math.max(300, Math.floor(rect.width));
+  const H = Math.max(90, Math.floor(rect.height));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = s => PAD.l + (s - START) / (N - 1 - START) * (W - PAD.l - PAD.r);
+  const sx = px => START + (px - PAD.l) / (W - PAD.l - PAD.r) * (N - 1 - START);
+  return { W, H, x, sx };
 }
-function yScale(lo, hi, H) { return v => H - M.b - (v - lo) / (hi - lo || 1) * (H - M.t - M.b); }
-function niceTicks(lo, hi, n = 4) { const span = hi - lo || 1; const step = Math.pow(10, Math.floor(Math.log10(span / n))); const m = ([1, 2, 2.5, 5, 10].find(k => span / (k * step) <= n) || 10) * step; const out = []; for (let v = Math.ceil(lo / m) * m; v <= hi + 1e-9; v += m) out.push(+v.toFixed(6)); return out; }
-function axes(g, f, y, ticks, lo, hi, d = 2) {
-  for (const t of ticks) { el("line", {x1: M.l, x2: f.W - M.r, y1: y(t), y2: y(t), stroke: css("--grid")}, g); const tx = el("text", {x: M.l - 6, y: y(t) + 4, "text-anchor": "end"}, g); tx.textContent = t.toFixed(d); }
-  for (let m = Math.ceil((START - T0) / 600) * 10; (T0 + m * 60) < N; m += 10) { const tx = el("text", {x: f.x(T0 + m * 60), y: f.H - 6, "text-anchor": "middle"}, g); tx.textContent = (m > 0 ? "+" : "") + m + " min"; }
+function yScale(lo, hi, H, topPad = PAD.t, botPad = PAD.b) {
+  const span = (hi - lo) || 1;
+  return v => H - botPad - ((v - lo) / span) * (H - topPad - botPad);
 }
-function path(f, y, arr, attrs, g) {
+function niceTicks(lo, hi, count = 4) {
+  const span = Math.abs(hi - lo) || 1;
+  const raw = span / count;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = ([1, 2, 2.5, 5, 10].find(m => raw / (m * pow) <= 1) || 10) * pow;
+  const out = [];
+  const start = Math.ceil(lo / step - 1e-9) * step;
+  for (let v = start; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+function drawAxes(g, f, y, ticks, decimals = 2, showX = false) {
+  for (const t of ticks) {
+    const yy = y(t);
+    svgEl("line", { x1: PAD.l, x2: f.W - PAD.r, y1: yy, y2: yy, stroke: css("--grid"), "stroke-width": 1 }, g);
+    const tx = svgEl("text", { x: PAD.l - 6, y: yy + 3.5, "text-anchor": "end" }, g);
+    tx.textContent = t.toFixed(decimals);
+  }
+  const firstMin = Math.ceil((START - T0) / 600) * 10;
+  for (let m = firstMin; T0 + m * 60 < N; m += 10) {
+    const xx = f.x(T0 + m * 60);
+    svgEl("line", { x1: xx, x2: xx, y1: PAD.t, y2: f.H - PAD.b, stroke: css("--grid"), "stroke-width": 0.7, "stroke-dasharray": "2 3" }, g);
+    if (showX) {
+      const tx = svgEl("text", { x: xx, y: f.H - 6, "text-anchor": "middle" }, g);
+      tx.textContent = (m > 0 ? "+" : "") + m + "m";
+    }
+  }
+}
+function drawBands(g, f, arr, fill) {
+  let s0 = null;
+  const h = f.H - PAD.t - PAD.b;
+  for (let s = START; s <= N; s++) {
+    const on = s < N && arr[s] > 0.5;
+    if (on && s0 == null) s0 = s;
+    if (!on && s0 != null) {
+      svgEl("rect", { x: f.x(s0), y: PAD.t, width: Math.max(1, f.x(s) - f.x(s0)), height: h, fill }, g);
+      s0 = null;
+    }
+  }
+}
+function drawLinePath(g, f, y, arr, attrs, step = 2) {
   let d = "", pen = false;
-  for (let s = START; s < N; s += 2) { const v = arr[s]; if (v == null) { pen = false; continue; } d += (pen ? "L" : "M") + f.x(s).toFixed(1) + "," + y(v).toFixed(1); pen = true; }
-  return el("path", {d, fill: "none", "stroke-linejoin": "round", ...attrs}, g);
+  for (let s = START; s < N; s += step) {
+    const v = arr[s];
+    if (v == null || !isFinite(v)) { pen = false; continue; }
+    d += (pen ? "L" : "M") + f.x(s).toFixed(1) + "," + y(v).toFixed(1);
+    pen = true;
+  }
+  if (!d) return null;
+  return svgEl("path", { d, fill: "none", "stroke-linejoin": "round", ...attrs }, g);
 }
-function clipFor(svg, id, f) { const defs = el("defs", {}, svg); const cp = el("clipPath", {id}, defs); return el("rect", {x: 0, y: 0, width: f.x(cur), height: f.H}, cp); }
-function shiftLine(g, f) { el("line", {x1: f.x(T0), x2: f.x(T0), y1: M.t, y2: f.H - M.b, stroke: css("--ink2"), "stroke-width": 1.2, "stroke-dasharray": "4 3"}, g); const t = el("text", {x: f.x(T0) + 4, y: M.t + 10}, g); t.textContent = D.is_real ? "event" : "shift"; }
-function bands(g, f, arr, color, op, yTop = M.t, yBot = null) {
-  let s0 = null; const h = (yBot ?? (f.H - M.b)) - yTop;
-  for (let s = START; s <= N; s++) { const on = s < N && arr[s] > 0.5; if (on && s0 == null) s0 = s; if (!on && s0 != null) { el("rect", {x: f.x(s0), y: yTop, width: Math.max(1, f.x(s) - f.x(s0)), height: h, fill: color, opacity: op}, g); s0 = null; } }
+function drawShiftMarker(g, f, labelText) {
+  const xx = f.x(T0);
+  svgEl("line", { x1: xx, x2: xx, y1: PAD.t, y2: f.H - PAD.b, stroke: css("--stressed"), "stroke-width": 1.2, "stroke-dasharray": "4 3" }, g);
+  if (labelText) {
+    const bg = svgEl("rect", { x: xx + 4, y: PAD.t + 1, width: Math.min(200, labelText.length * 6.4 + 10), height: 15, rx: 2, fill: css("--surface"), stroke: css("--stressed"), "stroke-width": 0.8 }, g);
+    const tx = svgEl("text", { x: xx + 9, y: PAD.t + 11.5, style: `fill:${css("--stressed")};font-size:10px;font-weight:700` }, g);
+    tx.textContent = labelText;
+    bg.setAttribute("width", Math.max(54, tx.getComputedTextLength ? tx.getComputedTextLength() + 10 : labelText.length * 6.4 + 10));
+  }
 }
-const charts = {};
 
-function drawA() {
-  const svg = $("chartA"), f = frame(svg);
-  const ser = D.is_real
-    ? (mode === "extra"
-        ? [["extra_f", "--frozen", 1.5, "scheduled − frozen", "4 3"], ["extra_t", "--triage", 2.4, "TRIAGE v4 − frozen"]]
-        : [["ll_o", "--oracle", 1.6, "scheduled (30 min)", "4 3"], ["ll_f", "--frozen", 1.8, "never updated"], ["ll_t", "--triage", 2.4, "TRIAGE v4"]])
-    : (mode === "extra"
-        ? [["extra_f", "--frozen", 1.8, "never updated"], ["extra_t", "--triage", 2.4, "TRIAGE v4"]]
-        : [["ll_o", "--oracle", 1.4, "trained on post-shift data", "4 3"], ["ll_f", "--frozen", 1.8, "never updated"], ["ll_t", "--triage", 2.4, "TRIAGE v4"]]);
+const C = {}; // chart handles
+
+function drawPanel1() {
+  const svg = $("svgErr"), f = makeFrame(svg);
+  const gBase = svgEl("g", {}, svg);
+  let series = [];
+  if (D.is_real) {
+    if (errMode === "diff") {
+      series = [
+        { k: "extra_f", col: "--frozen", w: 1.5, dash: "5 3", lab: "Scheduled - Frozen" },
+        { k: "extra_t", col: "--triage", w: 2.0, dash: null, lab: "TRIAGE v4 - Frozen" },
+      ];
+    } else {
+      series = [
+        { k: "ll_f", col: "--frozen", w: 1.5, dash: "5 3", lab: "Frozen" },
+        { k: "ll_o", col: "--ref-line", w: 1.2, dash: "2 3", lab: "Scheduled (30m)" },
+        { k: "ll_t", col: "--triage", w: 2.0, dash: null, lab: "TRIAGE v4" },
+      ];
+    }
+  } else {
+    if (errMode === "extra") {
+      series = [
+        { k: "extra_f", col: "--frozen", w: 1.5, dash: "5 3", lab: "Frozen baseline" },
+        { k: "extra_t", col: "--triage", w: 2.0, dash: null, lab: "TRIAGE v4" },
+      ];
+    } else {
+      series = [
+        { k: "ll_f", col: "--frozen", w: 1.5, dash: "5 3", lab: "Frozen" },
+        { k: "ll_o", col: "--ref-line", w: 1.2, dash: "2 3", lab: "Post-shift oracle" },
+        { k: "ll_t", col: "--triage", w: 2.0, dash: null, lab: "TRIAGE v4" },
+      ];
+    }
+  }
   let lo = Infinity, hi = -Infinity;
-  for (const [k] of ser) for (let s = START; s < N; s++) { const v = S[k][s]; if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
-  if (mode === "extra") lo = Math.min(lo, 0);
-  const pad = (hi - lo) * 0.08 || 0.05; lo -= pad; hi += pad * 2.5;
-  const y = yScale(lo, hi, f.H), g = el("g", {}, svg);
-  axes(g, f, y, niceTicks(lo, hi), lo, hi, mode === "extra" ? 2 : 1);
-  if (mode === "extra") el("line", {x1: M.l, x2: f.W - M.r, y1: y(0), y2: y(0), stroke: css("--muted")}, g);
-  el("rect", {x: f.x(cur), y: M.t, width: Math.max(0, f.W - M.r - f.x(cur)), height: f.H - M.t - M.b, fill: css("--future")}, svg).classList.add("fut");
-  const clip = clipFor(svg, "clipA", f), dg = el("g", {"clip-path": "url(#clipA)"}, svg);
-  for (const [k, c, w, , dash] of ser) path(f, y, S[k], {stroke: css(c), "stroke-width": w, ...(dash ? {"stroke-dasharray": dash} : {})}, dg);
-  shiftLine(g, f);
-  const marks = evs.filter(e => e.kind === "promote" || e.kind === "reject");
-  marks.forEach((e, i) => {
-    const mg = el("g", {"clip-path": "url(#clipA)"}, svg), xm = f.x(e.s);
-    el("line", {x1: xm, x2: xm, y1: M.t, y2: M.t + 12, stroke: e.kind === "reject" ? css("--muted") : css("--triage"), "stroke-width": 2}, mg);
-    const t = el("text", {x: xm, y: M.t + 24 + 11 * (i % 2), "text-anchor": "middle"}, mg);
-    t.textContent = e.kind === "reject" ? "✕L" + e.e.level : "L" + e.e.level;
+  for (const sr of series) {
+    const arr = S[sr.k];
+    for (let s = START; s < N; s++) {
+      const v = arr[s];
+      if (v != null && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    }
+  }
+  if (!isFinite(lo)) { lo = 0; hi = 1; }
+  if (errMode === "extra" || errMode === "diff") { lo = Math.min(lo, 0); hi = Math.max(hi, 0.01); }
+  const span = (hi - lo) || 0.05;
+  lo -= span * 0.08;
+  hi += span * 0.22;
+  const y = yScale(lo, hi, f.H, PAD.t + 8, PAD.b);
+
+  drawAxes(gBase, f, y, niceTicks(lo, hi, 4), (errMode === "extra" || errMode === "diff") ? 3 : 2, false);
+  if (errMode === "extra" || errMode === "diff") {
+    svgEl("line", { x1: PAD.l, x2: f.W - PAD.r, y1: y(0), y2: y(0), stroke: css("--border-strong"), "stroke-width": 1 }, gBase);
+  }
+  drawBands(gBase, f, S.low_trust, css("--trust-band"));
+
+  const defs = svgEl("defs", {}, svg);
+  const cp = svgEl("clipPath", { id: "clipErr" }, defs);
+  const clipRect = svgEl("rect", { x: 0, y: 0, width: f.x(cur), height: f.H }, cp);
+  const gData = svgEl("g", { "clip-path": "url(#clipErr)" }, svg);
+  for (const sr of series) {
+    drawLinePath(gData, f, y, S[sr.k], {
+      stroke: css(sr.col),
+      "stroke-width": sr.w,
+      ...(sr.dash ? { "stroke-dasharray": sr.dash } : {}),
+    });
+  }
+
+  // Intervention pin markers along the top edge
+  const pins = D.pins || [];
+  let lastPinX = -999;
+  pins.forEach((p, idx) => {
+    const xx = f.x(p.s);
+    const isRej = p.kind === "reject";
+    const col = isRej ? css("--frozen") : (p.level === 3 ? css("--triage") : (p.level === 2 ? css("--calm") : css("--stressed")));
+    const rowOff = (xx - lastPinX < 28) ? ((idx % 2) * 13) : 0;
+    lastPinX = xx;
+    svgEl("line", { x1: xx, x2: xx, y1: PAD.t - 2, y2: PAD.t + 8 + rowOff, stroke: col, "stroke-width": 1.3 }, gData);
+    const lbl = svgEl("text", { x: xx, y: PAD.t + 16 + rowOff, "text-anchor": "middle", style: `fill:${col};font-size:9.5px;font-weight:700` }, gData);
+    lbl.textContent = p.label;
   });
-  $("aLeg").innerHTML = ser.map(([k, c, , lab, dash]) => `<span><i style="background:var(${c})${dash ? ";opacity:.7" : ""}"></i>${lab}</span>`).join("") + `<span>▏L1/L2/L3 = slow-path fix, ✕ = gate rejected</span>`;
-  $("aCap").textContent = D.is_real
-    ? (mode === "extra"
-        ? "Log-loss difference vs never-updated model (5-min rolling). Negative = better than frozen."
-        : "Log loss, 2-min rolling. Lower is better. All policies see the exact same live Binance stream.")
-    : (mode === "extra"
-        ? "Extra log loss vs held-out post-shift oracle (5-min rolling). 0 = as good as a model that already knew the new regime."
-        : "Log loss, 2-min rolling. Lower is better. Both models see the same stream.");
-  const cursor = el("line", {y1: M.t, y2: f.H - M.b, stroke: css("--ink"), "stroke-width": 1.6}, svg);
-  charts.A = {svg, f, y, clip, cursor, keys: ser.map(s => [s[0], s[3]])};
+
+  drawShiftMarker(gBase, f, D.t0_label || (D.is_real ? "Event t0" : "Shift t0"));
+
+  const futMask = svgEl("rect", { x: f.x(cur), y: PAD.t, width: Math.max(0, f.W - PAD.r - f.x(cur)), height: f.H - PAD.t - PAD.b, fill: css("--future-mask") }, svg);
+  const cursor = svgEl("line", { x1: f.x(cur), x2: f.x(cur), y1: PAD.t, y2: f.H - PAD.b, stroke: css("--text"), "stroke-width": 1.3 }, svg);
+  const hoverLine = svgEl("line", { x1: 0, x2: 0, y1: PAD.t, y2: f.H - PAD.b, stroke: css("--crosshair"), "stroke-width": 1, "stroke-dasharray": "2 2", visibility: "hidden" }, svg);
+
+  $("p1Leg").innerHTML = series.map(sr => {
+    const cls = sr.dash ? "swatch dashed" : "swatch";
+    const sty = sr.dash ? "" : `background:var(${sr.col})`;
+    return `<span class="legend-item"><i class="${cls}" style="${sty}"></i>${sr.lab}</span>`;
+  }).join("") + `<span class="legend-item"><i class="swatch box" style="background:rgba(239,68,68,0.35)"></i>Low trust</span>`;
+
+  C.err = { svg, f, clipRect, futMask, cursor, hoverLine };
 }
 
-function drawW() {
-  const svg = $("chartW"), f = frame(svg);
-  const y = yScale(0, 1, f.H), g = el("g", {}, svg);
-  axes(g, f, y, [0, 0.25, 0.5, 0.75, 1.0], 0, 1, 2);
-  el("rect", {x: f.x(cur), y: M.t, width: Math.max(0, f.W - M.r - f.x(cur)), height: f.H - M.t - M.b, fill: css("--future")}, svg);
-  const clip = clipFor(svg, "clipW", f), dg = el("g", {"clip-path": "url(#clipW)"}, svg);
-  const ser = [
-    ["w_calm", "--w-calm", 2.0, "Calm anchor"],
-    ["w_stressed", "--w-stressed", 2.0, "Stressed head"],
-    ["w_adapted", "--w-adapted", 2.0, "Adapted (L1+/L2/L3)"],
-    ["w_defensive", "--w-defensive", 2.0, "Defensive prior"],
+function drawPanel2() {
+  const svg = $("svgWeights"), f = makeFrame(svg);
+  const gBase = svgEl("g", {}, svg);
+  const y = yScale(0, 1, f.H, PAD.t - 2, PAD.b - 6);
+  drawAxes(gBase, f, y, [0, 0.25, 0.5, 0.75, 1.0], 2, false);
+
+  const defs = svgEl("defs", {}, svg);
+  const cp = svgEl("clipPath", { id: "clipW" }, defs);
+  const clipRect = svgEl("rect", { x: 0, y: 0, width: f.x(cur), height: f.H }, cp);
+  const gData = svgEl("g", { "clip-path": "url(#clipW)" }, svg);
+
+  // Stacked area order (bottom -> top): Calm, Stressed, Adapted, Defensive
+  const order = [
+    { k: "w_calm", col: "--calm" },
+    { k: "w_stressed", col: "--stressed" },
+    { k: "w_adapted", col: "--adapted" },
+    { k: "w_defensive", col: "--defensive" },
   ];
-  for (const [k, c, w] of ser) path(f, y, S[k], {stroke: css(c), "stroke-width": w}, dg);
-  shiftLine(g, f);
-  const cursor = el("line", {y1: M.t, y2: f.H - M.b, stroke: css("--ink"), "stroke-width": 1.6}, svg);
-  charts.W = {svg, f, y, clip, cursor, keys: ser.map(s => [s[0], s[3]])};
-}
+  const step = 3;
+  const xs = [];
+  for (let s = START; s < N; s += step) xs.push(s);
+  if (xs[xs.length - 1] !== N - 1) xs.push(N - 1);
 
-function drawB() {
-  const svg = $("chartB"), f = frame(svg);
-  let hi = D.tau * 1.5, lo = -0.05;
-  for (let s = START; s < N; s++) {
-    if (S.surprise[s] != null) { hi = Math.max(hi, S.surprise[s]); lo = Math.min(lo, S.surprise[s]); }
-    if (S.raw_surprise && S.raw_surprise[s] != null) { hi = Math.max(hi, S.raw_surprise[s]); lo = Math.min(lo, S.raw_surprise[s]); }
+  const cumPrev = new Array(xs.length).fill(0);
+  for (const layer of order) {
+    const arr = S[layer.k];
+    const cumNext = new Array(xs.length);
+    for (let i = 0; i < xs.length; i++) {
+      const v = arr[xs[i]] ?? 0;
+      cumNext[i] = Math.min(1, cumPrev[i] + v);
+    }
+    let d = "";
+    for (let i = 0; i < xs.length; i++) {
+      d += (i === 0 ? "M" : "L") + f.x(xs[i]).toFixed(1) + "," + y(cumNext[i]).toFixed(1);
+    }
+    for (let i = xs.length - 1; i >= 0; i--) {
+      d += "L" + f.x(xs[i]).toFixed(1) + "," + y(cumPrev[i]).toFixed(1);
+    }
+    d += "Z";
+    svgEl("path", { d, fill: css(layer.col), "fill-opacity": 0.76, stroke: css(layer.col), "stroke-width": 0.6, "stroke-opacity": 0.9 }, gData);
+    for (let i = 0; i < xs.length; i++) cumPrev[i] = cumNext[i];
   }
-  hi *= 1.1; lo = Math.min(lo * 1.1, -0.02);
-  const y = yScale(lo, hi, f.H), g = el("g", {}, svg);
-  axes(g, f, y, niceTicks(lo, hi, 3), lo, hi, 2);
-  el("rect", {x: f.x(cur), y: M.t, width: Math.max(0, f.W - M.r - f.x(cur)), height: f.H - M.t - M.b, fill: css("--future")}, svg);
-  const clip = clipFor(svg, "clipB", f), dg = el("g", {"clip-path": "url(#clipB)"}, svg);
-  bands(dg, f, S.model_wrong, css("--serious"), 0.22);
-  bands(dg, f, S.low_trust, css("--w-defensive"), 0.45, M.t, M.t + 8);
-  el("line", {x1: M.l, x2: f.W - M.r, y1: y(D.tau), y2: y(D.tau), stroke: css("--muted"), "stroke-dasharray": "5 4"}, g);
-  const tt = el("text", {x: f.W - M.r, y: y(D.tau) - 4, "text-anchor": "end"}, g); tt.textContent = "τ = " + fmt(D.tau);
-  if (S.raw_surprise) path(f, y, S.raw_surprise, {stroke: css("--raw-sur"), "stroke-width": 1.6, "stroke-dasharray": "4 3"}, dg);
-  path(f, y, S.surprise, {stroke: css("--triage"), "stroke-width": 2}, dg);
-  shiftLine(g, f);
-  const cursor = el("line", {y1: M.t, y2: f.H - M.b, stroke: css("--ink"), "stroke-width": 1.6}, svg);
-  charts.B = {svg, f, y, clip, cursor, keys: [["surprise", "calibrated surprise"], ["raw_surprise", "raw booster surprise"]]};
+
+  drawShiftMarker(gBase, f, null);
+  const futMask = svgEl("rect", { x: f.x(cur), y: PAD.t - 2, width: Math.max(0, f.W - PAD.r - f.x(cur)), height: f.H - PAD.t - PAD.b + 8, fill: css("--future-mask") }, svg);
+  const cursor = svgEl("line", { x1: f.x(cur), x2: f.x(cur), y1: PAD.t - 2, y2: f.H - PAD.b + 6, stroke: css("--text"), "stroke-width": 1.3 }, svg);
+  const hoverLine = svgEl("line", { x1: 0, x2: 0, y1: PAD.t - 2, y2: f.H - PAD.b + 6, stroke: css("--crosshair"), "stroke-width": 1, "stroke-dasharray": "2 2", visibility: "hidden" }, svg);
+
+  C.weights = { svg, f, clipRect, futMask, cursor, hoverLine };
 }
 
-const RAMP = ["--r100", "--r250", "--r400", "--r550", "--r700"];
-function drawC() {
-  const svg = $("chartC"), f0 = frame(svg);
-  const LM = 112, H = +svg.getAttribute("height"), nf = D.features.length, rowH = (H - M.t - M.b - 14) / nf;
-  const W = f0.W, x = s => LM + (s - START) / (N - 1 - START) * (W - LM - M.r);
-  const f = {W, H, x, sx: px => START + (px - LM) / (W - LM - M.r) * (N - 1 - START)};
-  const g = el("g", {}, svg);
-  D.features.forEach((name, j) => { const t = el("text", {x: LM - 6, y: M.t + 14 + j * rowH + rowH * 0.75, "text-anchor": "end", style: "font-size:10px"}, g); t.textContent = name; });
-  const clip = clipFor(svg, "clipC", f), dg = el("g", {"clip-path": "url(#clipC)"}, svg);
-  const cw = Math.max(1.5, x(START + 60) - x(START));
-  for (const [s, Dv] of D.ks_evals) {
-    Dv.forEach((v, j) => { const r = v / D.ks_thresholds[j]; const k = r > 1 ? (r > 1.5 ? 4 : 3) : r > 0.75 ? 2 : r > 0.5 ? 1 : 0; el("rect", {x: x(s) - cw, y: M.t + 14 + j * rowH, width: cw - 0.6, height: rowH - 0.6, fill: css(RAMP[k]), opacity: k < 3 ? 0.55 : 1}, dg); });
-    if (S.input_alarm[s] > 0.5) el("rect", {x: x(s) - cw, y: M.t, width: cw - 0.6, height: 9, fill: css("--warning")}, dg);
+function drawPanel3() {
+  const svg = $("svgBot"), f = makeFrame(svg);
+  const gBase = svgEl("g", {}, svg);
+
+  const defs = svgEl("defs", {}, svg);
+  const cp = svgEl("clipPath", { id: "clipBot" }, defs);
+  const clipRect = svgEl("rect", { x: 0, y: 0, width: f.x(cur), height: f.H }, cp);
+  const gData = svgEl("g", { "clip-path": "url(#clipBot)" }, svg);
+
+  if (botTab === "mm") {
+    const arr = S.cum_mm_vs_frozen;
+    let lo = 0, hi = 0;
+    for (let s = START; s < N; s++) {
+      const v = arr[s];
+      if (v != null && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    }
+    if (hi - lo < 1) { hi += 10; lo -= 2; }
+    const pad = (hi - lo) * 0.14;
+    lo -= pad * 0.5;
+    hi += pad;
+    const y = yScale(lo, hi, f.H, PAD.t - 2, PAD.b);
+    drawAxes(gBase, f, y, niceTicks(lo, hi, 3), 0, true);
+    svgEl("line", { x1: PAD.l, x2: f.W - PAD.r, y1: y(0), y2: y(0), stroke: css("--border-strong"), "stroke-width": 1 }, gBase);
+    drawBands(gBase, f, S.low_trust, css("--trust-band"));
+
+    // Area fill between curve and 0
+    let areaD = "", pen = false, firstX = null, lastX = null;
+    for (let s = START; s < N; s += 3) {
+      const v = arr[s];
+      if (v == null || !isFinite(v)) continue;
+      const xx = f.x(s).toFixed(1), yy = y(v).toFixed(1);
+      if (!pen) { firstX = xx; areaD = `M${xx},${y(0).toFixed(1)}L${xx},${yy}`; pen = true; }
+      else areaD += `L${xx},${yy}`;
+      lastX = xx;
+    }
+    if (pen) {
+      areaD += `L${lastX},${y(0).toFixed(1)}Z`;
+      const endVal = arr[N - 1] ?? 0;
+      const fillCol = endVal >= 0 ? css("--triage") : css("--defensive");
+      svgEl("path", { d: areaD, fill: fillCol, "fill-opacity": 0.14 }, gData);
+      drawLinePath(gData, f, y, arr, { stroke: fillCol, "stroke-width": 2.0 }, 2);
+    }
+    $("p3Leg").innerHTML =
+      `<span class="legend-item"><i class="swatch" style="background:var(--triage)"></i>Cumulative bps saved vs Frozen (causal θ_mm=${fmt(D.theta_mm, 3)})</span>`;
+  } else {
+    let lo = -0.05, hi = D.tau * 1.6;
+    for (let s = START; s < N; s++) {
+      const a = S.surprise[s], b = S.raw_surprise[s];
+      if (a != null && isFinite(a)) { if (a < lo) lo = a; if (a > hi) hi = a; }
+      if (b != null && isFinite(b)) { if (b < lo) lo = b; if (b > hi) hi = b; }
+    }
+    const span = (hi - lo) || 0.2;
+    lo -= span * 0.08;
+    hi += span * 0.14;
+    const y = yScale(lo, hi, f.H, PAD.t - 2, PAD.b);
+    drawAxes(gBase, f, y, niceTicks(lo, hi, 3), 2, true);
+    drawBands(gBase, f, S.low_trust, css("--trust-band"));
+    svgEl("line", { x1: PAD.l, x2: f.W - PAD.r, y1: y(D.tau), y2: y(D.tau), stroke: css("--frozen"), "stroke-width": 1, "stroke-dasharray": "4 3" }, gBase);
+    const tlbl = svgEl("text", { x: f.W - PAD.r - 2, y: y(D.tau) - 4, "text-anchor": "end", style: `fill:${css("--muted")};font-size:10px` }, gBase);
+    tlbl.textContent = "tau = " + fmt(D.tau, 3);
+    drawLinePath(gData, f, y, S.raw_surprise, { stroke: css("--stressed"), "stroke-width": 1.5, "stroke-dasharray": "4 3" }, 2);
+    drawLinePath(gData, f, y, S.surprise, { stroke: css("--calm"), "stroke-width": 1.9 }, 2);
+    $("p3Leg").innerHTML =
+      `<span class="legend-item"><i class="swatch" style="background:var(--calm)"></i>Calibrated surprise</span>` +
+      `<span class="legend-item"><i class="swatch" style="background:repeating-linear-gradient(90deg,var(--stressed) 0 4px,transparent 4px 7px)"></i>Raw booster surprise</span>` +
+      `<span class="legend-item"><i class="swatch box" style="background:rgba(239,68,68,0.35)"></i>Low trust</span>`;
   }
-  const lt = el("text", {x: LM - 6, y: M.t + 8, "text-anchor": "end", style: "font-size:10px"}, g); lt.textContent = "input alarm";
-  el("line", {x1: x(T0), x2: x(T0), y1: M.t, y2: H - M.b, stroke: css("--ink2"), "stroke-width": 1.2, "stroke-dasharray": "4 3"}, g);
-  for (let m = Math.ceil((START - T0) / 600) * 10; (T0 + m * 60) < N; m += 10) { const tx = el("text", {x: x(T0 + m * 60), y: H - 6, "text-anchor": "middle"}, g); tx.textContent = (m > 0 ? "+" : "") + m + " min"; }
-  el("rect", {x: x(cur), y: M.t, width: Math.max(0, W - M.r - x(cur)), height: H - M.t - M.b, fill: css("--future")}, svg);
-  const cursor = el("line", {y1: M.t, y2: H - M.b, stroke: css("--ink"), "stroke-width": 1.6}, svg);
-  charts.C = {svg, f, clip, cursor, ks: true};
+
+  drawShiftMarker(gBase, f, null);
+  const futMask = svgEl("rect", { x: f.x(cur), y: PAD.t - 2, width: Math.max(0, f.W - PAD.r - f.x(cur)), height: f.H - PAD.t - PAD.b + 2, fill: css("--future-mask") }, svg);
+  const cursor = svgEl("line", { x1: f.x(cur), x2: f.x(cur), y1: PAD.t - 2, y2: f.H - PAD.b, stroke: css("--text"), "stroke-width": 1.3 }, svg);
+  const hoverLine = svgEl("line", { x1: 0, x2: 0, y1: PAD.t - 2, y2: f.H - PAD.b, stroke: css("--crosshair"), "stroke-width": 1, "stroke-dasharray": "2 2", visibility: "hidden" }, svg);
+
+  C.bot = { svg, f, clipRect, futMask, cursor, hoverLine };
 }
 
-function drawMM() {
-  const svg = $("mmChart"), W = svg.clientWidth, H = +svg.getAttribute("height"); svg.innerHTML = "";
-  const arr = S.cum_mm_vs_frozen || [];
-  let lo = 0, hi = 0;
-  for (let s = START; s < N; s++) { const v = arr[s]; if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
-  if (hi - lo < 1e-3) { hi += 10; lo -= 10; }
-  const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
-  const x = s => 42 + (s - START) / (N - 1 - START) * (W - 48);
-  const y = v => H - 12 - (v - lo) / (hi - lo) * (H - 22);
-  const defs = el("defs", {}, svg), cp = el("clipPath", {id: "clipMM"}, defs), clip = el("rect", {x: 0, y: 0, width: x(cur), height: H}, cp);
-  for (const v of [lo, 0, hi]) { el("line", {x1: 42, x2: W - 6, y1: y(v), y2: y(v), stroke: v === 0 ? css("--muted") : css("--grid")}, svg); const t = el("text", {x: 38, y: y(v) + 4, "text-anchor": "end", style: "font-size:10px"}, svg); t.textContent = (v > 0 ? "+" : "") + Math.round(v); }
-  let d = "", pen = false;
-  for (let s = START; s < N; s += 3) { const v = arr[s]; if (v == null) { pen = false; continue; } d += (pen ? "L" : "M") + x(s).toFixed(1) + "," + y(v).toFixed(1); pen = true; }
-  el("path", {d, fill: "none", stroke: css("--good"), "stroke-width": 2, "clip-path": "url(#clipMM)"}, svg);
-  el("line", {x1: x(T0), x2: x(T0), y1: 0, y2: H - 6, stroke: css("--muted"), "stroke-dasharray": "3 3"}, svg);
-  const cursor = el("circle", {r: 3.5, fill: css("--good")}, svg);
-  charts.MM = {x, y, clip, cursor, arr};
-  $("mmCap").textContent = "Post-t0 cumulative toxic sweep bps avoided vs frozen (causal θ_mm = " + fmt(D.theta_mm, 3) + "; total vs naive = +" + Math.round(D.mm_total_vs_naive || 0) + " bps).";
+function drawAll() {
+  drawPanel1();
+  drawPanel2();
+  drawPanel3();
+  renderAudit(true);
+  updateFrame(true);
 }
 
-function drawPrice() {
-  const svg = $("price"), W = svg.clientWidth, H = +svg.getAttribute("height"); svg.innerHTML = "";
-  const split = D.id === "covariate_splice";
-  const base = s => S.mid[(split && s >= T0) ? T0 : START];
-  const pc = []; for (let s = 0; s < N; s++) pc.push(S.mid[s] == null || s < START ? null : (S.mid[s] / base(s) - 1) * 100);
-  const vals = pc.filter(v => v != null), lo0 = Math.min(...vals), hi0 = Math.max(...vals);
-  const x = s => 38 + (s - START) / (N - 1 - START) * (W - 44), y = v => H - 10 - (v - lo0) / (hi0 - lo0 || 1) * (H - 18);
-  const defs = el("defs", {}, svg), cp = el("clipPath", {id: "clipP"}, defs), clip = el("rect", {x: 0, y: 0, width: x(cur), height: H}, cp);
-  for (const v of [lo0, 0, hi0]) { el("line", {x1: 38, x2: W - 6, y1: y(v), y2: y(v), stroke: css("--grid")}, svg); const t = el("text", {x: 34, y: y(v) + 4, "text-anchor": "end", style: "font-size:10px"}, svg); t.textContent = (v > 0 ? "+" : "") + v.toFixed(2) + "%"; }
-  let d = "", pen = false;
-  for (let s = START; s < N; s += 3) { const v = pc[s]; if (v == null || (split && s >= T0 && s - 3 < T0)) { pen = false; if (v == null) continue; } d += (pen ? "L" : "M") + x(s).toFixed(1) + "," + y(v).toFixed(1); pen = true; }
-  el("path", {d, fill: "none", stroke: css("--ink2"), "stroke-width": 1.4, "clip-path": "url(#clipP)"}, svg);
-  el("line", {x1: x(T0), x2: x(T0), y1: 0, y2: H - 6, stroke: css("--muted"), "stroke-dasharray": "3 3"}, svg);
-  const cursor = el("circle", {r: 3.5, fill: css("--ink")}, svg);
-  charts.P = {x, y: v => y(v), clip, cursor, pc};
-  $("priceCap").textContent = D.is_real
-    ? "% change from the start of the replay (real Binance BTCUSDT perpetual mid-price)."
-    : (split ? "% change from each day's segment start." : "% change from the start of the replay.");
+// ---------- Audit Tape (clickable, reverse chronological)
+const AUDIT = D.audit || [];
+let lastAudCount = -1;
+let lastActiveIdx = -1;
+
+function renderAudit(force) {
+  const s = Math.floor(cur);
+  const showAll = auditScope === "all" || (!playing && s >= N - 2);
+  const visible = showAll ? AUDIT : AUDIT.filter(e => e.s <= s);
+  let activeIdx = -1;
+  for (let i = visible.length - 1; i >= 0; i--) {
+    if (visible[i].s <= s) { activeIdx = i; break; }
+  }
+  if (!force && visible.length === lastAudCount && activeIdx === lastActiveIdx) return;
+  lastAudCount = visible.length;
+  lastActiveIdx = activeIdx;
+  $("audCount").textContent = `${visible.length} / ${AUDIT.length} events`;
+
+  const ul = $("auditList");
+  ul.innerHTML = "";
+  for (let i = visible.length - 1; i >= 0; i--) {
+    const ev = visible[i];
+    const li = document.createElement("li");
+    li.className = "audit-row" + (i === activeIdx ? " active" : "") + (ev.s > s ? " future" : "");
+    li.innerHTML =
+      `<span class="audit-ts mono">[${rel(ev.s)}]</span>` +
+      `<span class="tag mono ${ev.cls}">${ev.tag}</span>` +
+      `<span class="audit-msg">${ev.msg}</span>`;
+    li.onclick = () => {
+      cur = Math.min(N - 1, Math.max(START, ev.s));
+      updateFrame(true);
+    };
+    ul.appendChild(li);
+  }
+  if (visible.length === 0) {
+    const li = document.createElement("li");
+    li.className = "audit-row";
+    li.innerHTML = `<span class="audit-ts mono">--:--</span><span class="tag mono info">HOLD</span><span class="audit-msg">Monitoring stream; no interventions yet.</span>`;
+    ul.appendChild(li);
+  }
 }
 
-function drawPred() {
-  const svg = $("pred"), W = svg.clientWidth, H = +svg.getAttribute("height"); svg.innerHTML = "";
-  const cls = ["down", "flat", "up"], gw = (W - 20) / 3, bw = Math.min(34, gw / 3.2), y = v => H - 22 - v * (H - 44);
-  el("line", {x1: 10, x2: W - 10, y1: y(0), y2: y(0), stroke: css("--muted")}, svg);
-  const bars = [];
-  cls.forEach((c, i) => {
-    const cx = 10 + gw * i + gw / 2;
-    const bt = el("rect", {x: cx - bw - 1, width: bw, rx: 3, fill: css("--triage")}, svg), bf = el("rect", {x: cx + 1, width: bw, rx: 3, fill: css("--frozen")}, svg);
-    const lt = el("text", {x: cx - bw / 2 - 1, "text-anchor": "middle", style: "font-size:11px"}, svg), lf = el("text", {x: cx + bw / 2 + 1, "text-anchor": "middle", style: "font-size:11px"}, svg);
-    const lab = el("text", {x: cx, y: H - 6, "text-anchor": "middle", style: "font-size:12px;font-weight:600"}, svg); lab.textContent = c;
-    bars.push({bt, bf, lt, lf});
-  });
-  charts.pred = {bars, y};
-}
+// ---------- Per-frame update (rock-steady tabular numbers)
+const HEAD_META = [
+  { k: "w_calm", name: "Calm", col: "--calm" },
+  { k: "w_stressed", name: "Stressed", col: "--stressed" },
+  { k: "w_adapted", name: "Adapted", col: "--adapted" },
+  { k: "w_defensive", name: "Defensive", col: "--defensive" },
+];
 
-function drawAll() { drawA(); drawW(); drawB(); drawC(); drawMM(); drawPrice(); drawPred(); update(true); }
-
-// ---------- per-frame update
-let lastEventCount = -1;
-function badge(label, color, icon) { return `<span class="badge" style="background:color-mix(in srgb, ${color} 18%, transparent)"><span class="dot" style="background:${color}"></span>${icon} ${label}</span>`; }
-function update(force) {
+function updateFrame(forceAudit) {
   const s = Math.min(N - 1, Math.max(START, Math.floor(cur)));
-  for (const k of ["A", "W", "B", "C"]) { const c = charts[k]; const xx = c.f.x(s); c.clip.setAttribute("width", xx); c.cursor.setAttribute("x1", xx); c.cursor.setAttribute("x2", xx); const fut = c.svg.querySelectorAll(":scope > rect"); fut.forEach(r => { r.setAttribute("x", xx); r.setAttribute("width", Math.max(0, c.f.W - M.r - xx)); }); }
-  charts.P.clip.setAttribute("width", charts.P.x(s)); if (charts.P.pc[s] != null) { charts.P.cursor.setAttribute("cx", charts.P.x(s)); charts.P.cursor.setAttribute("cy", charts.P.y(charts.P.pc[s])); }
-  charts.MM.clip.setAttribute("width", charts.MM.x(s)); if (charts.MM.arr[s] != null) { charts.MM.cursor.setAttribute("cx", charts.MM.x(s)); charts.MM.cursor.setAttribute("cy", charts.MM.y(charts.MM.arr[s])); }
-  $("scrub").value = s;
-  $("clock").textContent = "t − shift  " + rel(s) + (playing ? "  ▶ " + speed + "×" : "");
-  // prediction
-  const {bars, y} = charts.pred;
-  bars.forEach((b, i) => {
-    const vt = S.pt[i][s] ?? 0, vf = S.pf[i][s] ?? 0;
-    b.bt.setAttribute("y", y(vt)); b.bt.setAttribute("height", Math.max(0, y(0) - y(vt)));
-    b.bf.setAttribute("y", y(vf)); b.bf.setAttribute("height", Math.max(0, y(0) - y(vf)));
-    b.lt.setAttribute("y", y(vt) - 4); b.lt.textContent = Math.round(vt * 100) + "%";
-    b.lf.setAttribute("y", y(vf) - 4); b.lf.textContent = Math.round(vf * 100) + "%";
-  });
-  const yl = S.y[s];
-  $("outcome").innerHTML = "Outcome (known 1 s later): <b>" + (yl == null ? "–" : ["down", "flat", "up"][yl]) + "</b>. Logged strictly before outcome exists.";
-  // tiles
-  const vi = S.version[s] ?? 0, ver = D.versions[Math.round(vi)] || "v0.0";
-  const heads = [["Calm", S.w_calm[s] ?? 0], ["Stressed", S.w_stressed[s] ?? 0], ["Adapted", S.w_adapted[s] ?? 0], ["Defensive", S.w_defensive[s] ?? 0]];
-  heads.sort((a, b) => b[1] - a[1]);
-  const changes = evs.filter(e => e.kind === "promote" && e.s <= s).length;
-  $("tVer").textContent = `${heads[0][0]} ${Math.round(heads[0][1] * 100)}%`;
-  $("tVerD").textContent = `adapted ${ver} · ${changes} slow-path fix${changes === 1 ? "" : "es"}`;
-  const last = [...evs].reverse().find(e => e.s <= s && ["promote", "reject", "l1_reject", "fix_started", "shadow_start"].includes(e.kind));
-  if (last) {
-    const lv = last.e.level, name = LEVEL[lv];
-    $("tAct").textContent = last.kind === "promote" ? name + " applied" : last.kind === "reject" ? name + " rejected" : last.kind === "l1_reject" ? "L1+ guarded" : last.kind === "shadow_start" ? name + " in shadow" : name + " started";
-    $("tActD").textContent = rel(last.s) + (last.kind === "promote" && last.e.gated ? " · passed gate" : "");
-  } else { $("tAct").textContent = "L0 · hold"; $("tActD").textContent = "fast Hedge active"; }
-  const ksE = [...D.ks_evals].reverse().find(([t]) => t <= s);
-  const nsh = ksE ? ksE[1].filter((v, j) => v > D.ks_thresholds[j]).length : 0;
-  $("tKS").innerHTML = S.input_alarm[s] > 0.5 ? badge("Inputs shifted", css("--warning"), "⚠") : badge("Inputs stable", css("--good"), "✓");
-  $("tKSD").textContent = ksE ? nsh + " of " + D.features.length + " features > thresh" : "warming up";
-  $("tSur").innerHTML = S.model_wrong[s] > 0.5 ? badge("Model wrong", css("--serious"), "✕") : badge("Model reliable", css("--good"), "✓");
-  $("tSurD").textContent = `cal ${fmt(S.surprise[s], 2)} · raw ${fmt(S.raw_surprise ? S.raw_surprise[s] : null, 2)} · τ ${fmt(D.tau, 2)}`;
-  const lt = S.low_trust[s] > 0.5;
-  $("tTrust").innerHTML = lt ? badge("Low trust", css("--w-defensive"), "!") : badge("Normal", css("--good"), "✓");
-  $("tTrustD").textContent = lt ? `defensive w=${Math.round((S.w_defensive[s] ?? 0) * 100)}% / model alert` : "quoting permitted";
-  const mmv = S.cum_mm_vs_frozen ? (S.cum_mm_vs_frozen[s] ?? 0) : 0;
-  const mmn = S.cum_mm_vs_naive ? (S.cum_mm_vs_naive[s] ?? 0) : 0;
-  $("tMM").textContent = (mmv >= 0 ? "+" : "") + mmv.toFixed(1) + " bps";
-  $("tMM").style.color = mmv >= 0 ? css("--good") : css("--serious");
-  $("tMMD").textContent = `vs frozen (+${mmn.toFixed(0)} vs naive)`;
-  // events
-  const shown = evs.filter(e => e.s <= s);
-  if (shown.length !== lastEventCount || force) {
-    const fresh = shown.length > lastEventCount && !force;
-    $("events").innerHTML = shown.slice().reverse().map((e, i) => `<li class="${fresh && i < shown.length - lastEventCount ? "new" : ""}"><span class="t">${rel(e.s)}</span><span>${e.txt}</span></li>`).join("") || "<li><span></span><span>No events yet.</span></li>";
-    lastEventCount = shown.length;
+  for (const ch of [C.err, C.weights, C.bot]) {
+    if (!ch) continue;
+    const xx = ch.f.x(s);
+    ch.clipRect.setAttribute("width", xx);
+    ch.cursor.setAttribute("x1", xx);
+    ch.cursor.setAttribute("x2", xx);
+    ch.futMask.setAttribute("x", xx);
+    ch.futMask.setAttribute("width", Math.max(0, ch.f.W - PAD.r - xx));
   }
-}
+  $("scrub").value = s;
+  $("clock").textContent = "t = " + rel(s);
 
-// ---------- playback
-let lastT = null;
-function tick(t) { if (lastT != null && playing) { cur += (t - lastT) / 1000 * speed; if (cur >= N - 1) { cur = N - 1; setPlay(false); } update(); } lastT = t; requestAnimationFrame(tick); }
-function setPlay(p) { playing = p; $("play").textContent = p ? "❚❚ Pause" : "▶ Play"; update(); }
-$("play").onclick = () => { if (cur >= N - 2) cur = START; setPlay(!playing); };
-$("speed").onchange = e => { speed = +e.target.value; update(); };
-$("toShift").onclick = () => { cur = T0 - 120; update(true); };
-$("scrub").oninput = e => { cur = +e.target.value; update(true); };
-$("mExtra").onclick = () => { mode = "extra"; $("mExtra").classList.add("on"); $("mLL").classList.remove("on"); drawA(); update(true); };
-$("mLL").onclick = () => { mode = "ll"; $("mLL").classList.add("on"); $("mExtra").classList.remove("on"); drawA(); update(true); };
-document.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); $("play").click(); } if (e.code === "ArrowRight") { cur = Math.min(N - 1, cur + 60); update(true); } if (e.code === "ArrowLeft") { cur = Math.max(START, cur - 60); update(true); } });
+  // Trust pill
+  const lt = (S.low_trust[s] ?? 0) > 0.5;
+  const pill = $("trustPill");
+  if (lt) {
+    pill.classList.add("low");
+    $("trustDot").style.background = css("--defensive");
+    $("trustTxt").textContent = "LOW TRUST";
+  } else {
+    pill.classList.remove("low");
+    $("trustDot").style.background = css("--triage");
+    $("trustTxt").textContent = "NORMAL";
+  }
 
-// ---------- hover tooltips (crosshair + values)
-const tip = $("tip");
-for (const k of ["A", "W", "B", "C"]) {
-  const svgId = {A: "chartA", W: "chartW", B: "chartB", C: "chartC"}[k];
-  const svg = $(svgId);
-  svg.addEventListener("mousemove", ev => {
-    const c = charts[k], r = svg.getBoundingClientRect(), s = Math.round(c.f.sx(ev.clientX - r.left));
-    if (s < START || s >= N) { tip.style.display = "none"; return; }
-    let html = `<b>${rel(s)}</b>`;
-    if (k === "C") { const e = [...D.ks_evals].reverse().find(([t]) => t <= s); if (e) { const row = Math.floor((ev.clientY - r.top - M.t - 14) / ((c.f.H - M.t - M.b - 14) / D.features.length)); if (row >= 0 && row < D.features.length) html += `<br>${D.features[row]}: KS ${fmt(e[1][row])} (thresh ${fmt(D.ks_thresholds[row])})`; html += `<br>${e[1].filter((v, j) => v > D.ks_thresholds[j]).length} features > thresh`; } }
-    else if (k === "W") { for (const [key, lab] of c.keys) html += `<br>${lab}: ${((S[key][s] ?? 0) * 100).toFixed(1)}%`; }
-    else for (const [key, lab] of c.keys) if (S[key]) html += `<br>${lab}: ${fmt(S[key][s])}`;
-    if (k === "B") html += `<br>τ: ${fmt(D.tau)} · ${S.model_wrong[s] > 0.5 ? "model wrong" : "model OK"}${S.low_trust[s] > 0.5 ? " · LOW TRUST" : ""}`;
-    tip.innerHTML = html; tip.style.display = "block"; tip.style.left = (ev.clientX + 14) + "px"; tip.style.top = (ev.clientY + 10) + "px";
+  // Telemetry cell 1: Live / 60m Extra LL or vs Frozen
+  if (D.is_real) {
+    const liveDiff = S.extra_t[s];
+    const d60 = M_SUM.v4_60m_vs_fr;
+    $("k1Main").textContent = signed(liveDiff, 4);
+    $("k1Main").className = (liveDiff ?? 0) <= 0 ? "pos" : "neg";
+    $("k1Delta").textContent = `60m ${signed(d60, 4)}`;
+    $("k1Delta").className = d60 <= 0 ? "pos" : "neg";
+    $("k1Sub").textContent = `live LL ${fmt(S.ll_t[s], 3)} vs fr ${fmt(S.ll_f[s], 3)}`;
+  } else {
+    const liveEx = S.extra_t[s], frEx = S.extra_f[s];
+    const red60 = M_SUM.fr_ex60 > 1e-6 ? (1 - M_SUM.v4_ex60 / M_SUM.fr_ex60) * 100 : 0;
+    $("k1Main").textContent = signed(liveEx, 4);
+    $("k1Main").className = (liveEx ?? 0) <= (frEx ?? 0) ? "pos" : "neg";
+    $("k1Delta").textContent = `60m ${red60 >= 0 ? "-" : "+"}${Math.abs(red60).toFixed(1)}%`;
+    $("k1Delta").className = red60 >= 0 ? "pos" : "neg";
+    $("k1Sub").textContent = `live fr ${signed(frEx, 4)} · 60m ${signed(M_SUM.v4_ex60, 4)}`;
+  }
+
+  // Telemetry cell 3: Live Cumulative MM Adverse Selection Saved vs Frozen + Uptime
+  const mmFr = S.cum_mm_vs_frozen[s] ?? 0;
+  const mmNv = S.cum_mm_vs_naive[s] ?? 0;
+  const liveUp = S.mm_uptime_cum ? S.mm_uptime_cum[s] : M_SUM.mm_uptime;
+  $("k3Main").textContent = (mmFr >= 0 ? "+" : "") + mmFr.toFixed(1) + " bps";
+  $("k3Main").className = mmFr >= 0 ? "pos" : "neg";
+  $("k3Up").textContent = liveUp != null ? `(${(liveUp * 100).toFixed(0)}% up)` : "";
+  $("k3Sub").textContent = `vs naive: +${mmNv.toFixed(0)} bps · 60m up ${(M_SUM.mm_uptime * 100).toFixed(1)}%`;
+
+  // Telemetry cell 4: Dominant Head
+  let best = HEAD_META[0], bestV = -1;
+  const wVals = HEAD_META.map(h => {
+    const v = S[h.k][s] ?? 0;
+    if (v > bestV) { bestV = v; best = h; }
+    return Math.round(v * 100);
   });
-  svg.addEventListener("mouseleave", () => tip.style.display = "none");
-  svg.addEventListener("click", ev => { const r = svg.getBoundingClientRect(); cur = Math.min(N - 1, Math.max(START, charts[k].f.sx(ev.clientX - r.left))); update(true); });
+  $("k4Dot").style.background = css(best.col);
+  $("k4Main").textContent = `${best.name} ${Math.round(bestV * 100)}%`;
+  $("k4Sub").textContent = `C:${wVals[0]}% S:${wVals[1]}% A:${wVals[2]}% D:${wVals[3]}%`;
+
+  renderAudit(!!forceAudit);
 }
 
-new ResizeObserver(() => drawAll()).observe(document.querySelector(".grid"));
+// ---------- Synchronized Crosshair & Tooltip across all 3 panels
+const tip = $("tip");
+function setHover(s, clientX, clientY) {
+  hoverS = s;
+  if (s == null || s < START || s >= N) {
+    for (const ch of [C.err, C.weights, C.bot]) if (ch) ch.hoverLine.setAttribute("visibility", "hidden");
+    tip.style.display = "none";
+    return;
+  }
+  for (const ch of [C.err, C.weights, C.bot]) {
+    if (!ch) continue;
+    const xx = ch.f.x(s);
+    ch.hoverLine.setAttribute("x1", xx);
+    ch.hoverLine.setAttribute("x2", xx);
+    ch.hoverLine.setAttribute("visibility", "visible");
+  }
+  const wc = ((S.w_calm[s] ?? 0) * 100).toFixed(0);
+  const ws = ((S.w_stressed[s] ?? 0) * 100).toFixed(0);
+  const wa = ((S.w_adapted[s] ?? 0) * 100).toFixed(0);
+  const wd = ((S.w_defensive[s] ?? 0) * 100).toFixed(0);
+  const eLab = D.is_real ? (errMode === "diff" ? "v4 - Fr" : "v4 LL") : (errMode === "extra" ? "v4 extra" : "v4 LL");
+  const fLab = D.is_real ? (errMode === "diff" ? "Sched - Fr" : "Fr LL") : (errMode === "extra" ? "Fr extra" : "Fr LL");
+  const evVal = (D.is_real ? (errMode === "diff" ? S.extra_t[s] : S.ll_t[s]) : (errMode === "extra" ? S.extra_t[s] : S.ll_t[s]));
+  const fvVal = (D.is_real ? (errMode === "diff" ? S.extra_f[s] : S.ll_f[s]) : (errMode === "extra" ? S.extra_f[s] : S.ll_f[s]));
+  const mmv = S.cum_mm_vs_frozen[s] ?? 0;
+  const lt = (S.low_trust[s] ?? 0) > 0.5;
+  tip.innerHTML =
+    `<div class="tip-hdr"><span>t = ${rel(s)}</span><span style="color:${lt ? css("--defensive") : css("--triage")}">${lt ? "LOW TRUST" : "NORMAL"}</span></div>` +
+    `<div class="tip-row"><span class="tip-k">${eLab}</span><span style="color:var(--triage)">${fmt(evVal, 4)}</span></div>` +
+    `<div class="tip-row"><span class="tip-k">${fLab}</span><span>${fmt(fvVal, 4)}</span></div>` +
+    `<div class="tip-row"><span class="tip-k">Heads C/S/A/D</span><span>${wc}/${ws}/${wa}/${wd}%</span></div>` +
+    `<div class="tip-row"><span class="tip-k">MM saved vs Fr</span><span style="color:${mmv >= 0 ? css("--triage") : css("--defensive")}">${signed(mmv, 1)} bps</span></div>` +
+    `<div class="tip-row"><span class="tip-k">Cal / Raw surp</span><span>${fmt(S.surprise[s], 3)} / ${fmt(S.raw_surprise[s], 3)}</span></div>`;
+  tip.style.display = "block";
+  const tw = tip.offsetWidth || 210, th = tip.offsetHeight || 120;
+  const left = (clientX + 16 + tw > window.innerWidth) ? (clientX - tw - 12) : (clientX + 16);
+  const top = (clientY + 12 + th > window.innerHeight) ? (clientY - th - 12) : (clientY + 12);
+  tip.style.left = left + "px";
+  tip.style.top = top + "px";
+}
+
+for (const svgId of ["svgErr", "svgWeights", "svgBot"]) {
+  const svg = $(svgId);
+  const key = svgId === "svgErr" ? "err" : (svgId === "svgWeights" ? "weights" : "bot");
+  const posToS = ev => {
+    const ch = C[key];
+    if (!ch) return null;
+    const r = svg.getBoundingClientRect();
+    const s = Math.round(ch.f.sx(ev.clientX - r.left));
+    return Math.min(N - 1, Math.max(START, s));
+  };
+  svg.addEventListener("mousemove", ev => {
+    const s = posToS(ev);
+    setHover(s, ev.clientX, ev.clientY);
+    if (dragging && s != null) { cur = s; updateFrame(false); }
+  });
+  svg.addEventListener("mousedown", ev => {
+    dragging = true;
+    const s = posToS(ev);
+    if (s != null) { cur = s; updateFrame(true); }
+  });
+  svg.addEventListener("mouseleave", () => { setHover(null, 0, 0); });
+}
+window.addEventListener("mouseup", () => { dragging = false; });
+
+// ---------- Controls & Keyboard Shortcuts
+function setPlay(p) {
+  playing = p;
+  $("playLbl").textContent = p ? "Pause" : "Play";
+  $("playIcon").innerHTML = p
+    ? '<rect x="2" y="1.5" width="3" height="9"/><rect x="7" y="1.5" width="3" height="9"/>'
+    : '<path d="M2.5 1.5l8 4.5-8 4.5z"/>';
+  updateFrame(true);
+}
+let lastTs = null;
+function loop(ts) {
+  if (lastTs != null && playing) {
+    cur += ((ts - lastTs) / 1000) * speed;
+    if (cur >= N - 1) { cur = N - 1; setPlay(false); }
+    else updateFrame(false);
+  }
+  lastTs = ts;
+  requestAnimationFrame(loop);
+}
+
+$("play").onclick = () => { if (cur >= N - 2) cur = START; setPlay(!playing); };
+$("speedSeg").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    speed = +b.dataset.spd;
+    $("speedSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  };
+});
+$("toShift").onclick = () => { cur = Math.max(START, T0 - 60); updateFrame(true); };
+$("scrub").oninput = e => { cur = +e.target.value; updateFrame(false); };
+$("scrub").onchange = () => updateFrame(true);
+$("themeBtn").onclick = () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next);
+  drawAll();
+};
+$("mExtra").onclick = () => {
+  errMode = D.is_real ? "diff" : "extra";
+  $("mExtra").classList.add("on"); $("mLL").classList.remove("on");
+  drawPanel1(); updateFrame(false);
+};
+$("mLL").onclick = () => {
+  errMode = "ll";
+  $("mLL").classList.add("on"); $("mExtra").classList.remove("on");
+  drawPanel1(); updateFrame(false);
+};
+$("tabMM").onclick = () => {
+  botTab = "mm";
+  $("tabMM").classList.add("on"); $("tabDiag").classList.remove("on");
+  drawPanel3(); updateFrame(false);
+};
+$("tabDiag").onclick = () => {
+  botTab = "diag";
+  $("tabDiag").classList.add("on"); $("tabMM").classList.remove("on");
+  drawPanel3(); updateFrame(false);
+};
+$("audLive").onclick = () => {
+  auditScope = "live";
+  $("audLive").classList.add("on"); $("audAll").classList.remove("on");
+  renderAudit(true);
+};
+$("audAll").onclick = () => {
+  auditScope = "all";
+  $("audAll").classList.add("on"); $("audLive").classList.remove("on");
+  renderAudit(true);
+};
+
+document.addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "SELECT" || e.target.tagName === "INPUT")) return;
+  if (e.code === "Space") { e.preventDefault(); $("play").click(); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); cur = Math.min(N - 1, cur + 10); updateFrame(true); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); cur = Math.max(START, cur - 10); updateFrame(true); }
+  else if (e.key === "j" || e.key === "J") { e.preventDefault(); $("toShift").click(); }
+  else if (e.key === "l" || e.key === "L") { e.preventDefault(); $("themeBtn").click(); }
+});
+
+new ResizeObserver(() => drawAll()).observe(document.querySelector(".workspace"));
 drawAll();
-requestAnimationFrame(tick);
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
