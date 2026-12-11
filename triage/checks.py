@@ -24,6 +24,30 @@ from collections import deque
 
 import numpy as np
 from triage.adwin import ADWIN  # plain-Python copy of river 0.27 ADWIN; same results (tests/test_adwin.py)
+from triage.features import FEATURES
+
+# 5 orthogonal microstructure feature families (prevents collinear features from inflating KS alarms)
+FEATURE_FAMILY_NAMES: dict[str, tuple[str, ...]] = {
+    "book_shape": (
+        "spread_bps", "qi1", "depth_imb5", "depth_imb10",
+        "log_depth_bid10", "log_depth_ask10", "micro_dev_bps",
+    ),
+    "ofi": ("ofi_1s", "ofi_5s", "ofi_30s"),
+    "trade_flow": ("tflow_1s", "tflow_5s", "tflow_30s", "log_tvol_5s"),
+    "returns_vol": ("ret_1s", "ret_5s", "ret_30s", "vol_30s", "vol_5m"),
+    "activity": ("upd_rate_5s",),
+}
+FEATURE_FAMILIES: list[list[int]] = [
+    [FEATURES.index(name) for name in cols] for cols in FEATURE_FAMILY_NAMES.values()
+]
+
+
+def _ks_presorted(a_sorted: np.ndarray, b: np.ndarray) -> float:
+    b_sorted = np.sort(b)
+    allv = np.concatenate([a_sorted, b_sorted])
+    fa = np.searchsorted(a_sorted, allv, side="right") / len(a_sorted)
+    fb = np.searchsorted(b_sorted, allv, side="right") / len(b_sorted)
+    return float(np.max(np.abs(fa - fb)))
 
 
 def ks_stat(a: np.ndarray, b: np.ndarray) -> float:
@@ -72,17 +96,121 @@ class KSMonitor:
         return self.streak >= self.consecutive, n, D
 
 
+class ChampionRefKSMonitor:
+    """Champion-reference KS monitor grouped across orthogonal microstructure feature families.
+
+    Fixes two weaknesses of rolling-vs-rolling per-feature KS:
+      1. Gradual drift / already-turbulent lead-ins: compares recent inputs against a fixed
+         reference sample from the *active champion's* training distribution (not the
+         preceding 10 min, which turns blind once a shock is >10 min old).
+      2. Collinear false alarms: aggregates features into orthogonal families (e.g. the 5
+         LOB families in FEATURE_FAMILIES) with per-family validation-calibrated thresholds,
+         so every family has equal false-alarm rate regardless of size.
+    """
+
+    def __init__(self, n_features: int, recent_s: int = 300, min_families: int = 2,
+                 consecutive: int = 2, quantile: float = 0.99, ref_size: int = 1200,
+                 families: list[list[int]] | None = None):
+        self.nf = n_features
+        self.recent_s = recent_s
+        self.min_families = min_families
+        self.consecutive = consecutive
+        self.quantile = quantile
+        self.ref_size = ref_size
+        if families is not None:
+            self.families = [list(g) for g in families]
+        elif n_features == len(FEATURES):
+            self.families = [list(g) for g in FEATURE_FAMILIES]
+        else:
+            self.families = [[j] for j in range(n_features)]
+        self.ref_sorted: list[np.ndarray] | None = None
+        self.feat_scales: np.ndarray | None = None
+        self.thresholds: np.ndarray | None = None      # per-feature thresholds (for dashboard heat strip)
+        self.family_thresholds: np.ndarray | None = None
+        self.hist: deque = deque(maxlen=recent_s)
+        self.streak = 0
+        self.calib_windows = 0
+
+    def set_reference(self, per_second: np.ndarray) -> None:
+        """Fix the sorted reference distribution from the active champion's training rows."""
+        n = len(per_second)
+        if n > self.ref_size:
+            idx = np.linspace(0, n - 1, self.ref_size, dtype=int)
+            sample = per_second[idx]
+        else:
+            sample = per_second
+        self.ref_sorted = [np.sort(sample[:, j].astype(np.float64)) for j in range(self.nf)]
+
+    def stats_for(self, recent: np.ndarray) -> np.ndarray:
+        assert self.ref_sorted is not None
+        return np.array([_ks_presorted(self.ref_sorted[j], recent[:, j]) for j in range(self.nf)])
+
+    def _family_scores(self, D: np.ndarray) -> np.ndarray:
+        assert self.feat_scales is not None
+        norm = D / self.feat_scales
+        return np.array([float(np.max(norm[fam])) for fam in self.families])
+
+    def calibrate(self, train_per_sec: np.ndarray, val_per_sec: np.ndarray,
+                  step_s: int = 60, margin: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
+        """Set reference from `train_per_sec` and calibrate feature & family thresholds
+        on rolling windows of held-out `val_per_sec` (captures normal intraday drift)."""
+        self.set_reference(train_per_sec)
+        w = self.recent_s
+        D = [self.stats_for(val_per_sec[s:s + w]) for s in range(0, len(val_per_sec) - w + 1, step_s)]
+        if not D:
+            # fallback for short synthetic arrays
+            D = [self.stats_for(train_per_sec[s:s + w])
+                 for s in range(0, max(1, len(train_per_sec) - w + 1), max(1, step_s))]
+        D = np.asarray(D, dtype=np.float64)
+        self.calib_windows = len(D)
+        self.feat_scales = np.maximum(np.nanquantile(D, 0.95, axis=0), 0.05)
+        self.thresholds = np.maximum(np.nanquantile(D, self.quantile, axis=0) * margin, 0.05)
+        fam_vals = np.array([self._family_scores(row) for row in D])
+        self.family_thresholds = np.maximum(np.nanquantile(fam_vals, self.quantile, axis=0) * margin, 1.0)
+        return self.thresholds, self.family_thresholds
+
+    def load_calibration(self, ref_sorted: list[np.ndarray], feat_scales: np.ndarray,
+                         thresholds: np.ndarray, family_thresholds: np.ndarray) -> None:
+        self.ref_sorted = [np.asarray(a, dtype=np.float64) for a in ref_sorted]
+        self.feat_scales = np.asarray(feat_scales, dtype=np.float64)
+        self.thresholds = np.asarray(thresholds, dtype=np.float64)
+        self.family_thresholds = np.asarray(family_thresholds, dtype=np.float64)
+
+    def push(self, x_sec: np.ndarray) -> None:
+        self.hist.append(x_sec)
+
+    def evaluate(self) -> tuple[bool, int, np.ndarray | None]:
+        """Returns (alarm, n_families_shifted, per_feature_KS_stats)."""
+        if len(self.hist) < self.hist.maxlen or self.ref_sorted is None:
+            return False, 0, None
+        D = self.stats_for(np.asarray(self.hist))
+        fscores = self._family_scores(D)
+        n_fam = int((fscores > self.family_thresholds).sum())
+        self.streak = self.streak + 1 if n_fam >= self.min_families else 0
+        return self.streak >= self.consecutive, n_fam, D
+
+
 class SurpriseMonitor:
     def __init__(self, tau: float, delta: float = 0.002, clock: int = 4, halflife_s: float = 30.0,
-                 window_s: int = 180):
+                 window_s: int = 180,
+                 rescale_bounds: tuple[float, float] | None = None,
+                 two_sided: bool = False,
+                 tau_down: float | None = None):
         self.tau = tau
+        self.rescale_bounds = rescale_bounds
+        self.two_sided = two_sided
+        self.tau_down = tau_down if tau_down is not None else -abs(tau)
         self.adwin = ADWIN(delta=delta, clock=clock)
         self.alpha = 1 - 0.5 ** (1 / halflife_s)
         self.ewma = 0.0
         self.last_min: deque = deque(maxlen=window_s)
-        self.up_flag = False  # ADWIN saw an upward change that has not been fixed yet
-        self.t = 0            # seconds fed so far
-        self.change_t = None  # estimated second the current upward change began
+        self.up_flag = False      # ADWIN saw an upward change that has not been fixed yet
+        self.down_flag = False    # ADWIN saw a downward change (e.g. shift toward flat)
+        self.t = 0                # seconds fed so far
+        self.up_fired_at = -10**9
+        self.down_fired_at = -10**9
+        self.change_t = None      # estimated second the current upward change began
+        self.down_change_t = None # estimated second the current downward change began
         self.hist: deque = deque(maxlen=1800)  # last 30 min of per-second surprise, for change_t
 
     @staticmethod
@@ -92,22 +220,49 @@ class SurpriseMonitor:
         means = per_row_signal[: n * window_rows].reshape(n, window_rows).mean(1)
         return float(np.median(means))
 
+    def _to_adwin(self, x_sec: float) -> float:
+        """Clip and affinely rescale surprise into [0, 1] when rescale_bounds is set,
+        so ADWIN's Bernstein bound (range R = 1) holds mathematically."""
+        if self.rescale_bounds is None:
+            return x_sec
+        lo, hi = self.rescale_bounds
+        clipped = min(max(float(x_sec), lo), hi)
+        return (clipped - lo) / (hi - lo)
+
     def update(self, x_sec: float) -> bool:
         """Feed one per-second mean. Returns True if ADWIN fired upward on this update."""
         before = self.adwin.estimation
         self.t += 1
-        self.adwin.update(x_sec)
+        self.adwin.update(self._to_adwin(x_sec))
         self.ewma = (1 - self.alpha) * self.ewma + self.alpha * x_sec
         self.last_min.append(x_sec)
         self.hist.append(x_sec)
         fired_up = bool(self.adwin.drift_detected and self.adwin.estimation > before)
+        fired_down = bool(self.two_sided and self.adwin.drift_detected and self.adwin.estimation < before)
+        use_grace = (self.rescale_bounds is not None) or self.two_sided
+
         if fired_up:
             if not self.up_flag:
                 self.change_t = self.t - len(self.hist) + self.change_point(np.asarray(self.hist))
             self.up_flag = True
+            self.up_fired_at = self.t
+            self.down_flag = False
+            self.down_change_t = None
         elif self.up_flag and len(self.last_min) == self.last_min.maxlen and self.minute_mean <= self.tau:
-            self.up_flag = False  # a full window back under tau: recovered
-            self.change_t = None
+            if not use_grace or (self.t - self.up_fired_at >= self.last_min.maxlen):
+                self.up_flag = False  # a full post-alarm window back under tau: recovered
+                self.change_t = None
+
+        if fired_down:
+            if not self.down_flag:
+                self.down_change_t = self.t - len(self.hist) + self.change_point(-np.asarray(self.hist))
+            self.down_flag = True
+            self.down_fired_at = self.t
+        elif self.down_flag and len(self.last_min) == self.last_min.maxlen and self.minute_mean >= self.tau_down:
+            if self.t - self.down_fired_at >= self.last_min.maxlen:
+                self.down_flag = False
+                self.down_change_t = None
+
         return fired_up
 
     @staticmethod
@@ -131,17 +286,112 @@ class SurpriseMonitor:
     def model_wrong(self) -> bool:
         return self.up_flag and self.minute_mean > self.tau
 
-    def reset_after_fix(self) -> None:
+    def underconfident(self) -> bool:
+        """True when surprise dropped sharply below tau_down (e.g. shift toward lower-entropy
+        'flat' regime where H(p) < H(q) masks KL(p || q) from upward-only checks)."""
+        if not self.two_sided:
+            return False
+        if self.down_flag and self.minute_mean < self.tau_down:
+            return True
+        return (len(self.last_min) == self.last_min.maxlen
+                and self.minute_mean < min(self.tau_down - 0.05, -0.10))
+
+    def reset_after_fix(self, clear_flags: bool = False) -> None:
         """After a model change the signal's baseline changes: restart ADWIN.
-        up_flag is kept: it clears only when surprise is actually back under tau,
-        so a fix that did not help still triggers escalation."""
+        By default up_flag is kept (clears only when surprise is back under tau, so a fix
+        that did not help still triggers escalation). Pass clear_flags=True after L2/L3."""
         self.adwin = ADWIN(delta=self.adwin.delta, clock=self.adwin.clock)
         self.last_min.clear()
+        self.down_flag = False
+        self.down_change_t = None
+        if clear_flags:
+            self.up_flag = False
+            self.change_t = None
+            self.hist.clear()
 
     def low_trust(self) -> bool:
         """Low-trust flag = the confirmed "model wrong" state. (A raw EWMA > tau flag was
         tried first and fired 15-38% of calm pre-shift time on development episodes.)"""
         return self.model_wrong()
+
+
+class SkillMonitor:
+    """Murphy / Brocker proper-scoring-rule normalized skill monitor (McFadden pseudo-R^2):
+        RelSkill_w(q) = 1 - mean_NLL_w(q) / H(pi_w)
+    where pi_w is the causal rolling empirical class distribution over the last `window_s`
+    matured seconds.
+
+    Properties:
+      * Scale-invariant across calm (low H) and volatile (high H) regimes: shifting to 96%
+        flat shrinks raw skill H(pi_w) - NLL_w proportionally with H(pi_w), whereas RelSkill_w
+        stays positive (~0.15-0.25) as long as the model retains relative skill.
+      * Immune to L1 temperature self-anesthesia: inflating T -> inf drives calibrated
+        surprise to 0, but drives RelSkill_w(q) -> 0 (or < 0 when logits are inverted).
+    """
+
+    def __init__(self, skill_floor: float = 0.0, window_s: int = 180, consecutive: int = 2,
+                 min_entropy: float = 0.05):
+        self.skill_floor = float(skill_floor)
+        self.window_s = window_s
+        self.consecutive = consecutive
+        self.min_entropy = float(min_entropy)
+        self.ll_hist: deque = deque(maxlen=window_s)
+        self.y_counts: deque = deque(maxlen=window_s)
+        self.streak = 0
+
+    @staticmethod
+    def calibrate_val_skill(P_val: np.ndarray, y_val: np.ndarray, window_rows: int = 1800,
+                            min_entropy: float = 0.05) -> float:
+        """Median rolling normalized skill 1 - NLL_w / H(pi_w) on the champion's validation block."""
+        from triage.models import row_log_loss
+        ll = row_log_loss(y_val, P_val)
+        n = len(y_val) // window_rows
+        if n == 0:
+            return 0.10
+        skills = []
+        for i in range(n):
+            sl = slice(i * window_rows, (i + 1) * window_rows)
+            cnt = np.bincount(y_val[sl].astype(int), minlength=3).astype(np.float64)
+            pi = cnt / cnt.sum()
+            nz = pi[pi > 0]
+            h_pi = float(-(nz * np.log(nz)).sum())
+            if h_pi >= min_entropy:
+                skills.append(1.0 - float(ll[sl].mean()) / h_pi)
+        return float(np.median(skills)) if skills else 0.10
+
+    def update(self, ll_mean_sec: float, y_counts_sec: np.ndarray) -> None:
+        self.ll_hist.append(float(ll_mean_sec))
+        self.y_counts.append(np.asarray(y_counts_sec, dtype=np.float64))
+
+    @property
+    def skill(self) -> float:
+        if len(self.ll_hist) < self.window_s:
+            return float("nan")
+        tot = np.sum(self.y_counts, axis=0)
+        s = float(tot.sum())
+        if s <= 0:
+            return 0.0
+        pi = tot / s
+        nz = pi[pi > 0]
+        h_pi = float(-(nz * np.log(nz)).sum())
+        if h_pi < self.min_entropy:
+            return float("nan")
+        return 1.0 - float(np.mean(self.ll_hist)) / h_pi
+
+    def evaluate(self) -> tuple[bool, float]:
+        if len(self.ll_hist) < self.window_s:
+            return False, float("nan")
+        sk = self.skill
+        if not np.isfinite(sk):
+            self.streak = 0
+            return False, sk
+        self.streak = self.streak + 1 if sk <= self.skill_floor else 0
+        return self.streak >= self.consecutive, sk
+
+    def reset_after_fix(self) -> None:
+        self.ll_hist.clear()
+        self.y_counts.clear()
+        self.streak = 0
 
 
 class PriorMonitor:

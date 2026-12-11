@@ -7,18 +7,17 @@ Two causal streaming baselines (warm-started on the champion's training day, upd
 continuously every second once 1-s labels mature):
 
   1. OnlineSGDADWIN:
-     Running causal z-scaler + SGDClassifier(loss='log_loss') updated every second via
-     partial_fit, with an ADWIN monitor on per-second log loss that resets on drift.
+     Causal running Welford z-scaler (updated every second after prediction, re-centered on
+     ADWIN reset) + SGDClassifier(loss='log_loss') updated every second via partial_fit,
+     with an ADWIN monitor on per-second log loss that resets on drift.
 
-  2. AdaptiveForestADWIN (ARF-style, Gomes et al. 2017 architecture):
-     Ensemble of M shallow feature-subsampled decision trees initialized via Poisson(6)
-     bagging. Each tree maintains its own pair of ADWIN monitors (warning delta_w=0.01,
-     drift delta_d=0.002) on its own per-second log loss:
-       * warning -> start collecting a post-warning buffer for a background tree
-       * drift   -> promote the background tree (fitted with Poisson(6) bootstrap weights
-                    on the post-warning buffer) to replace the drifted foreground tree.
-     Ensemble probabilities are averaged across trees (weighted by exponentially smoothed
-     per-tree accuracy, as in ARF).
+  2. AdaptiveForestADWIN (ARF-style sliding-window forest, inspired by Gomes et al. 2017):
+     Ensemble of M shallow feature-subsampled batch decision trees (max_depth=6) initialized
+     via Poisson(6) bagging. Unlike true Hoeffding-tree ARF (where trees grow incrementally
+     on every sample), trees here remain static between drift events and are replaced from a
+     post-warning sliding window when per-tree ADWIN warning (delta_w=0.01) / drift
+     (delta_d=0.002) triggers. Ensemble probabilities are averaged across trees weighted by
+     exponentially smoothed per-tree inverse log loss.
 """
 from __future__ import annotations
 
@@ -46,6 +45,7 @@ class OnlineSGDADWIN:
         self.delta = adwin_delta
         self.reset_window_s = reset_window_s
         self.mean = np.zeros(n_features, dtype=np.float64)
+        self.m2 = np.zeros(n_features, dtype=np.float64)
         self.var = np.ones(n_features, dtype=np.float64)
         self.count = 0
         self.clf = self._new_clf(seed)
@@ -57,15 +57,40 @@ class OnlineSGDADWIN:
         return SGDClassifier(loss="log_loss", alpha=1e-3, learning_rate="constant",
                              eta0=0.002, random_state=seed)
 
+    def _reset_welford(self, X_batch: np.ndarray) -> None:
+        X_batch = np.asarray(X_batch, dtype=np.float64)
+        self.count = int(len(X_batch))
+        self.mean = np.mean(X_batch, axis=0)
+        self.m2 = np.sum((X_batch - self.mean) ** 2, axis=0)
+        self.var = self.m2 / max(self.count, 1) + 1e-8
+
+    def _update_welford(self, X_batch: np.ndarray) -> None:
+        """Exact parallel Welford update (Chan et al. 1979) of running mean and variance."""
+        X_batch = np.asarray(X_batch, dtype=np.float64)
+        b_n = len(X_batch)
+        if b_n == 0:
+            return
+        b_mean = np.mean(X_batch, axis=0)
+        b_m2 = np.sum((X_batch - b_mean) ** 2, axis=0)
+        if self.count == 0:
+            self.mean = b_mean
+            self.m2 = b_m2
+            self.count = b_n
+        else:
+            n_new = self.count + b_n
+            delta = b_mean - self.mean
+            self.mean = self.mean + delta * (b_n / n_new)
+            self.m2 = self.m2 + b_m2 + (delta ** 2) * (self.count * b_n / n_new)
+            self.count = n_new
+        self.var = self.m2 / max(self.count, 1) + 1e-8
+
     def _scale(self, X: np.ndarray) -> np.ndarray:
         return np.clip((X - self.mean) / np.sqrt(self.var + 1e-8), -5.0, 5.0)
 
     def warm_start(self, X_tr: np.ndarray, y_tr: np.ndarray) -> OnlineSGDADWIN:
-        self.mean = np.mean(X_tr, axis=0)
-        self.var = np.var(X_tr, axis=0) + 1e-8
-        self.count = len(X_tr)
+        self._reset_welford(X_tr)
         Xs = self._scale(X_tr)
-        # Fit initial streaming linear weights over 3 shuffled passes on warm-start data
+        # Fit initial streaming linear weights over a shuffled pass on warm-start data
         rng = np.random.default_rng(self.seed)
         idx = rng.permutation(len(y_tr))
         self.clf.partial_fit(Xs[idx], y_tr[idx].astype(int), classes=np.array([0, 1, 2]))
@@ -80,6 +105,8 @@ class OnlineSGDADWIN:
             r0, r1 = s * RPS, (s + 1) * RPS
             Xs = self._scale(X[r0:r1])
             P[r0:r1] = _clip_proba(self.clf.predict_proba(Xs))
+            # Strictly causal: update running feature statistics AFTER predicting current second
+            self._update_welford(X[r0:r1])
             if s >= 1:
                 m0, m1 = r0 - H, r1 - H
                 Xm = self._scale(X[m0:m1])
@@ -90,6 +117,7 @@ class OnlineSGDADWIN:
                 if self.adwin.drift_detected and self.adwin.estimation > before:
                     lo = max(0, m1 - self.reset_window_s * RPS)
                     self.resets += 1
+                    self._reset_welford(X[lo:m1])
                     self.clf = self._new_clf(self.seed + self.resets)
                     self.clf.partial_fit(self._scale(X[lo:m1]), y[lo:m1].astype(int),
                                          classes=np.array([0, 1, 2]))
@@ -101,8 +129,9 @@ class OnlineSGDADWIN:
 
 
 class AdaptiveForestADWIN:
-    """ARF-style ensemble (Gomes et al. 2017): per-tree Poisson(6) bagging +
-    ADWIN warning/drift monitors that spawn and swap background trees."""
+    """ARF-style sliding-window forest (inspired by Gomes et al. 2017): static shallow
+    decision trees with Poisson(6) bagging + per-tree ADWIN warning/drift monitors that
+    refit and swap replacement trees on post-warning windows (not incremental Hoeffding trees)."""
 
     def __init__(self, n_trees: int = 10, max_depth: int = 6, min_samples_leaf: int = 60,
                  warn_delta: float = 0.01, drift_delta: float = 0.002, lam: float = 6.0,

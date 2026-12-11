@@ -32,6 +32,15 @@ class Champion:
     def raw(self, X: np.ndarray) -> np.ndarray:
         return self.booster.predict(X, raw_score=True, num_threads=1)
 
+    def raw_and_proba(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Return (uncalibrated softmax(raw), calibrated softmax(raw/T + bias)) in one booster pass."""
+        z = self.raw(X)
+        p_raw = softmax(z)
+        zc = z / self.T
+        if self.bias is not None:
+            zc = zc + self.bias[None, :]
+        return p_raw, softmax(zc)
+
     def proba(self, X: np.ndarray) -> np.ndarray:
         z = self.raw(X) / self.T
         if self.bias is not None:
@@ -181,16 +190,123 @@ def l3_retrain(champ: Champion, X: np.ndarray, y: np.ndarray, cfg: dict, val_fra
     return Champion(m.booster, 1.0, champ.model_no + 1, 0, prior)
 
 
+def guard_l1_fit(raw: np.ndarray, y: np.ndarray, champ_T: float = 1.0, champ_bias=None,
+                 affine: bool = True, margin: float = 0.01, holdout_frac: float = 0.25,
+                 purge_rows: int = 10) -> tuple[bool, float, np.ndarray | None, dict]:
+    """Causal chronological split-window guard for L1 / L1+ calibration.
+
+    Fits (T, bias) on the earlier (1 - holdout_frac) of the matured window (minus a
+    1-second purge gap so overlapping labels never straddle), then checks whether it
+    improves log loss over the current champion's calibration on the unseen most-recent
+    holdout slice by at least `margin` (relative). If it passes, refits on the full
+    matured window for lowest variance. Runs in ~2-3 ms with zero future lookahead.
+    """
+    n = len(y)
+    cut = int(n * (1.0 - holdout_frac))
+    fit_end = cut - purge_rows
+    if fit_end < 200 or (n - cut) < 100:
+        if affine:
+            T_f, b_f = fit_affine_l1(raw, y)
+        else:
+            T_f, b_f = fit_temperature(raw, y), None
+        return False, T_f, b_f, dict(reason="window_too_short", n=int(n))
+
+    raw_fit, y_fit = raw[:fit_end], y[:fit_end]
+    raw_ho, y_ho = raw[cut:], y[cut:]
+
+    zc = raw_ho / champ_T
+    if champ_bias is not None:
+        zc = zc + np.asarray(champ_bias, dtype=np.float64)[None, :]
+    ll_champ = float(row_log_loss(y_ho, softmax(zc)).mean())
+
+    if affine:
+        T_tr, b_tr = fit_affine_l1(raw_fit, y_fit)
+        zn = raw_ho / T_tr + b_tr[None, :]
+    else:
+        T_tr, b_tr = fit_temperature(raw_fit, y_fit), None
+        zn = raw_ho / T_tr
+    ll_cand = float(row_log_loss(y_ho, softmax(zn)).mean())
+
+    ok = bool(ll_cand <= ll_champ * (1.0 - margin))
+    if ok:
+        if affine:
+            T_out, b_out = fit_affine_l1(raw, y)
+        else:
+            T_out, b_out = fit_temperature(raw, y), None
+    else:
+        T_out, b_out = T_tr, b_tr
+
+    return ok, float(T_out), b_out, dict(
+        ll_champion_ho=round(ll_champ, 5),
+        ll_candidate_ho=round(ll_cand, 5),
+        T_ho=round(float(T_tr), 3),
+        T_final=round(float(T_out), 3),
+    )
+
+
 # ------------------------------------------------------------------ gate
 def gate(champ_p: np.ndarray, cand_p: np.ndarray, y: np.ndarray, train_prior,
-         margin: float, recall_tol: float) -> tuple[bool, dict]:
+         margin: float, recall_tol: float,
+         fair_prior: bool = False, cand_prior=None, recent_prior=None,
+         min_class_support: int = 15, min_recall_floor: float = 0.15) -> tuple[bool, dict]:
     """Promote only if the candidate's log loss on the unseen shadow block is better by
-    `margin` (relative) and no class's recall drops by more than `recall_tol`."""
-    ll_c, ll_n = row_log_loss(y, champ_p).mean(), row_log_loss(y, cand_p).mean()
-    rec = []
-    for p in (champ_p, cand_p):
-        yh = decide(p, train_prior)
-        rec.append([((yh == k) & (y == k)).sum() / max((y == k).sum(), 1) for k in range(3)])
-    drop = max(rc - rn for rc, rn in zip(*rec))
-    ok = (ll_n <= ll_c * (1 - margin)) and (drop <= recall_tol)
-    return ok, dict(ll_champion=float(ll_c), ll_candidate=float(ll_n), max_recall_drop=float(drop))
+    `margin` (relative) and recall stays within tolerance.
+
+    Legacy mode (`fair_prior=False`): applies `train_prior` to both models and checks
+    max per-class recall drop <= `recall_tol` (preserved for v2/v3 reproducibility).
+
+    Fair mode (`fair_prior=True`): evaluates each model using its own calibrated prior
+    (`train_prior` for champion, `cand_prior` for candidate, or shared `recent_prior`),
+    requires `min_class_support` rows per class (falling back to pooled directional vs
+    flat so majority 'flat' is never judged alone), checks macro-recall drop <= `recall_tol`
+    across supported classes, and blocks any supported class from collapsing below
+    `min_recall_floor` (when the champion was above the floor).
+    """
+    ll_c, ll_n = float(row_log_loss(y, champ_p).mean()), float(row_log_loss(y, cand_p).mean())
+    if not fair_prior:
+        rec = []
+        for p in (champ_p, cand_p):
+            yh = decide(p, train_prior)
+            rec.append([((yh == k) & (y == k)).sum() / max((y == k).sum(), 1) for k in range(3)])
+        drop = max(rc - rn for rc, rn in zip(*rec))
+        ok = bool((ll_n <= ll_c * (1 - margin)) and (drop <= recall_tol))
+        return ok, dict(ll_champion=ll_c, ll_candidate=ll_n, max_recall_drop=float(drop))
+
+    p_c = recent_prior if recent_prior is not None else train_prior
+    p_n = recent_prior if recent_prior is not None else (cand_prior if cand_prior is not None else train_prior)
+    p_c = np.clip(np.asarray(p_c, dtype=np.float64), 1e-4, 1.0)
+    p_n = np.clip(np.asarray(p_n, dtype=np.float64), 1e-4, 1.0)
+    yh_c, yh_n = decide(champ_p, p_c), decide(cand_p, p_n)
+    counts = [int((y == k).sum()) for k in range(3)]
+    rec_c = [float(((yh_c == k) & (y == k)).sum() / max(counts[k], 1)) for k in range(3)]
+    rec_n = [float(((yh_n == k) & (y == k)).sum() / max(counts[k], 1)) for k in range(3)]
+
+    supported = [k for k in range(3) if counts[k] >= min_class_support]
+    if len(supported) < 2:
+        # Never evaluate recall on majority 'flat' alone: pool non-flat {0, 2} as directional
+        dir_mask = y != 1
+        flat_mask = y == 1
+        rc_eval, rn_eval = [], []
+        if flat_mask.sum() > 0:
+            rc_eval.append(float(((yh_c == 1) & flat_mask).sum() / flat_mask.sum()))
+            rn_eval.append(float(((yh_n == 1) & flat_mask).sum() / flat_mask.sum()))
+        if dir_mask.sum() > 0:
+            rc_eval.append(float(((yh_c == y) & dir_mask).sum() / dir_mask.sum()))
+            rn_eval.append(float(((yh_n == y) & dir_mask).sum() / dir_mask.sum()))
+        macro_drop = float(np.mean(rc_eval) - np.mean(rn_eval)) if rc_eval else 0.0
+        max_drop = float(max(a - b for a, b in zip(rc_eval, rn_eval))) if rc_eval else 0.0
+        collapsed = any(a >= min_recall_floor and b < min_recall_floor for a, b in zip(rc_eval, rn_eval))
+    else:
+        macro_drop = float(np.mean([rec_c[k] for k in supported]) - np.mean([rec_n[k] for k in supported]))
+        max_drop = float(max(rec_c[k] - rec_n[k] for k in supported))
+        collapsed = any(rec_c[k] >= min_recall_floor and rec_n[k] < min_recall_floor for k in supported)
+
+    ok = bool((ll_n <= ll_c * (1 - margin)) and (macro_drop <= recall_tol) and (not collapsed))
+    return ok, dict(
+        ll_champion=ll_c,
+        ll_candidate=ll_n,
+        max_recall_drop=max_drop,
+        macro_recall_drop=macro_drop,
+        supported_classes=supported,
+        collapsed=collapsed,
+    )
