@@ -229,3 +229,38 @@ def test_skill_monitor_abstains_on_ultra_flat_regime():
         sk.update(0.15, np.array([0.1, 9.8, 0.1]))
     alarm, val = sk.evaluate()
     assert alarm is False and np.isnan(val)
+
+
+def test_predict_one_and_update_into_bit_exact_parity():
+    """Zero-allocation hot-path methods (FixedShareBank.predict_one & StreamingFeatures.update_into)
+    must match full batch methods to < 1e-12 both pre-L2 (shared) and post-L2 (distinct)."""
+    from triage.stream_features import StreamingFeatures
+
+    rng = np.random.default_rng(2026)
+    X = rng.normal(size=(16, 20))
+    calm = Champion(_DummyBooster(rng.normal(size=(20, 3))), T=1.1, bias=np.array([0.1, -0.05, -0.05]))
+    stressed = Champion(_DummyBooster(rng.normal(size=(20, 3))), T=0.9, bias=np.array([-0.1, 0.1, 0.0]))
+    adapted_shared = Champion(calm.booster, T=1.4, bias=np.array([-0.2, 0.3, -0.1]))
+    adapted_distinct = Champion(_DummyBooster(rng.normal(size=(20, 3))), T=1.2, bias=np.array([0.05, 0.05, -0.1]))
+
+    for ad in (adapted_shared, adapted_distinct):
+        bank = FixedShareBank(calm=calm, stressed=stressed, eta=0.8, alpha=0.005)
+        bank.set_adapted(ad)
+        bank.weights = np.array([0.15, 0.35, 0.40, 0.10], dtype=np.float64)
+        for i in range(len(X)):
+            x1 = X[i:i + 1]
+            p_full, _, _ = bank.predict(x1)
+            p_one = bank.predict_one(x1)
+            assert float(np.max(np.abs(p_one - p_full))) < 1e-12
+
+    sf_a, sf_b = StreamingFeatures(), StreamingFeatures()
+    for step in range(50):
+        ts = 1_700_000_000_000 + step * 100
+        mid = 97000.0 + 0.1 * np.sin(step * 0.3)
+        bp = [mid - 0.1 * (k + 1) for k in range(10)]
+        bq = [1.0 + 0.2 * k + 0.05 * (step % 5) for k in range(10)]
+        ap = [mid + 0.1 * (k + 1) for k in range(10)]
+        aq = [1.2 + 0.15 * k + 0.03 * (step % 7) for k in range(10)]
+        v1 = np.asarray(sf_a.update(ts, bp, bq, ap, aq, 0.5 * (step % 3), 0.4 * (step % 4)), dtype=np.float64)
+        v2 = sf_b.update_into(ts, bp, bq, ap, aq, 0.5 * (step % 3), 0.4 * (step % 4))[0]
+        np.testing.assert_allclose(v1, v2, rtol=0.0, atol=1e-12, equal_nan=True)

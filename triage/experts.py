@@ -23,6 +23,7 @@ autocorrelated sequences with K regime switches: O((K + 1) log M + K log(T / K))
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import lightgbm as lgb
@@ -34,6 +35,17 @@ from triage.models import EPS, make_model, row_log_loss
 
 HEAD_NAMES = ("calm", "stressed", "adapted", "defensive")
 STRESSED_MODEL_DIR = Path("results/models/v4")
+
+
+def _softmax3_one(z0: float, z1: float, z2: float) -> tuple[float, float, float]:
+    m = z0 if z0 >= z1 else z1
+    if z2 > m:
+        m = z2
+    e0 = math.exp(z0 - m)
+    e1 = math.exp(z1 - m)
+    e2 = math.exp(z2 - m)
+    inv = 1.0 / (e0 + e1 + e2)
+    return e0 * inv, e1 * inv, e2 * inv
 
 
 def _clip_norm(P: np.ndarray) -> np.ndarray:
@@ -102,6 +114,7 @@ class FixedShareBank:
         m = len(self.active_names)
         self.weights = np.full(m, 1.0 / m, dtype=np.float64)
         self._last_head_P: dict[str, np.ndarray] | None = None
+        self._one_buf = np.empty((1, 3), dtype=np.float64)
 
     def set_adapted(self, champ: Champion) -> None:
         """Update the active TRIAGE adapted head after an L1+/L2/L3 promotion."""
@@ -117,6 +130,89 @@ class FixedShareBank:
     def defensive_weight(self) -> float:
         idx = self.active_names.index("defensive")
         return float(self.weights[idx])
+
+    def predict_one(self, x_row: np.ndarray) -> np.ndarray:
+        """Zero-allocation single-tick (1x20) ensemble inference for the 100 ms hot path.
+        Mathematically identical to `predict(x_row)[0]` without dict/tile/2D-softmax overhead."""
+        w = self.weights
+        idx = 0
+        # Calm + Adapted (shared-booster fast path when boosters are identical)
+        if self.adapted.booster is self.calm.booster:
+            z = self.calm.raw(x_row)[0]
+            z0, z1, z2 = float(z[0]), float(z[1]), float(z[2])
+            inv_tc = 1.0 / self.calm.T
+            cb = self.calm.bias
+            if cb is not None:
+                c0, c1, c2 = _softmax3_one(z0 * inv_tc + float(cb[0]), z1 * inv_tc + float(cb[1]), z2 * inv_tc + float(cb[2]))
+            else:
+                c0, c1, c2 = _softmax3_one(z0 * inv_tc, z1 * inv_tc, z2 * inv_tc)
+            if self.include_adapted:
+                inv_ta = 1.0 / self.adapted.T
+                ab = self.adapted.bias
+                if ab is not None:
+                    a0, a1, a2 = _softmax3_one(z0 * inv_ta + float(ab[0]), z1 * inv_ta + float(ab[1]), z2 * inv_ta + float(ab[2]))
+                else:
+                    a0, a1, a2 = _softmax3_one(z0 * inv_ta, z1 * inv_ta, z2 * inv_ta)
+        else:
+            zc = self.calm.raw(x_row)[0]
+            inv_tc = 1.0 / self.calm.T
+            cb = self.calm.bias
+            if cb is not None:
+                c0, c1, c2 = _softmax3_one(float(zc[0]) * inv_tc + float(cb[0]), float(zc[1]) * inv_tc + float(cb[1]), float(zc[2]) * inv_tc + float(cb[2]))
+            else:
+                c0, c1, c2 = _softmax3_one(float(zc[0]) * inv_tc, float(zc[1]) * inv_tc, float(zc[2]) * inv_tc)
+            if self.include_adapted:
+                za = self.adapted.raw(x_row)[0]
+                inv_ta = 1.0 / self.adapted.T
+                ab = self.adapted.bias
+                if ab is not None:
+                    a0, a1, a2 = _softmax3_one(float(za[0]) * inv_ta + float(ab[0]), float(za[1]) * inv_ta + float(ab[1]), float(za[2]) * inv_ta + float(ab[2]))
+                else:
+                    a0, a1, a2 = _softmax3_one(float(za[0]) * inv_ta, float(za[1]) * inv_ta, float(za[2]) * inv_ta)
+
+        wc = float(w[idx])
+        idx += 1
+        p0, p1, p2 = wc * c0, wc * c1, wc * c2
+
+        if self.stressed is not None:
+            zs = self.stressed.raw(x_row)[0]
+            inv_ts = 1.0 / self.stressed.T
+            sb = self.stressed.bias
+            if sb is not None:
+                s0, s1, s2 = _softmax3_one(float(zs[0]) * inv_ts + float(sb[0]), float(zs[1]) * inv_ts + float(sb[1]), float(zs[2]) * inv_ts + float(sb[2]))
+            else:
+                s0, s1, s2 = _softmax3_one(float(zs[0]) * inv_ts, float(zs[1]) * inv_ts, float(zs[2]) * inv_ts)
+            ws = float(w[idx])
+            idx += 1
+            p0 += ws * s0
+            p1 += ws * s1
+            p2 += ws * s2
+
+        if self.include_adapted:
+            wa = float(w[idx])
+            idx += 1
+            p0 += wa * a0
+            p1 += wa * a1
+            p2 += wa * a2
+
+        wd = float(w[idx])
+        dp = self.defensive.current_prior
+        p0 += wd * float(dp[0])
+        p1 += wd * float(dp[1])
+        p2 += wd * float(dp[2])
+
+        if p0 < EPS:
+            p0 = EPS
+        if p1 < EPS:
+            p1 = EPS
+        if p2 < EPS:
+            p2 = EPS
+        inv_s = 1.0 / (p0 + p1 + p2)
+        out = self._one_buf
+        out[0, 0] = p0 * inv_s
+        out[0, 1] = p1 * inv_s
+        out[0, 2] = p2 * inv_s
+        return out
 
     def predict(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Compute ensemble probability plus adapted head's (raw, calibrated) probabilities.

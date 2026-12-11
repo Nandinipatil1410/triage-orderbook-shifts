@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRIAGE replay</title>
+<title>TRIAGE v4 replay</title>
 <style>
 :root {
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
   --grid: #e4e3df; --border: #dddcd7;
   --triage: #2a78d6; --frozen: #898781; --oracle: #c3c2b7;
   --warning: #fab219; --serious: #ec835a; --good: #0ca30c;
+  --w-calm: #2a78d6; --w-stressed: #e07b39; --w-adapted: #0ca30c; --w-defensive: #c84255;
+  --raw-sur: #9b59b6;
   --r100: #cde2fb; --r250: #86b6ef; --r400: #3987e5; --r550: #1c5cab; --r700: #0d366b;
   --future: rgba(0,0,0,0.03);
 }
@@ -18,6 +20,8 @@
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
     --grid: #2e2e2c; --border: #383835;
     --triage: #3987e5; --frozen: #898781; --oracle: #52514e;
+    --w-calm: #4b96f3; --w-stressed: #f29452; --w-adapted: #28c745; --w-defensive: #e35d70;
+    --raw-sur: #c084fc;
     --r100: #104281; --r250: #1c5cab; --r400: #3987e5; --r550: #86b6ef; --r700: #cde2fb;
     --future: rgba(255,255,255,0.03);
   }
@@ -33,38 +37,39 @@ header select { margin-left: auto; font: inherit; padding: 4px 6px; background: 
 .controls button.primary { background: var(--triage); color: #fff; border-color: var(--triage); min-width: 84px; }
 .controls input[type=range] { flex: 1; min-width: 200px; accent-color: var(--triage); }
 .clock { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 150px; }
-.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 0 20px 10px; }
+.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 0 20px 10px; }
 .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-height: 78px; }
-.tile .k { color: var(--ink2); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-.tile .v { font-size: 20px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.tile .d { color: var(--ink2); font-size: 12px; margin-top: 2px; }
-.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 650; padding: 2px 8px; border-radius: 6px; margin-top: 4px; }
-.badge .dot { width: 9px; height: 9px; border-radius: 50%; }
-.grid { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr); gap: 10px; padding: 0 20px 14px; }
+.tile .k { color: var(--ink2); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.tile .v { font-size: 19px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile .d { color: var(--ink2); font-size: 11.5px; margin-top: 2px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 650; padding: 2px 8px; border-radius: 6px; margin-top: 4px; }
+.badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+.grid { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(290px, 1fr); gap: 10px; padding: 0 20px 14px; }
 figure { margin: 0 0 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; position: relative; }
 figure h2 { font-size: 14px; margin: 0; font-weight: 650; }
 figure .cap { color: var(--ink2); font-size: 12px; margin: 1px 0 4px; }
-.legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink2); flex-wrap: wrap; }
-.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--ink2); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 13px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
 .toggle { position: absolute; right: 12px; top: 9px; display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
 .toggle button { font: 12px system-ui; border: 0; padding: 3px 9px; background: var(--surface); color: var(--ink2); cursor: pointer; }
 .toggle button.on { background: var(--triage); color: #fff; }
 svg { display: block; width: 100%; overflow: visible; }
 svg text { fill: var(--ink2); font-size: 11px; }
-.events { list-style: none; margin: 4px 0 0; padding: 0; max-height: 330px; overflow-y: auto; }
-.events li { padding: 5px 0; border-top: 1px solid var(--grid); font-size: 13px; display: grid; grid-template-columns: 58px 1fr; gap: 6px; }
+.events { list-style: none; margin: 4px 0 0; padding: 0; max-height: 310px; overflow-y: auto; }
+.events li { padding: 5px 0; border-top: 1px solid var(--grid); font-size: 12.5px; display: grid; grid-template-columns: 56px 1fr; gap: 6px; }
 .events li:first-child { border-top: 0; }
 .events .t { color: var(--ink2); font-variant-numeric: tabular-nums; }
 .events .new { animation: flash 1.2s ease-out; }
 @keyframes flash { from { background: rgba(42,120,214,.18); } to { background: transparent; } }
 .tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.12); display: none; z-index: 10; font-variant-numeric: tabular-nums; }
 footer { color: var(--ink2); font-size: 12px; padding: 0 20px 20px; }
+@media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>TRIAGE replay</h1>
+  <h1>TRIAGE v4 replay</h1>
   <span class="sub" id="sub"></span>
   <select id="nav" aria-label="Episode"></select>
 </header>
@@ -78,44 +83,67 @@ footer { color: var(--ink2); font-size: 12px; padding: 0 20px 20px; }
   <span class="clock" id="clock"></span>
 </section>
 <section class="tiles">
-  <div class="tile"><div class="k">Model in use</div><div class="v" id="tVer"></div><div class="d" id="tVerD"></div></div>
-  <div class="tile"><div class="k">Last action</div><div class="v" id="tAct" style="font-size:16px"></div><div class="d" id="tActD"></div></div>
+  <div class="tile"><div class="k">Active head / version</div><div class="v" id="tVer"></div><div class="d" id="tVerD"></div></div>
+  <div class="tile"><div class="k">Last slow-path action</div><div class="v" id="tAct" style="font-size:15px"></div><div class="d" id="tActD"></div></div>
   <div class="tile"><div class="k">Check 1 · inputs (KS)</div><div id="tKS"></div><div class="d" id="tKSD"></div></div>
   <div class="tile"><div class="k">Check 2 · model (surprise)</div><div id="tSur"></div><div class="d" id="tSurD"></div></div>
-  <div class="tile"><div class="k">Prediction trust</div><div id="tTrust"></div><div class="d">low trust while the model check says "wrong"</div></div>
+  <div class="tile"><div class="k">Prediction trust</div><div id="tTrust"></div><div class="d" id="tTrustD"></div></div>
+  <div class="tile"><div class="k">MM toxic bps saved</div><div class="v" id="tMM"></div><div class="d" id="tMMD"></div></div>
 </section>
 <main class="grid">
   <div>
     <figure>
-      <h2 id="aTitle">Error: TRIAGE vs never-updated model</h2>
+      <h2 id="aTitle">Error: TRIAGE v4 vs never-updated model</h2>
       <div class="cap" id="aCap"></div>
       <div class="toggle"><button id="mExtra" class="on">extra error</button><button id="mLL">log loss</button></div>
       <div class="legend" id="aLeg"></div>
-      <svg id="chartA" height="220"></svg>
+      <svg id="chartA" height="210"></svg>
     </figure>
     <figure>
-      <h2>Check 2 · Is the model actually wrong?</h2>
-      <div class="cap">Surprise = actual log loss − the loss the model expected from its own probabilities (3-min mean). Near 0 while the model is right, even in a harder market.</div>
-      <div class="legend"><span><i style="background:var(--triage)"></i>surprise</span><span><i style="background:var(--muted)"></i>threshold τ</span><span><i style="background:var(--serious);opacity:.5;height:9px"></i>"model wrong" state</span></div>
-      <svg id="chartB" height="150"></svg>
+      <h2>Fast Path · Fixed-Share 4-Head Regime Bank Weights</h2>
+      <div class="cap">Causal Hedge updates every second on matured t−1s log loss: switches to Stressed/Defensive within seconds and rolls back to Calm after transient spikes.</div>
+      <div class="legend">
+        <span><i style="background:var(--w-calm)"></i>Calm anchor</span>
+        <span><i style="background:var(--w-stressed)"></i>Stressed (pre-event)</span>
+        <span><i style="background:var(--w-adapted)"></i>Adapted (L1+/L2/L3)</span>
+        <span><i style="background:var(--w-defensive)"></i>Defensive prior</span>
+      </div>
+      <svg id="chartW" height="145"></svg>
     </figure>
     <figure>
-      <h2>Check 1 · Which inputs shifted? (KS test, every minute)</h2>
-      <div class="cap">Each cell: KS statistic ÷ that feature's calm-data threshold (last 5 min vs the 10 min before). Strongest colour = above threshold. Alarm = ≥ <span id="minF"></span> features for 2 minutes in a row.</div>
-      <svg id="chartC" height="340"></svg>
+      <h2>Check 2 · Calibrated vs Raw Booster Surprise &amp; Low-Trust</h2>
+      <div class="cap">Monitoring uncalibrated booster surprise (dashed) alongside calibrated surprise (solid) kills L1 self-anesthesia and catches concept inversions cleanly.</div>
+      <div class="legend">
+        <span><i style="background:var(--triage)"></i>calibrated surprise</span>
+        <span><i style="background:var(--raw-sur)"></i>raw booster surprise</span>
+        <span><i style="background:var(--muted)"></i>threshold τ</span>
+        <span><i style="background:var(--serious);opacity:.5;height:9px"></i>model wrong</span>
+        <span><i style="background:var(--w-defensive);opacity:.4;height:9px"></i>low trust</span>
+      </div>
+      <svg id="chartB" height="145"></svg>
+    </figure>
+    <figure>
+      <h2>Check 1 · Feature-Family KS Shift Map (every minute)</h2>
+      <div class="cap">Each cell: KS statistic ÷ feature threshold (grouped across 5 orthogonal microstructure families vs champion training reference). Alarm = ≥ 2 families for 2 min.</div>
+      <svg id="chartC" height="310"></svg>
     </figure>
   </div>
   <aside>
     <figure>
       <h2>Prediction now: price 1 s ahead</h2>
-      <div class="legend"><span><i style="background:var(--triage)"></i>TRIAGE</span><span><i style="background:var(--frozen)"></i>never updated</span></div>
-      <svg id="pred" height="150"></svg>
+      <div class="legend"><span><i style="background:var(--triage)"></i>TRIAGE v4</span><span><i style="background:var(--frozen)"></i>never updated</span></div>
+      <svg id="pred" height="140"></svg>
       <div class="cap" id="outcome"></div>
+    </figure>
+    <figure>
+      <h2>Cumulative Passive MM Adverse-Selection Saved</h2>
+      <div class="cap" id="mmCap"></div>
+      <svg id="mmChart" height="105"></svg>
     </figure>
     <figure>
       <h2>BTCUSDT perpetual mid-price</h2>
       <div class="cap" id="priceCap"></div>
-      <svg id="price" height="90"></svg>
+      <svg id="price" height="85"></svg>
     </figure>
     <figure>
       <h2>What the system did</h2>
@@ -129,7 +157,7 @@ footer { color: var(--ink2); font-size: 12px; padding: 0 20px 20px; }
 <script>
 const D = /*__DATA__*/null;
 const S = D.s, T0 = D.t0, START = D.warm, N = D.n;
-const LEVEL = {1: "L1 recalibrate", 2: "L2 leaf refit", 3: "L3 full retrain"};
+const LEVEL = {1: "L1+ recalibrate", 2: "L2 leaf refit", 3: "L3 full retrain"};
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 3) => v == null ? "–" : (+v).toFixed(d);
@@ -140,18 +168,16 @@ let cur = Math.max(START, T0 - 15 * 60), playing = false, speed = 60, mode = D.i
 $("sub").textContent = D.title + " · " + D.note;
 for (const e of D.nav) { const o = document.createElement("option"); o.value = e.id; o.textContent = e.title; o.selected = e.id === D.id; $("nav").appendChild(o); }
 $("nav").onchange = e => location.href = e.target.value + ".html";
-$("minF").textContent = D.min_features;
 if (D.is_real) {
   $("mExtra").textContent = "vs frozen";
   $("mExtra").classList.remove("on");
   $("mLL").classList.add("on");
   $("toShift").textContent = "Jump to event −2 min";
-  $("foot").textContent = "Replay of a real Binance BTCUSDT perpetual futures event (100 ms, CryptoHFTData verified identical to our live recorder). " +
-    "Every prediction is made before its outcome is known; no oracle exists on a real event, so TRIAGE is compared against the never-updated model and scheduled 30-min retraining.";
+  $("foot").textContent = "TRIAGE v4 replay of a real Binance BTCUSDT perpetual futures event (100 ms, CryptoHFTData verified identical to our live recorder). " +
+    "Stressed head trained strictly on earlier high-volatility days (< champion day). Passive MM evaluation uses strictly causal validation-fixed theta_mm = " + fmt(D.theta_mm, 4) + ".";
 } else {
-  $("foot").textContent = "Replay of a simulated stream built from Tardis.dev Binance BTCUSDT perpetual data (100 ms). " +
-    "The shift is injected at 00:00 with a known start time. Every prediction is made before its outcome is known; " +
-    "\"extra error\" compares with a model trained on held-out post-shift data (an evaluation reference, not available live).";
+  $("foot").textContent = "TRIAGE v4 replay of a simulated stream built from Tardis.dev Binance BTCUSDT perpetual data (100 ms). " +
+    "Stressed head trained strictly on earlier pre-dev high-volatility days. Passive MM evaluation uses validation-fixed theta_mm = " + fmt(D.theta_mm, 4) + ".";
 }
 $("scrub").min = START; $("scrub").max = N - 1;
 
@@ -162,13 +188,15 @@ for (const e of D.events) if (e.kind in seen) seen[e.kind].add(e.second);
 for (const e of D.events) {
   if ((e.kind in seen) && seen[e.kind].has(e.second - 60)) continue;
   let txt = null;
-  if (e.kind === "input_alarm") txt = `<b>Input alarm</b>: ${e.n_features} features shifted (KS)`;
-  if (e.kind === "model_wrong") txt = `<b>Model check</b>: surprise ${fmt(e.minute_mean)} &gt; τ ${fmt(D.tau)}, so the model is wrong`;
-  if (e.kind === "fix_started") txt = `Diagnosis → <b>${LEVEL[e.level]}</b> (${e.input_alarm ? "inputs shifted" : "inputs same"}, ${e.model_wrong ? "model wrong" : "model OK"})`;
-  if (e.kind === "shadow_start") txt = `Shadow test: the ${LEVEL[e.level]} candidate predicts the next 2 min of unseen data`;
-  if (e.kind === "promote") txt = e.level === 1 ? `<b>Applied L1</b>: temperature T = ${e.T} → ${e.version}`
-     : `<b>Gate: promoted ${e.version}</b> (log loss ${fmt(e.ll_champion)} → ${fmt(e.ll_candidate)})`;
-  if (e.kind === "reject") txt = `<b>Gate: rejected</b> ${LEVEL[e.level]} (log loss ${fmt(e.ll_champion)} → ${fmt(e.ll_candidate)}, recall drop ${fmt(e.max_recall_drop, 2)})`;
+  if (e.kind === "input_alarm") txt = `<b>Input alarm</b>: ${e.n_families ?? e.n_features} families/features shifted (KS)`;
+  if (e.kind === "model_wrong") txt = `<b>Model check</b>: surprise ${fmt(e.minute_mean)} &gt; τ ${fmt(D.tau)}${e.l1_anesthesia ? " (L1 anesthesia)" : ""}`;
+  if (e.kind === "fix_started") txt = `Diagnosis → <b>${LEVEL[e.level]}</b> (${e.input_alarm ? "inputs shifted" : "inputs same"}, ${e.model_wrong ? "model wrong" : e.underconf_alarm ? "underconfident" : "model OK"})`;
+  if (e.kind === "shadow_start") txt = `Shadow test: ${LEVEL[e.level]} candidate predicts next 2 min unseen`;
+  if (e.kind === "l1_reject") txt = `<b>L1+ guard</b>: skipped noisy recalibration (HO ${fmt(e.ll_champion_ho)} vs ${fmt(e.ll_candidate_ho)})`;
+  if (e.kind === "promote") txt = e.level === 1
+     ? `<b>Applied L1+</b>: T=${fmt(e.T, 2)}${e.l1_anesthesia ? " (escalating to L2/L3)" : ""} → ${e.version}`
+     : `<b>Gate: promoted ${e.version}</b> (LL ${fmt(e.ll_champion)} → ${fmt(e.ll_candidate)})`;
+  if (e.kind === "reject") txt = `<b>Gate: rejected</b> ${LEVEL[e.level]} (LL ${fmt(e.ll_champion)} → ${fmt(e.ll_candidate)}, rec drop ${fmt(e.max_recall_drop, 2)})`;
   if (e.kind === "l3_budget_exhausted") txt = "L3 skipped: hourly compute cap reached";
   if (txt) evs.push({s: e.second, txt, kind: e.kind, e});
 }
@@ -186,8 +214,8 @@ function frame(svg) {
   const sx = px => START + (px - M.l) / (W - M.l - M.r) * (N - 1 - START);
   return {W, H, x, sx};
 }
-function yScale(lo, hi, H) { return v => H - M.b - (v - lo) / (hi - lo) * (H - M.t - M.b); }
-function niceTicks(lo, hi, n = 4) { const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / n))); const m = [1, 2, 2.5, 5, 10].find(k => (hi - lo) / (k * step) <= n) * step; const out = []; for (let v = Math.ceil(lo / m) * m; v <= hi + 1e-9; v += m) out.push(+v.toFixed(6)); return out; }
+function yScale(lo, hi, H) { return v => H - M.b - (v - lo) / (hi - lo || 1) * (H - M.t - M.b); }
+function niceTicks(lo, hi, n = 4) { const span = hi - lo || 1; const step = Math.pow(10, Math.floor(Math.log10(span / n))); const m = ([1, 2, 2.5, 5, 10].find(k => span / (k * step) <= n) || 10) * step; const out = []; for (let v = Math.ceil(lo / m) * m; v <= hi + 1e-9; v += m) out.push(+v.toFixed(6)); return out; }
 function axes(g, f, y, ticks, lo, hi, d = 2) {
   for (const t of ticks) { el("line", {x1: M.l, x2: f.W - M.r, y1: y(t), y2: y(t), stroke: css("--grid")}, g); const tx = el("text", {x: M.l - 6, y: y(t) + 4, "text-anchor": "end"}, g); tx.textContent = t.toFixed(d); }
   for (let m = Math.ceil((START - T0) / 600) * 10; (T0 + m * 60) < N; m += 10) { const tx = el("text", {x: f.x(T0 + m * 60), y: f.H - 6, "text-anchor": "middle"}, g); tx.textContent = (m > 0 ? "+" : "") + m + " min"; }
@@ -199,9 +227,9 @@ function path(f, y, arr, attrs, g) {
 }
 function clipFor(svg, id, f) { const defs = el("defs", {}, svg); const cp = el("clipPath", {id}, defs); return el("rect", {x: 0, y: 0, width: f.x(cur), height: f.H}, cp); }
 function shiftLine(g, f) { el("line", {x1: f.x(T0), x2: f.x(T0), y1: M.t, y2: f.H - M.b, stroke: css("--ink2"), "stroke-width": 1.2, "stroke-dasharray": "4 3"}, g); const t = el("text", {x: f.x(T0) + 4, y: M.t + 10}, g); t.textContent = D.is_real ? "event" : "shift"; }
-function bands(g, f, arr, color, op) {
-  let s0 = null;
-  for (let s = START; s <= N; s++) { const on = s < N && arr[s] > 0.5; if (on && s0 == null) s0 = s; if (!on && s0 != null) { el("rect", {x: f.x(s0), y: M.t, width: Math.max(1, f.x(s) - f.x(s0)), height: f.H - M.t - M.b, fill: color, opacity: op}, g); s0 = null; } }
+function bands(g, f, arr, color, op, yTop = M.t, yBot = null) {
+  let s0 = null; const h = (yBot ?? (f.H - M.b)) - yTop;
+  for (let s = START; s <= N; s++) { const on = s < N && arr[s] > 0.5; if (on && s0 == null) s0 = s; if (!on && s0 != null) { el("rect", {x: f.x(s0), y: yTop, width: Math.max(1, f.x(s) - f.x(s0)), height: h, fill: color, opacity: op}, g); s0 = null; } }
 }
 const charts = {};
 
@@ -209,15 +237,15 @@ function drawA() {
   const svg = $("chartA"), f = frame(svg);
   const ser = D.is_real
     ? (mode === "extra"
-        ? [["extra_f", "--frozen", 1.5, "scheduled − frozen", "4 3"], ["extra_t", "--triage", 2.4, "TRIAGE − frozen"]]
-        : [["ll_o", "--oracle", 1.6, "scheduled (30 min)", "4 3"], ["ll_f", "--frozen", 1.8, "never updated"], ["ll_t", "--triage", 2.4, "TRIAGE"]])
+        ? [["extra_f", "--frozen", 1.5, "scheduled − frozen", "4 3"], ["extra_t", "--triage", 2.4, "TRIAGE v4 − frozen"]]
+        : [["ll_o", "--oracle", 1.6, "scheduled (30 min)", "4 3"], ["ll_f", "--frozen", 1.8, "never updated"], ["ll_t", "--triage", 2.4, "TRIAGE v4"]])
     : (mode === "extra"
-        ? [["extra_f", "--frozen", 1.8, "never updated"], ["extra_t", "--triage", 2.4, "TRIAGE"]]
-        : [["ll_o", "--oracle", 1.4, "trained on post-shift data", "4 3"], ["ll_f", "--frozen", 1.8, "never updated"], ["ll_t", "--triage", 2.4, "TRIAGE"]]);
+        ? [["extra_f", "--frozen", 1.8, "never updated"], ["extra_t", "--triage", 2.4, "TRIAGE v4"]]
+        : [["ll_o", "--oracle", 1.4, "trained on post-shift data", "4 3"], ["ll_f", "--frozen", 1.8, "never updated"], ["ll_t", "--triage", 2.4, "TRIAGE v4"]]);
   let lo = Infinity, hi = -Infinity;
   for (const [k] of ser) for (let s = START; s < N; s++) { const v = S[k][s]; if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
   if (mode === "extra") lo = Math.min(lo, 0);
-  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad * 2.5;
+  const pad = (hi - lo) * 0.08 || 0.05; lo -= pad; hi += pad * 2.5;
   const y = yScale(lo, hi, f.H), g = el("g", {}, svg);
   axes(g, f, y, niceTicks(lo, hi), lo, hi, mode === "extra" ? 2 : 1);
   if (mode === "extra") el("line", {x1: M.l, x2: f.W - M.r, y1: y(0), y2: y(0), stroke: css("--muted")}, g);
@@ -232,34 +260,57 @@ function drawA() {
     const t = el("text", {x: xm, y: M.t + 24 + 11 * (i % 2), "text-anchor": "middle"}, mg);
     t.textContent = e.kind === "reject" ? "✕L" + e.e.level : "L" + e.e.level;
   });
-  $("aLeg").innerHTML = ser.map(([k, c, , lab, dash]) => `<span><i style="background:var(${c})${dash ? ";opacity:.7" : ""}"></i>${lab}</span>`).join("") + `<span>▏L1/L2/L3 = fix applied, ✕ = rejected by the gate</span>`;
+  $("aLeg").innerHTML = ser.map(([k, c, , lab, dash]) => `<span><i style="background:var(${c})${dash ? ";opacity:.7" : ""}"></i>${lab}</span>`).join("") + `<span>▏L1/L2/L3 = slow-path fix, ✕ = gate rejected</span>`;
   $("aCap").textContent = D.is_real
     ? (mode === "extra"
         ? "Log-loss difference vs never-updated model (5-min rolling). Negative = better than frozen."
         : "Log loss, 2-min rolling. Lower is better. All policies see the exact same live Binance stream.")
     : (mode === "extra"
-        ? "Extra log loss vs a model trained on held-out post-shift data (5-min rolling). 0 = as good as a model that already knew the new regime."
+        ? "Extra log loss vs held-out post-shift oracle (5-min rolling). 0 = as good as a model that already knew the new regime."
         : "Log loss, 2-min rolling. Lower is better. Both models see the same stream.");
   const cursor = el("line", {y1: M.t, y2: f.H - M.b, stroke: css("--ink"), "stroke-width": 1.6}, svg);
   charts.A = {svg, f, y, clip, cursor, keys: ser.map(s => [s[0], s[3]])};
 }
 
+function drawW() {
+  const svg = $("chartW"), f = frame(svg);
+  const y = yScale(0, 1, f.H), g = el("g", {}, svg);
+  axes(g, f, y, [0, 0.25, 0.5, 0.75, 1.0], 0, 1, 2);
+  el("rect", {x: f.x(cur), y: M.t, width: Math.max(0, f.W - M.r - f.x(cur)), height: f.H - M.t - M.b, fill: css("--future")}, svg);
+  const clip = clipFor(svg, "clipW", f), dg = el("g", {"clip-path": "url(#clipW)"}, svg);
+  const ser = [
+    ["w_calm", "--w-calm", 2.0, "Calm anchor"],
+    ["w_stressed", "--w-stressed", 2.0, "Stressed head"],
+    ["w_adapted", "--w-adapted", 2.0, "Adapted (L1+/L2/L3)"],
+    ["w_defensive", "--w-defensive", 2.0, "Defensive prior"],
+  ];
+  for (const [k, c, w] of ser) path(f, y, S[k], {stroke: css(c), "stroke-width": w}, dg);
+  shiftLine(g, f);
+  const cursor = el("line", {y1: M.t, y2: f.H - M.b, stroke: css("--ink"), "stroke-width": 1.6}, svg);
+  charts.W = {svg, f, y, clip, cursor, keys: ser.map(s => [s[0], s[3]])};
+}
+
 function drawB() {
   const svg = $("chartB"), f = frame(svg);
-  let hi = D.tau * 1.5; for (let s = START; s < N; s++) if (S.surprise[s] != null) hi = Math.max(hi, S.surprise[s]);
-  let lo = 0; for (let s = START; s < N; s++) if (S.surprise[s] != null) lo = Math.min(lo, S.surprise[s]);
-  hi *= 1.1;
+  let hi = D.tau * 1.5, lo = -0.05;
+  for (let s = START; s < N; s++) {
+    if (S.surprise[s] != null) { hi = Math.max(hi, S.surprise[s]); lo = Math.min(lo, S.surprise[s]); }
+    if (S.raw_surprise && S.raw_surprise[s] != null) { hi = Math.max(hi, S.raw_surprise[s]); lo = Math.min(lo, S.raw_surprise[s]); }
+  }
+  hi *= 1.1; lo = Math.min(lo * 1.1, -0.02);
   const y = yScale(lo, hi, f.H), g = el("g", {}, svg);
   axes(g, f, y, niceTicks(lo, hi, 3), lo, hi, 2);
   el("rect", {x: f.x(cur), y: M.t, width: Math.max(0, f.W - M.r - f.x(cur)), height: f.H - M.t - M.b, fill: css("--future")}, svg);
   const clip = clipFor(svg, "clipB", f), dg = el("g", {"clip-path": "url(#clipB)"}, svg);
   bands(dg, f, S.model_wrong, css("--serious"), 0.22);
+  bands(dg, f, S.low_trust, css("--w-defensive"), 0.45, M.t, M.t + 8);
   el("line", {x1: M.l, x2: f.W - M.r, y1: y(D.tau), y2: y(D.tau), stroke: css("--muted"), "stroke-dasharray": "5 4"}, g);
   const tt = el("text", {x: f.W - M.r, y: y(D.tau) - 4, "text-anchor": "end"}, g); tt.textContent = "τ = " + fmt(D.tau);
+  if (S.raw_surprise) path(f, y, S.raw_surprise, {stroke: css("--raw-sur"), "stroke-width": 1.6, "stroke-dasharray": "4 3"}, dg);
   path(f, y, S.surprise, {stroke: css("--triage"), "stroke-width": 2}, dg);
   shiftLine(g, f);
   const cursor = el("line", {y1: M.t, y2: f.H - M.b, stroke: css("--ink"), "stroke-width": 1.6}, svg);
-  charts.B = {svg, f, y, clip, cursor, keys: [["surprise", "surprise"]]};
+  charts.B = {svg, f, y, clip, cursor, keys: [["surprise", "calibrated surprise"], ["raw_surprise", "raw booster surprise"]]};
 }
 
 const RAMP = ["--r100", "--r250", "--r400", "--r550", "--r700"];
@@ -273,8 +324,7 @@ function drawC() {
   const clip = clipFor(svg, "clipC", f), dg = el("g", {"clip-path": "url(#clipC)"}, svg);
   const cw = Math.max(1.5, x(START + 60) - x(START));
   for (const [s, Dv] of D.ks_evals) {
-    let n = 0;
-    Dv.forEach((v, j) => { const r = v / D.ks_thresholds[j]; if (r > 1) n++; const k = r > 1 ? (r > 1.5 ? 4 : 3) : r > 0.75 ? 2 : r > 0.5 ? 1 : 0; el("rect", {x: x(s) - cw, y: M.t + 14 + j * rowH, width: cw - 0.6, height: rowH - 0.6, fill: css(RAMP[k]), opacity: k < 3 ? 0.55 : 1}, dg); });
+    Dv.forEach((v, j) => { const r = v / D.ks_thresholds[j]; const k = r > 1 ? (r > 1.5 ? 4 : 3) : r > 0.75 ? 2 : r > 0.5 ? 1 : 0; el("rect", {x: x(s) - cw, y: M.t + 14 + j * rowH, width: cw - 0.6, height: rowH - 0.6, fill: css(RAMP[k]), opacity: k < 3 ? 0.55 : 1}, dg); });
     if (S.input_alarm[s] > 0.5) el("rect", {x: x(s) - cw, y: M.t, width: cw - 0.6, height: 9, fill: css("--warning")}, dg);
   }
   const lt = el("text", {x: LM - 6, y: M.t + 8, "text-anchor": "end", style: "font-size:10px"}, g); lt.textContent = "input alarm";
@@ -285,15 +335,35 @@ function drawC() {
   charts.C = {svg, f, clip, cursor, ks: true};
 }
 
+function drawMM() {
+  const svg = $("mmChart"), W = svg.clientWidth, H = +svg.getAttribute("height"); svg.innerHTML = "";
+  const arr = S.cum_mm_vs_frozen || [];
+  let lo = 0, hi = 0;
+  for (let s = START; s < N; s++) { const v = arr[s]; if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+  if (hi - lo < 1e-3) { hi += 10; lo -= 10; }
+  const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
+  const x = s => 42 + (s - START) / (N - 1 - START) * (W - 48);
+  const y = v => H - 12 - (v - lo) / (hi - lo) * (H - 22);
+  const defs = el("defs", {}, svg), cp = el("clipPath", {id: "clipMM"}, defs), clip = el("rect", {x: 0, y: 0, width: x(cur), height: H}, cp);
+  for (const v of [lo, 0, hi]) { el("line", {x1: 42, x2: W - 6, y1: y(v), y2: y(v), stroke: v === 0 ? css("--muted") : css("--grid")}, svg); const t = el("text", {x: 38, y: y(v) + 4, "text-anchor": "end", style: "font-size:10px"}, svg); t.textContent = (v > 0 ? "+" : "") + Math.round(v); }
+  let d = "", pen = false;
+  for (let s = START; s < N; s += 3) { const v = arr[s]; if (v == null) { pen = false; continue; } d += (pen ? "L" : "M") + x(s).toFixed(1) + "," + y(v).toFixed(1); pen = true; }
+  el("path", {d, fill: "none", stroke: css("--good"), "stroke-width": 2, "clip-path": "url(#clipMM)"}, svg);
+  el("line", {x1: x(T0), x2: x(T0), y1: 0, y2: H - 6, stroke: css("--muted"), "stroke-dasharray": "3 3"}, svg);
+  const cursor = el("circle", {r: 3.5, fill: css("--good")}, svg);
+  charts.MM = {x, y, clip, cursor, arr};
+  $("mmCap").textContent = "Post-t0 cumulative toxic sweep bps avoided vs frozen (causal θ_mm = " + fmt(D.theta_mm, 3) + "; total vs naive = +" + Math.round(D.mm_total_vs_naive || 0) + " bps).";
+}
+
 function drawPrice() {
   const svg = $("price"), W = svg.clientWidth, H = +svg.getAttribute("height"); svg.innerHTML = "";
   const split = D.id === "covariate_splice";
   const base = s => S.mid[(split && s >= T0) ? T0 : START];
   const pc = []; for (let s = 0; s < N; s++) pc.push(S.mid[s] == null || s < START ? null : (S.mid[s] / base(s) - 1) * 100);
   const vals = pc.filter(v => v != null), lo0 = Math.min(...vals), hi0 = Math.max(...vals);
-  const x = s => 34 + (s - START) / (N - 1 - START) * (W - 40), y = v => H - 10 - (v - lo0) / (hi0 - lo0 || 1) * (H - 18);
+  const x = s => 38 + (s - START) / (N - 1 - START) * (W - 44), y = v => H - 10 - (v - lo0) / (hi0 - lo0 || 1) * (H - 18);
   const defs = el("defs", {}, svg), cp = el("clipPath", {id: "clipP"}, defs), clip = el("rect", {x: 0, y: 0, width: x(cur), height: H}, cp);
-  for (const v of [lo0, 0, hi0]) { el("line", {x1: 34, x2: W - 6, y1: y(v), y2: y(v), stroke: css("--grid")}, svg); const t = el("text", {x: 30, y: y(v) + 4, "text-anchor": "end", style: "font-size:10px"}, svg); t.textContent = (v > 0 ? "+" : "") + v.toFixed(2) + "%"; }
+  for (const v of [lo0, 0, hi0]) { el("line", {x1: 38, x2: W - 6, y1: y(v), y2: y(v), stroke: css("--grid")}, svg); const t = el("text", {x: 34, y: y(v) + 4, "text-anchor": "end", style: "font-size:10px"}, svg); t.textContent = (v > 0 ? "+" : "") + v.toFixed(2) + "%"; }
   let d = "", pen = false;
   for (let s = START; s < N; s += 3) { const v = pc[s]; if (v == null || (split && s >= T0 && s - 3 < T0)) { pen = false; if (v == null) continue; } d += (pen ? "L" : "M") + x(s).toFixed(1) + "," + y(v).toFixed(1); pen = true; }
   el("path", {d, fill: "none", stroke: css("--ink2"), "stroke-width": 1.4, "clip-path": "url(#clipP)"}, svg);
@@ -302,7 +372,7 @@ function drawPrice() {
   charts.P = {x, y: v => y(v), clip, cursor, pc};
   $("priceCap").textContent = D.is_real
     ? "% change from the start of the replay (real Binance BTCUSDT perpetual mid-price)."
-    : (split ? "% change from the start of each day's segment (two different days are spliced at the shift)." : "% change from the start of the replay. Same day throughout; only the labels change after the shift.");
+    : (split ? "% change from each day's segment start." : "% change from the start of the replay.");
 }
 
 function drawPred() {
@@ -320,15 +390,16 @@ function drawPred() {
   charts.pred = {bars, y};
 }
 
-function drawAll() { drawA(); drawB(); drawC(); drawPrice(); drawPred(); update(true); }
+function drawAll() { drawA(); drawW(); drawB(); drawC(); drawMM(); drawPrice(); drawPred(); update(true); }
 
 // ---------- per-frame update
 let lastEventCount = -1;
 function badge(label, color, icon) { return `<span class="badge" style="background:color-mix(in srgb, ${color} 18%, transparent)"><span class="dot" style="background:${color}"></span>${icon} ${label}</span>`; }
 function update(force) {
   const s = Math.min(N - 1, Math.max(START, Math.floor(cur)));
-  for (const k of ["A", "B", "C"]) { const c = charts[k]; const xx = c.f.x(s); c.clip.setAttribute("width", xx); c.cursor.setAttribute("x1", xx); c.cursor.setAttribute("x2", xx); const fut = c.svg.querySelectorAll(":scope > rect"); fut.forEach(r => { r.setAttribute("x", xx); r.setAttribute("width", Math.max(0, c.f.W - M.r - xx)); }); }
+  for (const k of ["A", "W", "B", "C"]) { const c = charts[k]; const xx = c.f.x(s); c.clip.setAttribute("width", xx); c.cursor.setAttribute("x1", xx); c.cursor.setAttribute("x2", xx); const fut = c.svg.querySelectorAll(":scope > rect"); fut.forEach(r => { r.setAttribute("x", xx); r.setAttribute("width", Math.max(0, c.f.W - M.r - xx)); }); }
   charts.P.clip.setAttribute("width", charts.P.x(s)); if (charts.P.pc[s] != null) { charts.P.cursor.setAttribute("cx", charts.P.x(s)); charts.P.cursor.setAttribute("cy", charts.P.y(charts.P.pc[s])); }
+  charts.MM.clip.setAttribute("width", charts.MM.x(s)); if (charts.MM.arr[s] != null) { charts.MM.cursor.setAttribute("cx", charts.MM.x(s)); charts.MM.cursor.setAttribute("cy", charts.MM.y(charts.MM.arr[s])); }
   $("scrub").value = s;
   $("clock").textContent = "t − shift  " + rel(s) + (playing ? "  ▶ " + speed + "×" : "");
   // prediction
@@ -341,24 +412,34 @@ function update(force) {
     b.lf.setAttribute("y", y(vf) - 4); b.lf.textContent = Math.round(vf * 100) + "%";
   });
   const yl = S.y[s];
-  $("outcome").innerHTML = "Outcome (known 1 s later): <b>" + (yl == null ? "–" : ["down", "flat", "up"][yl]) + "</b>. Probabilities are logged with the model version before the outcome exists.";
+  $("outcome").innerHTML = "Outcome (known 1 s later): <b>" + (yl == null ? "–" : ["down", "flat", "up"][yl]) + "</b>. Logged strictly before outcome exists.";
   // tiles
-  const vi = S.version[s] ?? 0, ver = D.versions[Math.round(vi)];
+  const vi = S.version[s] ?? 0, ver = D.versions[Math.round(vi)] || "v0.0";
+  const heads = [["Calm", S.w_calm[s] ?? 0], ["Stressed", S.w_stressed[s] ?? 0], ["Adapted", S.w_adapted[s] ?? 0], ["Defensive", S.w_defensive[s] ?? 0]];
+  heads.sort((a, b) => b[1] - a[1]);
   const changes = evs.filter(e => e.kind === "promote" && e.s <= s).length;
-  $("tVer").textContent = ver; $("tVerD").textContent = changes + " model change" + (changes === 1 ? "" : "s") + " so far";
-  const last = [...evs].reverse().find(e => e.s <= s && ["promote", "reject", "fix_started", "shadow_start"].includes(e.kind));
+  $("tVer").textContent = `${heads[0][0]} ${Math.round(heads[0][1] * 100)}%`;
+  $("tVerD").textContent = `adapted ${ver} · ${changes} slow-path fix${changes === 1 ? "" : "es"}`;
+  const last = [...evs].reverse().find(e => e.s <= s && ["promote", "reject", "l1_reject", "fix_started", "shadow_start"].includes(e.kind));
   if (last) {
     const lv = last.e.level, name = LEVEL[lv];
-    $("tAct").textContent = last.kind === "promote" ? name + " applied" : last.kind === "reject" ? name + " rejected" : last.kind === "shadow_start" ? name + " in shadow test" : name + " started";
-    $("tActD").textContent = rel(last.s) + (last.kind === "promote" && last.e.gated ? " · passed the gate" : "");
-  } else { $("tAct").textContent = "L0 · hold"; $("tActD").textContent = "nothing to fix"; }
+    $("tAct").textContent = last.kind === "promote" ? name + " applied" : last.kind === "reject" ? name + " rejected" : last.kind === "l1_reject" ? "L1+ guarded" : last.kind === "shadow_start" ? name + " in shadow" : name + " started";
+    $("tActD").textContent = rel(last.s) + (last.kind === "promote" && last.e.gated ? " · passed gate" : "");
+  } else { $("tAct").textContent = "L0 · hold"; $("tActD").textContent = "fast Hedge active"; }
   const ksE = [...D.ks_evals].reverse().find(([t]) => t <= s);
   const nsh = ksE ? ksE[1].filter((v, j) => v > D.ks_thresholds[j]).length : 0;
   $("tKS").innerHTML = S.input_alarm[s] > 0.5 ? badge("Inputs shifted", css("--warning"), "⚠") : badge("Inputs stable", css("--good"), "✓");
-  $("tKSD").textContent = ksE ? nsh + " of " + D.features.length + " features above threshold" : "warming up (needs 15 min)";
+  $("tKSD").textContent = ksE ? nsh + " of " + D.features.length + " features > thresh" : "warming up";
   $("tSur").innerHTML = S.model_wrong[s] > 0.5 ? badge("Model wrong", css("--serious"), "✕") : badge("Model reliable", css("--good"), "✓");
-  $("tSurD").textContent = "surprise " + fmt(S.surprise[s]) + " · τ " + fmt(D.tau);
-  $("tTrust").innerHTML = S.low_trust[s] > 0.5 ? badge("Low trust", css("--serious"), "!") : badge("Normal", css("--good"), "✓");
+  $("tSurD").textContent = `cal ${fmt(S.surprise[s], 2)} · raw ${fmt(S.raw_surprise ? S.raw_surprise[s] : null, 2)} · τ ${fmt(D.tau, 2)}`;
+  const lt = S.low_trust[s] > 0.5;
+  $("tTrust").innerHTML = lt ? badge("Low trust", css("--w-defensive"), "!") : badge("Normal", css("--good"), "✓");
+  $("tTrustD").textContent = lt ? `defensive w=${Math.round((S.w_defensive[s] ?? 0) * 100)}% / model alert` : "quoting permitted";
+  const mmv = S.cum_mm_vs_frozen ? (S.cum_mm_vs_frozen[s] ?? 0) : 0;
+  const mmn = S.cum_mm_vs_naive ? (S.cum_mm_vs_naive[s] ?? 0) : 0;
+  $("tMM").textContent = (mmv >= 0 ? "+" : "") + mmv.toFixed(1) + " bps";
+  $("tMM").style.color = mmv >= 0 ? css("--good") : css("--serious");
+  $("tMMD").textContent = `vs frozen (+${mmn.toFixed(0)} vs naive)`;
   // events
   const shown = evs.filter(e => e.s <= s);
   if (shown.length !== lastEventCount || force) {
@@ -382,16 +463,17 @@ document.addEventListener("keydown", e => { if (e.code === "Space") { e.preventD
 
 // ---------- hover tooltips (crosshair + values)
 const tip = $("tip");
-for (const k of ["A", "B", "C"]) {
-  const svgId = {A: "chartA", B: "chartB", C: "chartC"}[k];
+for (const k of ["A", "W", "B", "C"]) {
+  const svgId = {A: "chartA", W: "chartW", B: "chartB", C: "chartC"}[k];
   const svg = $(svgId);
   svg.addEventListener("mousemove", ev => {
     const c = charts[k], r = svg.getBoundingClientRect(), s = Math.round(c.f.sx(ev.clientX - r.left));
     if (s < START || s >= N) { tip.style.display = "none"; return; }
     let html = `<b>${rel(s)}</b>`;
-    if (k === "C") { const e = [...D.ks_evals].reverse().find(([t]) => t <= s); if (e) { const row = Math.floor((ev.clientY - r.top - M.t - 14) / ((c.f.H - M.t - M.b - 14) / D.features.length)); if (row >= 0 && row < D.features.length) html += `<br>${D.features[row]}: KS ${fmt(e[1][row])} (threshold ${fmt(D.ks_thresholds[row])})`; html += `<br>${e[1].filter((v, j) => v > D.ks_thresholds[j]).length} features above threshold`; } }
-    else for (const [key, lab] of c.keys) html += `<br>${lab}: ${fmt(S[key][s])}`;
-    if (k === "B") html += `<br>τ: ${fmt(D.tau)} · ${S.model_wrong[s] > 0.5 ? "model wrong" : "model OK"}`;
+    if (k === "C") { const e = [...D.ks_evals].reverse().find(([t]) => t <= s); if (e) { const row = Math.floor((ev.clientY - r.top - M.t - 14) / ((c.f.H - M.t - M.b - 14) / D.features.length)); if (row >= 0 && row < D.features.length) html += `<br>${D.features[row]}: KS ${fmt(e[1][row])} (thresh ${fmt(D.ks_thresholds[row])})`; html += `<br>${e[1].filter((v, j) => v > D.ks_thresholds[j]).length} features > thresh`; } }
+    else if (k === "W") { for (const [key, lab] of c.keys) html += `<br>${lab}: ${((S[key][s] ?? 0) * 100).toFixed(1)}%`; }
+    else for (const [key, lab] of c.keys) if (S[key]) html += `<br>${lab}: ${fmt(S[key][s])}`;
+    if (k === "B") html += `<br>τ: ${fmt(D.tau)} · ${S.model_wrong[s] > 0.5 ? "model wrong" : "model OK"}${S.low_trust[s] > 0.5 ? " · LOW TRUST" : ""}`;
     tip.innerHTML = html; tip.style.display = "block"; tip.style.left = (ev.clientX + 14) + "px"; tip.style.top = (ev.clientY + 10) + "px";
   });
   svg.addEventListener("mouseleave", () => tip.style.display = "none");

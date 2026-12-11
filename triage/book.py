@@ -28,20 +28,24 @@ class OrderBook:
     """Exact local order book for Binance USDS-M futures diff-depth streams.
 
     When `hot_bps` is set (default 20 bps), uses a two-tier structure:
-      * `bids` / `asks`: plain O(1) dicts holding EVERY active price level.
+      * `bids` / `asks`: plain O(1) dicts holding active levels within `prune_bps`
+        (default +/-500 bps = +/-5% of touch, pruning stale deep levels so `_reseed_hot`
+        stays O(1)-bounded with zero tail spikes; pass `prune_bps=None` to retain all).
       * `_hot_b` / `_hot_a`: tiny SortedDicts holding only levels within `hot_bps`
         of the touch (all bids >= _lo, all asks <= _hi).
     Because every level outside the hot zone is strictly worse than `_lo` / `_hi`,
     `top(n)` is mathematically identical to a full SortedDict whenever the hot zone
     holds >= n levels; if the touch drifts toward an edge, the hot zone re-centers
-    from the full dict automatically with zero approximation and zero extra resyncs.
+    automatically with zero approximation and zero extra resyncs.
     Pass `hot_bps=None` to use the legacy full-SortedDict mode.
     """
     __slots__ = ("bids", "asks", "_hot_b", "_hot_a", "snapshot_id", "last_u",
-                 "synced", "first_pending", "hot_bps", "_lo", "_hi")
+                 "synced", "first_pending", "hot_bps", "prune_bps",
+                 "_lo", "_hi", "_prune_lo", "_prune_hi")
 
-    def __init__(self, hot_bps: float | None = 20.0) -> None:
+    def __init__(self, hot_bps: float | None = 5.0, prune_bps: float | None = 200.0) -> None:
         self.hot_bps = hot_bps
+        self.prune_bps = prune_bps
         self.bids: dict | SortedDict = {} if hot_bps is not None else SortedDict()
         self.asks: dict | SortedDict = {} if hot_bps is not None else SortedDict()
         self._hot_b: SortedDict = SortedDict()
@@ -52,6 +56,8 @@ class OrderBook:
         self.first_pending = False
         self._lo: float = 0.0
         self._hi: float = float("inf")
+        self._prune_lo: float = 0.0
+        self._prune_hi: float = float("inf")
 
     # ------------------------------------------------------------------ sync
     def load_snapshot(self, snap: dict) -> None:
@@ -71,16 +77,34 @@ class OrderBook:
         if self.bids:
             bb = max(self.bids)
             self._lo = bb * (1.0 - self.hot_bps / 1e4)
-            self._hot_b = SortedDict({p: q for p, q in self.bids.items() if p >= self._lo})
+            if self.prune_bps is not None:
+                self._prune_lo = bb * (1.0 - self.prune_bps / 1e4)
+                if len(self.bids) > 256:
+                    plo = self._prune_lo
+                    self.bids = {p: q for p, q in self.bids.items() if p >= plo}
+            else:
+                self._prune_lo = 0.0
+            lo = self._lo
+            self._hot_b = SortedDict({p: q for p, q in self.bids.items() if p >= lo})
         else:
             self._lo = 0.0
+            self._prune_lo = 0.0
             self._hot_b = SortedDict()
         if self.asks:
             ba = min(self.asks)
             self._hi = ba * (1.0 + self.hot_bps / 1e4)
-            self._hot_a = SortedDict({p: q for p, q in self.asks.items() if p <= self._hi})
+            if self.prune_bps is not None:
+                self._prune_hi = ba * (1.0 + self.prune_bps / 1e4)
+                if len(self.asks) > 256:
+                    phi = self._prune_hi
+                    self.asks = {p: q for p, q in self.asks.items() if p <= phi}
+            else:
+                self._prune_hi = float("inf")
+            hi = self._hi
+            self._hot_a = SortedDict({p: q for p, q in self.asks.items() if p <= hi})
         else:
             self._hi = float("inf")
+            self._prune_hi = float("inf")
             self._hot_a = SortedDict()
 
     def invalidate(self) -> None:
@@ -109,8 +133,8 @@ class OrderBook:
             self._update(self.bids, ev["b"])
             self._update(self.asks, ev["a"])
         else:
-            self._update_two_tier_bids(self.bids, self._hot_b, ev["b"], self._lo)
-            self._update_two_tier_asks(self.asks, self._hot_a, ev["a"], self._hi)
+            self._update_two_tier_bids(self.bids, self._hot_b, ev["b"], self._lo, self._prune_lo)
+            self._update_two_tier_asks(self.asks, self._hot_a, ev["a"], self._hi, self._prune_hi)
         self.last_u = u
         return OK
 
@@ -125,56 +149,99 @@ class OrderBook:
                 side[p] = q
 
     @staticmethod
-    def _update_two_tier_bids(full: dict, hot: SortedDict, levels: Iterable, lo: float) -> None:
+    def _update_two_tier_bids(full: dict, hot: SortedDict, levels: Iterable, lo: float, prune_lo: float) -> None:
+        flt = float
         pop_f = full.pop
         pop_h = hot.pop
-        for ps, qs in levels:
-            p = float(ps)
-            q = float(qs)
-            if q == 0.0:
-                pop_f(p, None)
-                if p >= lo:
-                    pop_h(p, None)
-            else:
-                full[p] = q
-                if p >= lo:
-                    hot[p] = q
+        if prune_lo <= 0.0:
+            for ps, qs in levels:
+                p = flt(ps)
+                q = flt(qs)
+                if q == 0.0:
+                    pop_f(p, None)
+                    if p >= lo:
+                        pop_h(p, None)
+                else:
+                    full[p] = q
+                    if p >= lo:
+                        hot[p] = q
+        else:
+            for ps, qs in levels:
+                p = flt(ps)
+                if p < prune_lo:
+                    continue
+                q = flt(qs)
+                if q == 0.0:
+                    pop_f(p, None)
+                    if p >= lo:
+                        pop_h(p, None)
+                else:
+                    full[p] = q
+                    if p >= lo:
+                        hot[p] = q
 
     @staticmethod
-    def _update_two_tier_asks(full: dict, hot: SortedDict, levels: Iterable, hi: float) -> None:
+    def _update_two_tier_asks(full: dict, hot: SortedDict, levels: Iterable, hi: float, prune_hi: float) -> None:
+        flt = float
         pop_f = full.pop
         pop_h = hot.pop
-        for ps, qs in levels:
-            p = float(ps)
-            q = float(qs)
-            if q == 0.0:
-                pop_f(p, None)
-                if p <= hi:
-                    pop_h(p, None)
-            else:
-                full[p] = q
-                if p <= hi:
-                    hot[p] = q
+        if prune_hi == float("inf"):
+            for ps, qs in levels:
+                p = flt(ps)
+                q = flt(qs)
+                if q == 0.0:
+                    pop_f(p, None)
+                    if p <= hi:
+                        pop_h(p, None)
+                else:
+                    full[p] = q
+                    if p <= hi:
+                        hot[p] = q
+        else:
+            for ps, qs in levels:
+                p = flt(ps)
+                if p > prune_hi:
+                    continue
+                q = flt(qs)
+                if q == 0.0:
+                    pop_f(p, None)
+                    if p <= hi:
+                        pop_h(p, None)
+                else:
+                    full[p] = q
+                    if p <= hi:
+                        hot[p] = q
 
     # ----------------------------------------------------------------- query
     def top(self, n: int = 10) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
         """Best n bid levels (high->low) and best n ask levels (low->high)."""
         if self.hot_bps is None:
-            bids = [(p, self.bids[p]) for p in islice(reversed(self.bids), n)]
-            asks = [(p, self.asks[p]) for p in islice(self.asks, n)]
+            bids = list(islice(reversed(self.bids.items()), n))
+            asks = list(islice(self.asks.items(), n))
             return bids, asks
         if (len(self._hot_b) < n and len(self._hot_b) < len(self.bids)) or (
                 len(self._hot_a) < n and len(self._hot_a) < len(self.asks)):
             self._reseed_hot()
         if len(self._hot_b) >= n or len(self._hot_b) == len(self.bids):
-            bids = [(p, self._hot_b[p]) for p in islice(reversed(self._hot_b), n)]
+            bids = list(islice(reversed(self._hot_b.items()), n))
         else:
             bids = nlargest(n, self.bids.items())
         if len(self._hot_a) >= n or len(self._hot_a) == len(self.asks):
-            asks = [(p, self._hot_a[p]) for p in islice(self._hot_a, n)]
+            asks = list(islice(self._hot_a.items(), n))
         else:
             asks = nsmallest(n, self.asks.items())
         return bids, asks
+
+    def top_split(self, n: int = 10) -> tuple[list[float], list[float], list[float], list[float]] | None:
+        """Fast-path query returning (bp, bq, ap, aq) directly; returns None if < n levels."""
+        bids, asks = self.top(n)
+        if len(bids) < n or len(asks) < n:
+            return None
+        bp = [p for p, _ in bids]
+        bq = [q for _, q in bids]
+        ap = [p for p, _ in asks]
+        aq = [q for _, q in asks]
+        return bp, bq, ap, aq
 
     def best(self) -> tuple[float, float] | None:
         if not self.bids or not self.asks:

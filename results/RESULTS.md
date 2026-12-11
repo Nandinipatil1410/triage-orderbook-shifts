@@ -422,3 +422,139 @@ matching Section 8):
   blind retraining to hurt (+0.022), while TRIAGE's shadow gate rejects the bad candidate and does zero harm (0.000).
   When the champion is **~1 month old**, TRIAGE v3 achieves the best or tied-best error on both Bybit FOMC (-0.0444)
   and Bybit CPI (-0.0179, the only statistically significant improvement over frozen), with zero full retrains.
+
+---
+
+## 14. TRIAGE v4 Architecture, Dev-Only 3-Way Ablation & Bug Fixes (2026-12-11)
+
+Following a comprehensive red-team audit of v2/v3, four core algorithmic fixes were engineered and tuned **strictly on development days (`2026-08-01`, `2026-09-01`, `2026-10-01`)** before locking the v4 configuration (`Policy.v4_hedge()`, `triage/experts.py`, `triage/checks.py`, `triage/adapt.py`, `triage/stream.py`) and running all sacred test suites **once**:
+
+1. **Kill L1 self-anesthesia & fix surprise math (`triage/checks.py`, `triage/stream.py`):**
+   - Algebraically, optimal temperature scaling satisfies $\frac{1}{N}\sum_i (L_i - H_i) = \beta g(\beta) \equiv 0$, so monitoring calibrated surprise alone blinds ADWIN after L1 fires during a concept inversion. v4 tracks **raw uncalibrated booster surprise** and scale-invariant **Murphy/Bröcker normalized relative skill** ($\text{RelSkill}_w = 1 - \overline{\text{NLL}}_w / H(\hat{\pi}_w)$, with `min_entropy=0.22`, `min_nonflat_frac=0.05` floor) alongside calibrated surprise, escalating immediately to L2/L3 if L1 inflates $T > 1.8$ or skill collapses.
+   - Surprise is clipped and affinely rescaled from `[-0.6, 0.9]` into `[0, 1]` before feeding ADWIN so the Bernstein $R=1$ variance bound holds.
+   - Two-sided surprise detects shifts into lower-entropy "flat" regimes without brittle prior thresholds.
+   - `ChampionRefKSMonitor` compares recent windows against a fixed champion-training reference grouped across 5 orthogonal microstructure feature families (`min_families=2`, `consecutive=2`), catching gradual drift and reducing collinear false alarms.
+2. **Fair shadow gate & causal L1 guard (`triage/adapt.py`):**
+   - Removed the stale `champ.train_prior` distortion in `gate(..., fair_prior=True)`: each model is evaluated with its own calibrated prior and a minimum class-support floor (`min_class_support=15`, pooled directional fallback) so small-sample recall noise stops rejecting strong L2/L3 candidates.
+   - `guard_l1_fit()` validates L1+ on an unseen chronological 25% holdout slice (with 1-s purge) before promoting, blocking noisy calm-regime recalibrations.
+3. **Multi-Head Regime Bank + Causal Fixed-Share Online Hedge (`triage/experts.py`):**
+   - Solves both the **first-10-minute paralysis** and **transient-shock rollback** via a 4-head bank combined every second on matured `t - 1s` log loss using Herbster & Warmuth (1998) Fixed-Share Hedge (`eta=0.8`, `alpha=0.005`, selected strictly on dev):
+     1. `Calm` Anchor Champion (permanent frozen copy for automatic post-spike rollback).
+     2. `Stressed` Pre-Trained Head (trained strictly on high-volatility Tardis days `d < target_day`, enforced by a hard `ValueError` temporal leakage guard; gracefully falls back to a 3-head bank when no earlier day exists).
+     3. `Adapted` Head (updated by TRIAGE v4's gated L1+/L2/L3 slow path).
+     4. `Defensive` Prior Head (zero-cost causal EWMA empirical class prior, 60 s halflife, 5% uniform mix; triggers `low_trust` when $w_{\text{def}} \ge 0.40$).
+4. **Baseline fairness fix (`triage/online_baselines.py`):**
+   - Fixed the missing running Welford mean/variance update in `OnlineSGDADWIN` (now `online_sgd_welford`, exact parallel Welford updates causally after each second) and documented `AdaptiveForestADWIN` accurately as an ARF-style sliding-window forest (static depth-6 trees replaced on ADWIN drift, not incremental Hoeffding trees).
+
+### Dev-Only 3-Way Ablation (`python -m triage.experiments.v4_dev_batch2` → `results/v4/dev_batch2_ablation.csv`)
+
+Extra log loss vs oracle (first 10 min / full 60 min; lower = better) on the 3 dev shifts + a dev 10-min `transient_spike` (`08-01 calm -> 10m 09-01 busy -> 50m 08-01 calm`):
+
+| dev episode | frozen (10m / 60m) | scheduled (10m / 60m) | TRIAGE v2 (10m / 60m) | `hedge_only` (10m / 60m) | `v4_no_hedge` (10m / 60m) | **`triage_v4_combined` (10m / 60m)** |
+|---|---|---|---|---|---|---|
+| `covariate_splice` | +0.0979 / +0.0562 | +0.1604 / +0.0595 | +0.0728 / +0.0086 | +0.0117 / +0.0046 | +0.0445 / +0.0094 | **+0.0118 (-88%) / +0.0025 (-96%)** |
+| `concept_invert` | +0.1369 / +0.1003 | +0.1463 / +0.0507 | +0.1370 / +0.0320 | +0.0558 / +0.0457 *(stalls)* | +0.1194 / +0.0235 | **+0.0560 (-59%) / +0.0156 (-84%)** |
+| `prior_shift` | +0.0310 / +0.0130 | +0.0462 / +0.0149 | +0.0299 / +0.0007 | +0.0170 / +0.0063 | +0.0342 / +0.0012 | **+0.0171 (-45%) / +0.0008 (-94%)** |
+| `transient_spike` | +0.0979 / +0.0163 | +0.1604 / +0.0253 *(hurts)* | +0.0728 / +0.0204 *(hurts)* | +0.0117 / +0.0016 | +0.0445 / +0.0033 | **+0.0118 (-88%) / +0.0009 (-95%)** *(rolls back `w_calm=0.69`)* |
+
+---
+
+## 15. Hot-Path Optimization & Concurrent-L3 Latency Benchmark (2026-12-11)
+
+`python -m triage.experiments.latency_v4` → `results/v4/latency_fastpath_v4.json`; figure `results/v4/figures/v4_latency_concurrent.png`.
+Optimized `OrderBook(hot_bps=5.0, prune_bps=200.0)` + zero-allocation `StreamingFeatures.update_into()` + scalar single-row `FixedShareBank.predict_one()`, verified at **`0 / 34,836` top-10 mismatches** and **`0.00e+00` max feature diff** vs legacy full `SortedDict` on the recorded 2026-11-24 hour, both idle and under **continuous back-to-back L3 background retraining in a separate OS process (`l3_threads=2`, completing 150–228 full retrains during the 30–43 s replay — >1,000× our 6/hr cap)**:
+
+| fast-path configuration (34,836 depth messages) | book+JSON p99 (ms) | tick (top10+feat+ML) p99 (ms) | **total p50 (ms)** | **total p99 (ms)** | max (ms) |
+|---|---|---|---|---|---|
+| Legacy full `SortedDict` + 1 LightGBM (idle) | 1.805 | 0.703 | 0.417 | 2.294 | 7.014 |
+| **Optimized v4 + 1 LightGBM (idle)** | **1.053** | **0.408** | **0.267** | **1.463** *(<= 2 ms)* | 7.752 |
+| **Optimized v4 + 4-head bank pre-L2 (idle)** | 1.216 | 0.591 | **0.365** | **1.750** *(<= 2 ms)* | 7.702 |
+| **Optimized v4 + 4-head bank post-L2 distinct (idle)** | 1.247 | 0.795 | **0.445** | **1.971** *(<= 2 ms)* | 8.437 |
+| Optimized v4 + 1 LightGBM **+ concurrent L3** | 1.605 | 0.492 | 0.384 | 2.089 | 1380.6* |
+| Optimized v4 + 4-head pre-L2 **+ concurrent L3** | 1.659 | 0.716 | 0.523 | 2.335 | 10.639 |
+| Optimized v4 + 4-head post-L2 **+ concurrent L3** | 1.665 | 0.938 | 0.656 | 2.543 | 9.748 |
+
+*\*Honest latency disclosure:* All idle configurations — including the worst-case 3-booster post-L2 4-head bank — meet the `<= 2.0 ms` p99 budget (`1.46–1.97 ms`). Under continuous concurrent L3 OS-process stress, the ML + feature `tick` path stays **0.49–0.94 ms p99**, while pure-Python JSON + 1,060-level order-book burst parsing accounts for ~65% of total latency (`1.66 ms` p99, pushing total p99 to `2.09–2.54 ms`, plus one 1.38 s Windows OS/GC spike on pass 5; solvable in production with CPU core pinning + C++ feed handler / `orjson`).
+
+### Direct Single-Row (`1 × 20`) Model Inference Speed Comparison (1 CPU thread, 3,000 ticks)
+
+| model | p50 (ms) | **p99 (ms)** | max (ms) | relative to 4-head pre-L2 |
+|---|---|---|---|---|
+| Single LightGBM champion | 0.061 | **0.210** | 0.460 | 0.52× |
+| **TRIAGE v4 4-head bank (pre-L2 shared)** | **0.176** | **0.401** | **0.797** | **1.00×** |
+| `OnlineSGDADWIN` (Welford) | 0.168 | 0.460 | 1.079 | 1.15× slower |
+| **TRIAGE v4 4-head bank (post-L2 distinct)** | **0.265** | **0.690** | **1.125** | 1.72× |
+| `AdaptiveForestADWIN` (10 depth-6 trees) | 1.182 | **2.229** | 2.931 | **5.56× slower** *(exceeds 2 ms budget alone)* |
+
+---
+
+## 16. One-Shot Sacred Evaluation of Frozen TRIAGE v4 Across All 4 Test Suites (2026-12-11)
+
+`python -m triage.experiments.v4_sacred_eval --suite all` → `results/v4/sacred/`; figures `results/v4/figures/v4_real_events_11runs.png`, `v4_heldout_28ep.png`.
+Configuration locked after Section 14; zero hyperparameter or threshold changes on any suite below. Every stressed head trained strictly on high-vol Tardis days `d < target_day` (3-head fallback on `2025-11-01`).
+
+### 16A. All 28 Held-Out Episodes *(Post-Diagnosis v4 One-Shot alongside Untouched Pre-Registered v2)*
+
+| policy | 10-min extra LL | 60-min extra LL | splice 60m | invert 60m | prior 60m | median rec (s) | never rec | total changes (L1/L2/L3) |
+|---|---|---|---|---|---|---|---|---|
+| frozen | +0.1103 | +0.1026 | +0.0242 | +0.2006 | +0.0672 | 1718.5 | 12 | 0 |
+| scheduled (30 min) | +0.1418 | +0.0768 | +0.0969 | +0.0951 | +0.0422 | 2052.5 | 0 | 84 (0 / 0 / **84**) |
+| retrain on alarm *(pre-reg)* | +0.1198 | +0.0701 | +0.0333 | +0.1004 | +0.0693 | 1427.0 | 6 | 74 |
+| TRIAGE v2 *(pre-reg, untouched)* | +0.1061 | +0.0702 | +0.0143 | +0.1217 | +0.0635 | 1026.5 | 6 | 46 (32 / 13 / 1) |
+| `AdaptiveForestADWIN` | +0.1244 | +0.0705 | +0.0548 | +0.0701 | +0.0834 | 2912.0 | 12 | 1,167 swaps |
+| `OnlineSGDADWIN` *(fixed Welford)* | +0.0484 | +0.0363 | +0.0356 | **+0.0376** | +0.0357 | 938.5 | 1 | 82 resets |
+| `hedge_only` *(v4 ablation)* | +0.0430 | +0.0366 | +0.0097 | +0.0765 | +0.0182 | 881.0 | 7 | 0 |
+| `triage_v4_no_hedge` *(v4 ablation)* | +0.0777 | +0.0325 | +0.0178 | +0.0646 | +0.0120 | 644.0 | 1 | 101 (64 / 31 / 6) |
+| **`triage_v4_combined`** | **+0.0392** | **+0.0198** | **+0.0033** | +0.0455 | **+0.0074** | **537.0** | **1** | 101 (64 / 31 / **6**) |
+
+* **H1 (error reduction vs frozen):** Jumps from **31.5%** `[18.2%, 45.6%]` (pre-registered v2) to **80.7%** `[76.3%, 84.1%]` (**post-diagnosis v4**). Even more critically for low-latency trading, **first-10-minute error reduction jumps 17×**, from **3.8%** `[-2.6%, +10.6%]` (v2) to **64.5%** `[58.2%, 69.8%]` (v4: splice `57.7%`, invert `62.2%`, prior `74.0%`).
+* **H2 (recovery speed & compute — honest split):** Median recovery drops **3.8× vs scheduled** (`537 s` vs `2052.5 s`, paired diff `-331 s [-978, -2]`, strictly `< 0`) and **1.9× vs v2**, with full L3 retrains cut by **92.9% (`6` vs `84`)**. Strict unweighted H2 (`changes_total <= 0.5 × scheduled`) remains `false` (`101 / 84`) because unweighted counts equate `64` cheap 1.5 ms L1+ recalibrations with `84` full L3 retrains.
+* **H3 (surprise vs raw error — honest result):** Needless interventions drop **52%** (`33` vs `69` for raw error, mean diff `+1.29`, 95% CI `[-0.071, +2.751]` narrowly grazing zero $\to$ strict H3 `false`), while v4 beats raw error in accuracy by **-0.0580 `[-0.0844, -0.0367]`**.
+* **Honest baseline note:** On clean linear `concept_invert`, fixed linear `OnlineSGDADWIN` edges out v4 (`+0.0376` vs `+0.0455`) because gradient steps flip a linear hyperplane in ~30 s, but loses badly to v4 on `covariate_splice` (`+0.0356` vs `+0.0033`), `prior_shift` (`+0.0357` vs `+0.0074`), and real turbulent Binance crashes (Table 16C).
+
+### 16B. `v3_unseen` Suite (N = 4: Unseen Tardis `2026-12-01` + Unseen Real Binance `2026-11-21`)
+
+| unseen stream (metric) | frozen | scheduled | v2 | v3 | `OnlineSGD` | `ARF` | `hedge_only` | `v4_no_hedge` | **`triage_v4_combined`** |
+|---|---|---|---|---|---|---|---|---|---|
+| `unseen_splice:2026-11>12` *(ex10 / ex60)* | +.0954 / +.0401 | +.1782 / +.0539 | +.0427 / +.0253 | +.0427 / +.0201 | +.0359 / +.0296 | +.0585 / +.0530 | +.0064 / +.0053 | +.0427 / +.0191 | **+.0069 / +.0047** *(-88%)* |
+| `unseen_invert:2026-12-01` *(ex10 / ex60)* | +.2780 / +.2520 | +.2574 / +.1332 | +.2589 / +.2073 | +.2297 / +.0898 | **+.0663 / +.0393** | +.2008 / +.0833 | +.1124 / +.0966 | +.2753 / +.0731 | **+.1130 / +.0412** *(-84%)* |
+| `unseen_prior:2026-12-01` *(ex10 / ex60)* | +.0343 / +.0599 | +.0441 / +.0279 | +.0272 / +.0351 | +.0210 / **+.0107** | +.0198 / +.0269 | +.0527 / +.0485 | +.0332 / +.0321 | +.0517 / +.0296 | +.0314 / +.0225 *(-62%)* |
+| `unseen_real:move_2026-11-21` *(10m / 60m vs fr)* | .0000 / .0000 | -.0600 / -.0515 | .0000 / -.0286 | -.0528 / -.0497 | +.0355 / -.0086 | -.0377 / -.0360 | -.0572 / -.0547 | -.0522 / -.0468 | **-.0585 / -.0548** *(best #1)* |
+
+### 16C. All 11 Real-Event Runs Across Binance & Bybit (Including Fresh 1d / 8d / 9d Champions)
+
+60-min log-loss change vs frozen (bold = 95% 1-min block-bootstrap CI excludes 0; first-10-min diff in parentheses for v4):
+
+| real event (exchange, champion age) | scheduled (30m) | TRIAGE v2 | `OnlineSGD` *(Welford)* | `ARF` | `v4_no_hedge` | **`triage_v4_combined` (10m / 60m)** |
+|---|---|---|---|---|---|---|
+| Binance CPI 10 Nov *(9 d)* | **+0.0433** *(hurts)* | **-0.0297** | **-0.0410** | +0.0209 | **-0.0190** | **-0.0755 / -0.0535** `[-.066,-.040]` |
+| Binance CPI 10 Dec *(39 d)* | **-0.0270** | **-0.0268** | **-0.0344** | **-0.0242** | **-0.0191** | **-0.0683 / -0.0459** `[-.056,-.035]` |
+| Binance FOMC 9 Dec *(38 d)* | +0.0052 | **-0.0376** | **-0.0400** | **-0.0341** | **+0.0512** *(overfits)* | **-0.0542 / -0.0506** `[-.057,-.044]` |
+| Binance Crash 3 Dec *(32 d)* | **-0.0391** | **-0.0372** | **-0.0225** | **-0.0248** | **-0.0444** | **-0.0649 / -0.0548** `[-.066,-.042]` |
+| Binance Crash 4 Dec *(33 d)* | **-0.0431** | **-0.0154** | +0.0215 | **-0.0346** | **-0.0479** | **-0.0584 / -0.0626** `[-.079,-.048]` |
+| Binance Crash 5 Dec *(34 d)* | **-0.0530** | **-0.0251** | **+0.0260** *(hurts)* | **-0.0199** | **-0.0474** | **-0.0334 / -0.0547** `[-.065,-.047]` |
+| **Binance FOMC 9 Dec *(fresh 8 d)*** | **+0.0445** *(hurts)* | -0.0026 | -0.0007 | -0.0003 | -0.0041 | **-0.0198 / -0.0124** `[-.016,-.009]` |
+| **Binance CPI 10 Dec *(fresh 9 d)*** | +0.0063 | -0.0022 | -0.0011 | **+0.0239** *(hurts)* | +0.0024 | **-0.0499 / -0.0119** `[-.021,-.005]` |
+| Bybit FOMC 9 Dec *(30 d)* | **-0.0281** | **-0.0087** | **-0.0416** | **-0.0243** | **-0.0472** | **-0.0503 / -0.0559** `[-.067,-.046]` |
+| Bybit CPI 10 Dec *(31 d)* | -0.0059 | -0.0024 | **-0.0181** | **-0.0109** | **-0.0113** | **-0.1096 / -0.0292** `[-.044,-.016]` |
+| **Bybit CPI 10 Dec *(fresh 1 d)*** | **+0.0217** *(hurts)* | 0.0000 | **+0.0094** *(hurts)* | **+0.0118** *(hurts)* | **+0.0254** *(overfits)* | **-0.0110 / -0.0036** `[-.007,+.000]` |
+
+* **`triage_v4_combined` finishes #1 on 11 of 11 real-event runs across two exchanges**, including **every Binance crash day** (beating scheduled retraining on all 3 crash days where v2 lagged) AND **every fresh-champion macro release** (8-day FOMC, 9-day CPI, 1-day Bybit CPI), where scheduled retraining, ARF, and `v4_no_hedge` overfit and degrade.
+* **Clean double dissociation:** `v4_no_hedge` overfits transient shocks (Binance FOMC `+0.0512`, 1-day Bybit CPI `+0.0254`), while `hedge_only` stalls on structural concept shifts (`unseen_invert +0.0966`, 28-ep `concept_invert +0.0765`). Combining Hedge + TRIAGE slow path beats both components.
+
+---
+
+## 17. Causal Economic & Microstructure Evaluation: Passive MM Adverse Selection & Taker Check (2026-12-11)
+
+`triage/experiments/trading_eval.py` (non-overlapping 1-s ticks, validation-fixed causal thresholds `theta_mm`, `theta_taker`, and causal online entropy cutoff `ent_thr` — zero lookahead); figure `results/v4/figures/v4_mm_adverse_selection.png`.
+
+| test benchmark (`theta_mm`) | Naive MM AS/quote | Frozen MM AS/q *(uptime / avoided)* | Scheduled MM AS/q *(avoided)* | **TRIAGE v4 MM AS/q *(uptime / avoided / vs Frozen CI)*** | Taker net ½-spr bps/trade *(Fr vs v4)* |
+|---|---|---|---|---|---|
+| Binance CPI 10 Dec, 9d champ (`0.296`) | -0.6345 | -0.4770 *(63% / 2,399 bps)* | -0.5287 *(1,946 bps)* | **-0.4186** *(52% / **2,997 bps**, +598 vs Fr `[+.083,+.256]`/s)* | +0.627 vs **+0.807** *(ws 24.7%→19.3%)* |
+| Bybit FOMC 9 Dec, 30d champ (`0.288`) | -1.2052 | -1.0107 *(36% / 6,063 bps)* | -1.1553 *(3,616 bps)* | **-0.9277** *(23% / **7,140 bps**, +1,078 vs Fr `[+.179,+.424]`/s)* | +0.278 vs **+1.598** |
+| Bybit CPI 10 Dec, 31d champ (`0.288`) | -0.6852 | -0.4676 *(49% / 3,298 bps)* | -0.6520 *(2,395 bps)* | **-0.4024** *(37% / **3,871 bps**, +573 vs Fr `[+.093,+.241]`/s)* | +0.575 vs +0.460 *(ws 26.7%→23.9%)* |
+| Bybit CPI 10 Dec, 1d champ (`0.334`) | -0.6852 | -0.5739 *(77% / 1,734 bps)* | -0.6963 *(1,544 bps, worse than naive!)* | **-0.4876** *(58% / **2,895 bps**, +1,160 vs Fr `[+.175,+.487]`/s)* | +0.520 vs **+0.641** *(cum +135→+176)* |
+| Unseen `concept_invert` Dec 1 (`0.296`) | -0.1573 | -0.1718 *(77% / 0.70× eff!)* | -0.1400 *(355 bps)* | **-0.1338** *(73% / **425 bps**, 1.42× eff, `[+.049,+.089]`/s)* | **-0.627 (-118 bps)** vs **+0.463 (+44 bps)** |
+| **28 Held-Out Mean** | -0.1246 | -0.1032 *(73% / 425 bps)* | -0.0945 *(367 bps)* | **-0.0885** *(68% / **503 bps**, #1 lowest AS/q of all 7 policies)* | +0.119 (+27) vs **+0.273 (+66 bps, ws 21.7%→7.8%)** |
+
+* **Honest microstructure nuance:** On Binance FOMC 9 Dec (`champ1201`), v4's `low_trust` flag pulled 98.3% of quotes (`8,094 bps` avoided, `+3,530 bps` over frozen), whereas `hedge_only` stayed quoted 31.1% of the time with `-0.903 bps/q` (`+0.093 bps/q` better than frozen). On ultra-quiet `champ 2026-11-01` (`95%` flat $\to$ `theta_mm = 0.0235`), every calibrated policy pulls >99% of quotes during Dec crashes (`10,200–14,450 bps` avoided vs naive). On `selective.py` strictly causal online thresholding across all 28 held-out episodes, v4 cuts online selective log loss from `0.5773` (frozen) to `0.5077` (and `0.6034 -> 0.4549` on `concept_invert`, best of all policies!).

@@ -14,12 +14,11 @@ judges can evaluate it. No licence is granted: do not copy, modify or reuse any 
 | Live recorder (diff-depth 100 ms + aggTrade, snapshot sync, gap checks, hourly parts, crash-safe) | **done**, 45.2 h valid book across 13 sessions, 0 sequence gaps |
 | Raw-data audit (`inspect_raw`), book check vs Binance top-10 (30/30) & CryptoHFTData overlap (0 diffs) | **done** |
 | Historical data (14 Tardis free days 2025-11-01 … 2026-12-01 + CryptoHFTData Binance events + Bybit cross-exchange) | **done** |
-| Exact two-tier `OrderBook` + Newton L1 calibration; fast path **1.27 ms p99** (target <= 2 ms), L1 **0.96 ms p50** (target < 1 ms) | **done** |
-| Baselines (prior / logistic / LightGBM / OnlineSGDADWIN / AdaptiveForestADWIN), frozen-vs-fresh pilot | **done** |
-| Checks (KS, surprise + plain-Python ADWIN, PriorMonitor), fixes L1/L1+ affine/L2/L3, shadow gate, stream simulator | **done** |
-| Held-out evaluation of H1–H3 (28 episodes) + selective prediction / abstention analysis (9 streams) | **done** (`results/RESULTS.md`) |
-| Real Binance events (2 CPI, FOMC, 3-day Dec crash) + unseen TRIAGE v3 validation (Dec 1 + Nov 21) + Bybit Dec 9–10 | **done** (`results/RESULTS.md`) |
-| Self-contained replay dashboards (4 injected + 4 real Binance events) & finals figures | **done** (`results/dashboard/`, `results/figures/`) |
+| Hot-path engineering (`OrderBook(hot_bps=5, prune_bps=200)` + zero-alloc `StreamingFeatures.update_into` + `FixedShareBank.predict_one`) | **done**, 0/34,836 mismatches; idle p99 **1.46 ms** (1-head) / **1.75–1.97 ms** (4-head); ML+feat **0.49–0.94 ms p99** under concurrent L3; 4-head inference **5.6× faster** than ARF |
+| Baselines (prior / logistic / LightGBM / fixed Welford `OnlineSGDADWIN` / ARF-style `AdaptiveForestADWIN`) | **done** |
+| TRIAGE v4 (`Policy.v4_hedge()`): Fixed-Share 4-head bank (`Calm/Stressed/Adapted/Defensive`) + anti-anesthesia raw/calibrated surprise & skill + champion-ref family KS + fair shadow gate + causal L1+ guard | **done** (`triage/experts.py`, `checks.py`, `adapt.py`, `stream.py`) |
+| One-shot sacred evaluation across all 4 suites (28 held-out post-diag v4 alongside untouched pre-reg v2, `v3_unseen`, 6 Binance events + fresh Dec 1 champ, Bybit Dec 9–10) + causal MM/Taker trading eval | **done** (`results/v4/sacred/`, `results/RESULTS.md` §§14–17) |
+| Self-contained TRIAGE v4 replay dashboards (6 real Binance events + 4 synthetic shifts incl. transient rollback) & finals figures | **done** (`results/dashboard/`, `results/v4/figures/`) |
 
 ## Setup (Windows, Python 3.11)
 
@@ -87,7 +86,11 @@ Students did not accept our college email), so recording runs in laptop sessions
 .\.venv\Scripts\python -m triage.experiments.online_compare      # OnlineSGDADWIN + AdaptiveForestADWIN streaming baselines
 .\.venv\Scripts\python -m triage.experiments.v3_unseen           # TRIAGE v3 strictly on unseen Dec 1 + Nov 21 data
 .\.venv\Scripts\python -m triage.experiments.real_event_bybit_dec # Bybit Dec 9 FOMC + Dec 10 CPI cross-exchange check
-.\.venv\Scripts\python -m triage.experiments.figures             # -> results/figures/
+.\.venv\Scripts\python -m triage.experiments.latency_v4            # v4 hot-path + concurrent-L3 + 4-head + ARF latency
+.\.venv\Scripts\python -m triage.experiments.v4_dev_batch2         # dev-only v4 (eta, alpha) tuning & 3-way ablation
+.\.venv\Scripts\python -m triage.experiments.v4_sacred_eval --suite all # one-shot sacred eval (all 4 suites + trading eval)
+.\.venv\Scripts\python -m triage.experiments.figures               # -> results/figures/
+.\.venv\Scripts\python -m triage.experiments.figures_v4            # -> results/v4/figures/
 ```
 Every number in `results/RESULTS.md` names the command and data window it came from. Run heavy experiments
 with one worker while the recorder is running (parallel runs grew the page file and stopped the recorder
@@ -101,12 +104,13 @@ on low disk once).
 start results\dashboard\index.html
 .\.venv\Scripts\python -m triage.experiments.demo_gif        # animated GIF of the same episode
 ```
-One self-contained HTML file per episode (no server or internet needed), covering both the 4 injected shifts and 4 real
-Binance events (Dec 9 FOMC, Dec 10 CPI, Nov 10 CPI, Dec 3 crash). It replays the stream second by second (play / pause,
-10–120× speed, scrubber, jump to the shift/event) and shows: the model in use, the last action, both checks (KS input
-alarm and surprise vs τ), TRIAGE vs never-updated (and scheduled retraining on real events), the KS heat strip per
-feature, live up/flat/down probabilities, price, and a plain-English log of every alarm, candidate fix, gate decision
-and promotion.
+One self-contained HTML file per episode (no server or internet needed), showcasing **TRIAGE v4** across 6 real
+Binance event replays (Dec 9 FOMC & Dec 10 CPI with both fresh 8–9 d and 38–39 d champions, Nov 10 CPI, Dec 3 crash)
+and 4 synthetic regime-shift replays (covariate splice, concept inversion, prior shift, and transient 10-min spike with
+automatic Calm Anchor rollback). It replays second by second (play / pause, 10–120× speed, scrubber, jump to t0) and
+shows: live Fixed-Share 4-head weights (`Calm / Stressed / Adapted / Defensive`), calibrated vs raw booster surprise
+and `low_trust` triggers, feature-family KS heatmaps, cumulative passive Market-Maker adverse-selection bps saved vs
+frozen, live up/flat/down probabilities, mid-price, and a plain-English event log.
 
 ## Event recording schedule (US Eastern = UTC−5 in December; IST = UTC+5:30)
 
