@@ -1,0 +1,333 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Binance crash day 1, first hour with range >= 5%, t0 = 2026-12-03 09:00:00 UTC; reference = never-updated model",
+ "events": [
+  {
+   "second": 4200,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 4200,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 1,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 4201,
+   "kind": "promote",
+   "version": "v0.1",
+   "level": 1,
+   "T": 2.35
+  },
+  {
+   "second": 6000,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.1283
+  },
+  {
+   "second": 6000,
+   "kind": "fix_started",
+   "version": "v0.1",
+   "level": 2,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 6001,
+   "kind": "shadow_start",
+   "version": "v0.1",
+   "level": 2
+  },
+  {
+   "second": 6060,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.122
+  },
+  {
+   "second": 6120,
+   "kind": "input_alarm",
+   "version": "v0.1",
+   "n_features": 4
+  },
+  {
+   "second": 6120,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.1101
+  },
+  {
+   "second": 6121,
+   "kind": "reject",
+   "version": "v0.1",
+   "level": 2,
+   "ll_champion": 1.0885884019172758,
+   "ll_candidate": 1.1745691967480694,
+   "max_recall_drop": 0.11822660098522164,
+   "decay": 0.3,
+   "n_candidates": 2
+  },
+  {
+   "second": 6180,
+   "kind": "input_alarm",
+   "version": "v0.1",
+   "n_features": 5
+  },
+  {
+   "second": 6180,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.08
+  },
+  {
+   "second": 6180,
+   "kind": "fix_started",
+   "version": "v0.1",
+   "level": 3,
+   "input_alarm": true,
+   "model_wrong": true
+  },
+  {
+   "second": 6185,
+   "kind": "shadow_start",
+   "version": "v0.1",
+   "level": 3
+  },
+  {
+   "second": 6240,
+   "kind": "input_alarm",
+   "version": "v0.1",
+   "n_features": 5
+  },
+  {
+   "second": 6240,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.0683
+  },
+  {
+   "second": 6300,
+   "kind": "input_alarm",
+   "version": "v0.1",
+   "n_features": 4
+  },
+  {
+   "second": 6300,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.0602
+  },
+  {
+   "second": 6305,
+   "kind": "reject",
+   "version": "v0.1",
+   "level": 3,
+   "ll_champion": 1.063731064042566,
+   "ll_candidate": 1.0944674933189609,
+   "max_recall_drop": 0.5353846153846153
+  },
+  {
+   "second": 6360,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.0605
+  },
+  {
+   "second": 6360,
+   "kind": "fix_started",
+   "version": "v0.1",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 6365,
+   "kind": "shadow_start",
+   "version": "v0.1",
+   "level": 3
+  },
+  {
+   "second": 6420,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.0644
+  },
+  {
+   "second": 6480,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.0708
+  },
+  {
+   "second": 6485,
+   "kind": "reject",
+   "version": "v0.1",
+   "level": 3,
+   "ll_champion": 1.0820072159158167,
+   "ll_candidate": 1.1064747491549793,
+   "max_recall_drop": 0.6090047393364929
+  },
+  {
+   "second": 6540,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.0713
+  },
+  {
+   "second": 6540,
+   "kind": "fix_started",
+   "version": "v0.1",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 6545,
+   "kind": "shadow_start",
+   "version": "v0.1",
+   "level": 3
+  },
+  {
+   "second": 6600,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.0827
+  },
+  {
+   "second": 6660,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.0937
+  },
+  {
+   "second": 6665,
+   "kind": "reject",
+   "version": "v0.1",
+   "level": 3,
+   "ll_champion": 1.1090593892980776,
+   "ll_candidate": 1.1086480169579782,
+   "max_recall_drop": 0.6201117318435754
+  },
+  {
+   "second": 6720,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.113
+  },
+  {
+   "second": 6720,
+   "kind": "fix_started",
+   "version": "v0.1",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 6725,
+   "kind": "shadow_start",
+   "version": "v0.1",
+   "level": 3
+  },
+  {
+   "second": 6780,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.1127
+  },
+  {
+   "second": 6840,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.1105
+  },
+  {
+   "second": 6845,
+   "kind": "reject",
+   "version": "v0.1",
+   "level": 3,
+   "ll_champion": 1.1099278584549457,
+   "ll_candidate": 1.095419891155605,
+   "max_recall_drop": 0.37420718816067655
+  },
+  {
+   "second": 6900,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.1124
+  },
+  {
+   "second": 6900,
+   "kind": "fix_started",
+   "version": "v0.1",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 6905,
+   "kind": "shadow_start",
+   "version": "v0.1",
+   "level": 3
+  },
+  {
+   "second": 6960,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.1119
+  },
+  {
+   "second": 7020,
+   "kind": "input_alarm",
+   "version": "v0.1",
+   "n_features": 4
+  },
+  {
+   "second": 7020,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.1034
+  },
+  {
+   "second": 7025,
+   "kind": "reject",
+   "version": "v0.1",
+   "level": 3,
+   "ll_champion": 1.0906705069103737,
+   "ll_candidate": 1.0802366382889859,
+   "max_recall_drop": 0.1496815286624204
+  },
+  {
+   "second": 7080,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.0906
+  },
+  {
+   "second": 7080,
+   "kind": "fix_started",
+   "version": "v0.1",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 7085,
+   "kind": "shadow_start",
+   "version": "v0.1",
+   "level": 3
+  },
+  {
+   "second": 7140,
+   "kind": "model_wrong",
+   "version": "v0.1",
+   "minute_mean": 1.0833
+  }
+ ],
+ "tau": 0.19626527494574758
+}

@@ -23,7 +23,7 @@ from __future__ import annotations
 from collections import deque
 
 import numpy as np
-from river.drift import ADWIN
+from triage.adwin import ADWIN  # plain-Python copy of river 0.27 ADWIN; same results (tests/test_adwin.py)
 
 
 def ks_stat(a: np.ndarray, b: np.ndarray) -> float:

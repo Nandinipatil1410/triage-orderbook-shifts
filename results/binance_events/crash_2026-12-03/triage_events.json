@@ -1,0 +1,104 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Binance crash day 1, first hour with range >= 5%, t0 = 2026-12-03 09:00:00 UTC; reference = never-updated model",
+ "events": [
+  {
+   "second": 4200,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 4200,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 1,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 4201,
+   "kind": "promote",
+   "version": "v0.1",
+   "level": 1,
+   "T": 2.35
+  },
+  {
+   "second": 6120,
+   "kind": "input_alarm",
+   "version": "v0.1",
+   "n_features": 4
+  },
+  {
+   "second": 6120,
+   "kind": "fix_started",
+   "version": "v0.1",
+   "level": 1,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 6121,
+   "kind": "promote",
+   "version": "v0.2",
+   "level": 1,
+   "T": 3.539
+  },
+  {
+   "second": 6180,
+   "kind": "input_alarm",
+   "version": "v0.2",
+   "n_features": 5
+  },
+  {
+   "second": 6240,
+   "kind": "input_alarm",
+   "version": "v0.2",
+   "n_features": 5
+  },
+  {
+   "second": 6300,
+   "kind": "input_alarm",
+   "version": "v0.2",
+   "n_features": 4
+  },
+  {
+   "second": 6300,
+   "kind": "fix_started",
+   "version": "v0.2",
+   "level": 1,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 6301,
+   "kind": "promote",
+   "version": "v0.3",
+   "level": 1,
+   "T": 3.558
+  },
+  {
+   "second": 7020,
+   "kind": "input_alarm",
+   "version": "v0.3",
+   "n_features": 4
+  },
+  {
+   "second": 7020,
+   "kind": "fix_started",
+   "version": "v0.3",
+   "level": 1,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 7021,
+   "kind": "promote",
+   "version": "v0.4",
+   "level": 1,
+   "T": 4.963
+  }
+ ],
+ "tau": 0.028729125396426435
+}

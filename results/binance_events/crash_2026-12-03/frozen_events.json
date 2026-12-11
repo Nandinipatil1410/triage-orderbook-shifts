@@ -1,0 +1,44 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Binance crash day 1, first hour with range >= 5%, t0 = 2026-12-03 09:00:00 UTC; reference = never-updated model",
+ "events": [
+  {
+   "second": 4200,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 6120,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 6180,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 6240,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 6300,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 7020,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  }
+ ],
+ "tau": 0.028729125396426435
+}

@@ -1,0 +1,47 @@
+champion results\models\lgbm_2026-11-01.txt; tau(surprise)=0.0287 tau(raw)=0.1963; KS calibrated on 844 windows
+  cpi_2026-11-10 frozen                 10min=-0.0000 [-0.0000,+0.0000] 60min=-0.0000 [-0.0000,+0.0000] ks=240 surprise=1320 changes pre/post=0/0 {1: 0, 2: 0, 3: 0} rej=0 falseKS=1 falseMW=0
+  cpi_2026-11-10 scheduled              10min=+0.0292 [-0.1142,+0.0964] 60min=+0.0433 [+0.0157,+0.0668] ks=240 surprise=0 changes pre/post=1/2 {1: 0, 2: 0, 3: 3} rej=0 falseKS=1 falseMW=0
+  cpi_2026-11-10 retrain_on_alarm       10min=+0.0122 [-0.1299,+0.0767] 60min=+0.0098 [-0.0144,+0.0262] ks=240 surprise=0 changes pre/post=1/3 {1: 0, 2: 0, 3: 4} rej=0 falseKS=1 falseMW=0
+  cpi_2026-11-10 triage                 10min=-0.0041 [-0.0108,+0.0099] 60min=-0.0297 [-0.0372,-0.0220] ks=240 surprise=None changes pre/post=1/2 {1: 3, 2: 0, 3: 0} rej=0 falseKS=1 falseMW=0
+  cpi_2026-11-10 triage_no_input_check  10min=-0.0000 [-0.0000,+0.0000] 60min=-0.0128 [-0.0202,-0.0055] ks=None surprise=1320 changes pre/post=0/1 {1: 0, 2: 1, 3: 0} rej=4 falseKS=0 falseMW=0
+  cpi_2026-11-10 triage_raw_error       10min=-0.0000 [-0.0000,+0.0000] 60min=-0.0000 [-0.0000,+0.0000] ks=240 surprise=0 changes pre/post=0/0 {1: 0, 2: 0, 3: 0} rej=9 falseKS=1 falseMW=1
+  cpi_2026-11-10 triage_no_gate         10min=-0.0041 [-0.0108,+0.0099] 60min=-0.0297 [-0.0372,-0.0220] ks=240 surprise=None changes pre/post=1/2 {1: 3, 2: 0, 3: 0} rej=0 falseKS=1 falseMW=0
+  cpi_2026-11-10 triage_all_L3          10min=+0.0423 [-0.0079,+0.0915] 60min=+0.0527 [+0.0353,+0.0734] ks=240 surprise=1860 changes pre/post=0/1 {1: 0, 2: 0, 3: 1} rej=5 falseKS=1 falseMW=0
+cpi_2026-11-10: frozen {"pre40": 0.5203301391749573, "post10": 1.0316581048213518, "post60": 0.9625219453876538} class-freq {"pre40": 0.6933901060576295, "post10": 1.6201319443121454, "post60": 1.5631710521725144}
+  cpi_2026-12-10 frozen                 10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0000 [-0.0000,+0.0000] ks=240 surprise=2520 changes pre/post=0/0 {1: 0, 2: 0, 3: 0} rej=0 falseKS=0 falseMW=0
+  cpi_2026-12-10 scheduled              10min=-0.0515 [-0.0808,-0.0321] 60min=-0.0270 [-0.0388,-0.0175] ks=240 surprise=None changes pre/post=1/2 {1: 0, 2: 0, 3: 3} rej=0 falseKS=0 falseMW=0
+  cpi_2026-12-10 retrain_on_alarm       10min=-0.0324 [-0.0595,-0.0146] 60min=-0.0045 [-0.0154,+0.0070] ks=240 surprise=None changes pre/post=0/2 {1: 0, 2: 0, 3: 2} rej=0 falseKS=0 falseMW=0
+  cpi_2026-12-10 triage                 10min=-0.0081 [-0.0209,+0.0018] 60min=-0.0268 [-0.0377,-0.0178] ks=240 surprise=None changes pre/post=0/2 {1: 2, 2: 0, 3: 0} rej=0 falseKS=0 falseMW=0
+  cpi_2026-12-10 triage_no_input_check  10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0061 [-0.0118,-0.0014] ks=None surprise=2520 changes pre/post=0/1 {1: 0, 2: 1, 3: 0} rej=2 falseKS=0 falseMW=0
+  cpi_2026-12-10 triage_raw_error       10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0000 [-0.0000,+0.0000] ks=240 surprise=0 changes pre/post=0/0 {1: 0, 2: 0, 3: 0} rej=13 falseKS=0 falseMW=1
+  cpi_2026-12-10 triage_no_gate         10min=-0.0081 [-0.0209,+0.0018] 60min=-0.0268 [-0.0377,-0.0178] ks=240 surprise=None changes pre/post=0/2 {1: 2, 2: 0, 3: 0} rej=0 falseKS=0 falseMW=0
+  cpi_2026-12-10 triage_all_L3          10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0000 [-0.0000,+0.0000] ks=240 surprise=2520 changes pre/post=0/0 {1: 0, 2: 0, 3: 0} rej=6 falseKS=0 falseMW=0
+cpi_2026-12-10: frozen {"pre40": 0.9298548884848398, "post10": 1.0938694374754974, "post60": 1.065002596797217} class-freq {"pre40": 1.4730380857802658, "post10": 1.8263855442878003, "post60": 1.899272135220506}
+  crash_2026-12-03 frozen                 10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0000 [-0.0000,+0.0000] ks=600 surprise=None changes pre/post=0/0 {1: 0, 2: 0, 3: 0} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-03 scheduled              10min=-0.0531 [-0.0788,-0.0266] 60min=-0.0391 [-0.0526,-0.0241] ks=600 surprise=None changes pre/post=1/2 {1: 0, 2: 0, 3: 3} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-03 retrain_on_alarm       10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0347 [-0.0444,-0.0246] ks=600 surprise=2400 changes pre/post=0/4 {1: 0, 2: 0, 3: 4} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-03 triage                 10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0374 [-0.0478,-0.0272] ks=600 surprise=None changes pre/post=0/4 {1: 4, 2: 0, 3: 0} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-03 triage_no_input_check  10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0000 [-0.0000,+0.0000] ks=None surprise=None changes pre/post=0/0 {1: 0, 2: 0, 3: 0} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-03 triage_raw_error       10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0371 [-0.0473,-0.0274] ks=600 surprise=2400 changes pre/post=0/1 {1: 1, 2: 0, 3: 0} rej=6 falseKS=0 falseMW=0
+  crash_2026-12-03 triage_no_gate         10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0374 [-0.0478,-0.0272] ks=600 surprise=None changes pre/post=0/4 {1: 4, 2: 0, 3: 0} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-03 triage_all_L3          10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0000 [-0.0000,+0.0000] ks=600 surprise=None changes pre/post=0/0 {1: 0, 2: 0, 3: 0} rej=4 falseKS=0 falseMW=0
+crash_2026-12-03: frozen {"pre40": 1.0565061369620037, "post10": 1.1144587807060373, "post60": 1.1163077710759755} class-freq {"pre40": 1.9218346375956832, "post10": 2.197933546974669, "post60": 2.13757954318484}
+  crash_2026-12-04 frozen                 10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0000 [-0.0000,+0.0000] ks=1920 surprise=None changes pre/post=0/0 {1: 0, 2: 0, 3: 0} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-04 scheduled              10min=-0.0658 [-0.0771,-0.0482] 60min=-0.0431 [-0.0520,-0.0333] ks=1920 surprise=None changes pre/post=1/2 {1: 0, 2: 0, 3: 3} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-04 retrain_on_alarm       10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0272 [-0.0384,-0.0173] ks=1920 surprise=None changes pre/post=0/4 {1: 0, 2: 0, 3: 4} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-04 triage                 10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0151 [-0.0221,-0.0091] ks=1920 surprise=None changes pre/post=0/4 {1: 4, 2: 0, 3: 0} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-04 triage_no_input_check  10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0000 [-0.0000,+0.0000] ks=None surprise=None changes pre/post=0/0 {1: 0, 2: 0, 3: 0} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-04 triage_raw_error       10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0151 [-0.0221,-0.0091] ks=1920 surprise=None changes pre/post=0/4 {1: 4, 2: 0, 3: 0} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-04 triage_no_gate         10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0151 [-0.0221,-0.0091] ks=1920 surprise=None changes pre/post=0/4 {1: 4, 2: 0, 3: 0} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-04 triage_all_L3          10min=+0.0000 [-0.0000,+0.0000] 60min=-0.0000 [-0.0000,+0.0000] ks=1920 surprise=None changes pre/post=0/0 {1: 0, 2: 0, 3: 0} rej=4 falseKS=0 falseMW=0
+crash_2026-12-04: frozen {"pre40": 1.1136920129619072, "post10": 1.1306629698686876, "post60": 1.1098392620343487} class-freq {"pre40": 2.0969757015658588, "post10": 2.0632870161062806, "post60": 1.9828468363716278}
+  crash_2026-12-05 frozen                 10min=-0.0000 [-0.0000,-0.0000] 60min=-0.0000 [-0.0000,+0.0000] ks=1680 surprise=2100 changes pre/post=0/0 {1: 0, 2: 0, 3: 0} rej=0 falseKS=1 falseMW=0
+  crash_2026-12-05 scheduled              10min=-0.0355 [-0.0582,-0.0044] 60min=-0.0530 [-0.0658,-0.0422] ks=1680 surprise=None changes pre/post=1/2 {1: 0, 2: 0, 3: 3} rej=0 falseKS=1 falseMW=0
+  crash_2026-12-05 retrain_on_alarm       10min=-0.0255 [-0.0490,-0.0040] 60min=-0.0469 [-0.0567,-0.0372] ks=1680 surprise=1440 changes pre/post=1/3 {1: 0, 2: 0, 3: 4} rej=0 falseKS=1 falseMW=0
+  crash_2026-12-05 triage                 10min=-0.0160 [-0.0306,-0.0086] 60min=-0.0251 [-0.0300,-0.0199] ks=1680 surprise=None changes pre/post=1/2 {1: 3, 2: 0, 3: 0} rej=0 falseKS=1 falseMW=0
+  crash_2026-12-05 triage_no_input_check  10min=-0.0000 [-0.0000,-0.0000] 60min=-0.0192 [-0.0273,-0.0115] ks=None surprise=2100 changes pre/post=0/1 {1: 0, 2: 1, 3: 0} rej=0 falseKS=0 falseMW=0
+  crash_2026-12-05 triage_raw_error       10min=-0.0160 [-0.0306,-0.0086] 60min=-0.0251 [-0.0300,-0.0199] ks=1680 surprise=None changes pre/post=1/2 {1: 3, 2: 0, 3: 0} rej=0 falseKS=1 falseMW=0
+  crash_2026-12-05 triage_no_gate         10min=-0.0160 [-0.0306,-0.0086] 60min=-0.0251 [-0.0300,-0.0199] ks=1680 surprise=None changes pre/post=1/2 {1: 3, 2: 0, 3: 0} rej=0 falseKS=1 falseMW=0
+  crash_2026-12-05 triage_all_L3          10min=-0.0000 [-0.0000,-0.0000] 60min=-0.0162 [-0.0236,-0.0080] ks=1680 surprise=2100 changes pre/post=0/1 {1: 0, 2: 0, 3: 1} rej=4 falseKS=1 falseMW=0
+crash_2026-12-05: frozen {"pre40": 1.0785614954879565, "post10": 1.0955088460007254, "post60": 1.1122879878591363} class-freq {"pre40": 1.7953881085794923, "post10": 1.9992132882913087, "post60": 1.9805263812612692}
+fomc_2026-12-09: NOT RUN, stream incomplete: 69002 of 72000 rows (lead-in or follow-up missing in the data)

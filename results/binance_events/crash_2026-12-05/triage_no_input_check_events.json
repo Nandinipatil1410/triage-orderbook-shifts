@@ -1,0 +1,52 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Binance crash day 3, first complete-lead-in hour with range >= 5%, t0 = 2026-12-05 12:00:00 UTC; reference = never-updated model",
+ "events": [
+  {
+   "second": 5700,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1121
+  },
+  {
+   "second": 5700,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 2,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 5701,
+   "kind": "shadow_start",
+   "version": "v0.0",
+   "level": 2
+  },
+  {
+   "second": 5760,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.1055
+  },
+  {
+   "second": 5820,
+   "kind": "model_wrong",
+   "version": "v0.0",
+   "minute_mean": 0.0811
+  },
+  {
+   "second": 5821,
+   "kind": "promote",
+   "version": "v1.0",
+   "level": 2,
+   "gated": true,
+   "ll_champion": 1.115766532495657,
+   "ll_candidate": 1.0308541596273304,
+   "max_recall_drop": 0.031690140845070436,
+   "decay": 0.3,
+   "n_candidates": 2
+  }
+ ],
+ "tau": 0.028729125396426435
+}

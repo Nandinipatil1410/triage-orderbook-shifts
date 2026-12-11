@@ -1,0 +1,128 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Binance US CPI release (October data), t0 = 2026-11-10 13:30:00 UTC; reference = never-updated model",
+ "events": [
+  {
+   "second": 3000,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 3
+  },
+  {
+   "second": 3000,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 3,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 3005,
+   "kind": "promote",
+   "version": "v1.0",
+   "level": 3,
+   "gated": false
+  },
+  {
+   "second": 3600,
+   "kind": "model_wrong",
+   "version": "v1.0",
+   "minute_mean": 0.4014
+  },
+  {
+   "second": 3600,
+   "kind": "fix_started",
+   "version": "v1.0",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 3605,
+   "kind": "promote",
+   "version": "v2.0",
+   "level": 3,
+   "gated": false
+  },
+  {
+   "second": 3660,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.7694
+  },
+  {
+   "second": 3720,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.639
+  },
+  {
+   "second": 3780,
+   "kind": "model_wrong",
+   "version": "v2.0",
+   "minute_mean": 0.5208
+  },
+  {
+   "second": 3780,
+   "kind": "fix_started",
+   "version": "v2.0",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": true
+  },
+  {
+   "second": 3785,
+   "kind": "promote",
+   "version": "v3.0",
+   "level": 3,
+   "gated": false
+  },
+  {
+   "second": 3840,
+   "kind": "input_alarm",
+   "version": "v3.0",
+   "n_features": 6
+  },
+  {
+   "second": 3900,
+   "kind": "input_alarm",
+   "version": "v3.0",
+   "n_features": 7
+  },
+  {
+   "second": 3960,
+   "kind": "input_alarm",
+   "version": "v3.0",
+   "n_features": 6
+  },
+  {
+   "second": 3960,
+   "kind": "fix_started",
+   "version": "v3.0",
+   "level": 3,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 3965,
+   "kind": "promote",
+   "version": "v4.0",
+   "level": 3,
+   "gated": false
+  },
+  {
+   "second": 4020,
+   "kind": "input_alarm",
+   "version": "v4.0",
+   "n_features": 6
+  },
+  {
+   "second": 4080,
+   "kind": "input_alarm",
+   "version": "v4.0",
+   "n_features": 3
+  }
+ ],
+ "tau": 0.028729125396426435
+}

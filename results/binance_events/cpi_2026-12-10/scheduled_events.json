@@ -1,0 +1,77 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Binance US CPI release (November data), t0 = 2026-12-10 13:30:00 UTC; reference = never-updated model",
+ "events": [
+  {
+   "second": 1800,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": false
+  },
+  {
+   "second": 1805,
+   "kind": "promote",
+   "version": "v1.0",
+   "level": 3,
+   "gated": false
+  },
+  {
+   "second": 3600,
+   "kind": "fix_started",
+   "version": "v1.0",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": false
+  },
+  {
+   "second": 3605,
+   "kind": "promote",
+   "version": "v2.0",
+   "level": 3,
+   "gated": false
+  },
+  {
+   "second": 3840,
+   "kind": "input_alarm",
+   "version": "v2.0",
+   "n_features": 5
+  },
+  {
+   "second": 3900,
+   "kind": "input_alarm",
+   "version": "v2.0",
+   "n_features": 6
+  },
+  {
+   "second": 3960,
+   "kind": "input_alarm",
+   "version": "v2.0",
+   "n_features": 4
+  },
+  {
+   "second": 4020,
+   "kind": "input_alarm",
+   "version": "v2.0",
+   "n_features": 4
+  },
+  {
+   "second": 5400,
+   "kind": "fix_started",
+   "version": "v2.0",
+   "level": 3,
+   "input_alarm": false,
+   "model_wrong": false
+  },
+  {
+   "second": 5405,
+   "kind": "promote",
+   "version": "v3.0",
+   "level": 3,
+   "gated": false
+  }
+ ],
+ "tau": 0.028729125396426435
+}

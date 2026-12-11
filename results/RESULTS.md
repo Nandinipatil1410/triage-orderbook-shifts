@@ -237,3 +237,80 @@ never-updated model on the same rows (negative = better), 1-minute block bootstr
 * Reading: on this event the right action was to keep the model, and TRIAGE's surprise check agreed;
   its input check did not, and its L1 fixes cost a little. This matches section 7 (the input check adds
   changes without lowering error). One event, so not a test of H1–H3.
+
+## 9. Real events on Binance: 2 CPI releases, FOMC, 3-day crash (2026-12-11, run once)
+
+`python -m triage.chd all <first UTC hour> <last UTC hour> --name <event>` (data, see `results/chd/grid_log.json`)
+then `python -m triage.experiments.real_event_binance` → `results/binance_events/<event>/` (summary.csv,
+summary.json, per-second series), `results/binance_events/all_events.csv`, logs `results/binance_events_run.log`
+and `results/binance_events_fomc_run.log`. The main exchange again. Data: CryptoHFTData's free hourly
+Binance USD-M futures files (depth updates every ~26 ms, all trades), which matched our own recorder exactly
+on the hours we both have (`results/chd/overlap_check.json`). Every window used: 0 sequence breaks inside the
+stream, every checkpoint snapshot identical to our rebuilt book, 0 missing trade ids. FOMC first failed the
+"complete stream" check (the 18:00 UTC hour alone leaves 5 min short after the feature warm-up), so the
+17:00 UTC hour was added and FOMC was run on its own; nothing else changed.
+
+Protocol written into the script before running: unchanged settings; one champion for all events, the newest
+Binance one (`lgbm_2026-11-01`, 9 days old at the November CPI, 32 to 39 days old in December); stream
+t0 − 60 min to t0 + 60 min (20 min warm-up, 40 min before, 60 min after); t0 = release time for CPI (13:30 UTC)
+and FOMC (19:00 UTC); for the crash, t0 = start of the first hour in each downloaded day with a high-low range
+of at least 5% whose previous hour is complete (3 Dec 09:00, 4 Dec 22:00, 5 Dec 12:00 UTC; on 5 Dec the 10:00
+hour was skipped because 09:14 to 10:00 is missing in the source). No oracle, so each policy is compared with
+the never-updated model on the same rows (negative = better), 1-minute block bootstrap 95% CI.
+
+| event | price range in the hour after t0 | never-updated model: 40 min before / 10 min after / 60 min after |
+|---|---|---|
+| CPI 10 Nov | 173 bps | 0.520 / 1.032 / 0.963 |
+| CPI 10 Dec | 190 bps | 0.930 / 1.094 / 1.065 |
+| FOMC 9 Dec | 352 bps | 0.868 / 1.138 / 1.124 |
+| crash 3 Dec | 700 bps | 1.057 / 1.114 / 1.116 |
+| crash 4 Dec | 866 bps | 1.114 / 1.131 / 1.110 |
+| crash 5 Dec | 521 bps | 1.079 / 1.096 / 1.112 |
+
+(A plain 1/3, 1/3, 1/3 guess scores 1.099. The class frequencies from the champion's training day score
+0.69 to 2.20 on these streams, worse than the model in every period.)
+
+Change in log loss over the 60 minutes after t0 vs the never-updated model (bold = 95% CI excludes 0):
+
+| policy | CPI 10 Nov | CPI 10 Dec | FOMC 9 Dec | crash 3 Dec | crash 4 Dec | crash 5 Dec |
+|---|---|---|---|---|---|---|
+| scheduled retraining (every 30 min) | **+0.043** [+0.016, +0.067] | **−0.027** [−0.039, −0.017] | +0.005 [−0.011, +0.020] | **−0.039** [−0.053, −0.024] | **−0.043** [−0.052, −0.033] | **−0.053** [−0.066, −0.042] |
+| retrain on every alarm | +0.010 [−0.014, +0.026] | −0.005 [−0.015, +0.007] | **−0.029** [−0.040, −0.022] | **−0.035** [−0.044, −0.025] | **−0.027** [−0.038, −0.017] | **−0.047** [−0.057, −0.037] |
+| TRIAGE | **−0.030** [−0.037, −0.022] | **−0.027** [−0.038, −0.018] | **−0.038** [−0.044, −0.031] | **−0.037** [−0.048, −0.027] | **−0.015** [−0.022, −0.009] | **−0.025** [−0.030, −0.020] |
+| TRIAGE, no input check | **−0.013** [−0.020, −0.005] | **−0.006** [−0.012, −0.001] | 0 | 0 | 0 | **−0.019** [−0.027, −0.011] |
+| TRIAGE, raw error instead of surprise | 0 | 0 | **−0.046** [−0.052, −0.039] | **−0.037** [−0.047, −0.027] | **−0.015** [−0.022, −0.009] | **−0.025** [−0.030, −0.020] |
+| TRIAGE, all fixes L3 | **+0.053** [+0.035, +0.073] | 0 | 0 | 0 | 0 | **−0.016** [−0.024, −0.008] |
+
+(TRIAGE without the gate gave identical results to TRIAGE in all six events, so it is not shown.)
+
+First 10 minutes after t0: TRIAGE −0.035 [−0.042, −0.025] on FOMC and −0.016 [−0.031, −0.009] on 5 Dec;
+CI includes 0 on both CPIs; exactly 0 on 3 and 4 Dec (no change yet). Scheduled retraining: −0.036 to −0.066
+on the Dec CPI and the three crash days, but **+0.053** [+0.004, +0.095] (worse) on FOMC.
+
+* **TRIAGE was better than the never-updated model over the hour in all 6 events.** No other policy was:
+  scheduled retraining and retrain-on-every-alarm 4 of 6 each (scheduled was clearly worse on the Nov CPI);
+  the TRIAGE variants 1 to 4 of 6.
+* **On the three crash days, plain retraining helped more than TRIAGE** (scheduled −0.039 to −0.053 vs
+  TRIAGE −0.015 to −0.037; on 4 and 5 Dec the CIs do not overlap). TRIAGE only recalibrated (all its 20
+  changes over the six events were L1; it never reached L2 or L3), and in a market that keeps moving for
+  hours a full retrain on recent data was the better fix. On the releases TRIAGE beat or tied every baseline (on FOMC its raw-error variant did better still).
+* The size of all of this is small next to the level: in the crash hours even the best policy stays near the
+  1/3 guess (1.06 to 1.08 vs 1.099), and the never-updated model is slightly worse than that guess (1.11 to
+  1.12). A 1-second direction model has little skill in these hours whatever we do.
+* Input check (KS) alarmed 240 s (both CPIs), 300 s (FOMC), 600 s (3 Dec), 1920 s (4 Dec) and 1680 s (5 Dec)
+  after t0. The late ones fit the data: the lead-in hours of 4 and 5 Dec were already turbulent (2.2% to
+  3.5% hourly ranges), and KS compares the last 5 min with the 10 min before. 1 false KS alarm in the 40 min
+  before in 3 of 6 events (Nov CPI, FOMC, 5 Dec), each followed by one L1 change before t0.
+* **Surprise never alarmed under TRIAGE** (the KS-triggered L1 fixes came first). On the never-updated model it
+  alarmed 1320 s, 2520 s and 2100 s after t0 (Nov CPI, Dec CPI, 5 Dec) and not at all on FOMC, 3 Dec, 4 Dec.
+* Compared with section 8 (the same 10 Nov CPI on Bybit, where TRIAGE was +0.010, slightly worse): different
+  exchange and a 9-day-old instead of 1-day-old champion, so not the same test.
+* Reading: six events picked after the fact (the crash days by price range), one champion, the three crash
+  days back to back, so this is not a re-test of H1 to H3. It does show TRIAGE did no harm on any real
+  event, and that for long turbulent stretches its fix menu needs a faster path to retraining.
+
+Note on ADWIN (11 Dec): Windows Smart App Control began blocking river's compiled ADWIN on this laptop, so
+`triage/adwin.py` is now a line-by-line plain-Python copy of river 0.27.0's ADWIN (`rust_src/adwin.rs`).
+Re-running section 8 and the section 5 injected episodes with it reproduced every saved number exactly
+(64 files, every per-second value and event); `tests/test_adwin.py` checks it against river's own examples.
+river is no longer a dependency.
