@@ -1,8 +1,11 @@
 # TRIAGE — order book forecasting under regime shifts
 
-Team Anvesha (TM-B147F5B2A72) · Perceptron Hackathon 2026 · Theme 3, Problem 4.
+Team Anvesha (TM-B147F5B2A72).
 A 1-second-ahead mid-price direction forecaster for Binance BTCUSDT perpetual futures
 that checks *what changed* (inputs vs. model) before choosing the cheapest fix.
+
+**© 2026 Team Anvesha. All rights reserved.** This repository is public only so the competition
+judges can evaluate it. No licence is granted: do not copy, modify or reuse any part of it. See [LICENSE](LICENSE).
 
 ## Status (2026-11-24)
 
