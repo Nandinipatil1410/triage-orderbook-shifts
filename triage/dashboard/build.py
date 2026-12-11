@@ -1,13 +1,16 @@
-"""Build the TRIAGE v4 Quiet Editorial Quant offline replay terminal (zero external CDNs).
+"""Build the TRIAGE v4 offline replay terminal and Aurora Obsidian showcase (zero external CDNs).
 
-    python -m triage.dashboard.build            # -> results/dashboard/<episode>.html + index.html
+    python -m triage.dashboard.build             # simulate -> results/dashboard/<episode>.html + index.html
+    python -m triage.dashboard.build --restyle   # re-render pages from their embedded data (no simulation)
 
 Generates 12 self-contained HTML replays (7 Real macro shocks across Binance & Bybit +
 5 Controlled regime shifts including Unseen Dec-1 concept inversion & transient rollback)
-plus a clean editorial landing page (Light default + Quiet Slate Dark toggle via L key).
+plus an animated showcase landing page (Dark default + Light projector theme via L key).
+Templates: template.html (replay terminal) and index_template.html (showcase).
 """
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -32,6 +35,7 @@ from triage.stream import RPS, Policy, simulate
 OUT = Path("results/dashboard")
 SACRED_LOGS = Path("results/v4/sacred/binance_logs")
 TEMPLATE = Path(__file__).with_name("template.html")
+INDEX_TEMPLATE = Path(__file__).with_name("index_template.html")
 
 REAL_BINANCE_SPECS = [
     ("real_cpi_2026-12-10_fresh", "cpi_2026-12-10_champ1201",
@@ -512,8 +516,16 @@ def build_synth_v4(
     )
 
 
-def _mini_spark_svg(d: dict, w: int = 116, h: int = 28, detailed: bool = False) -> str:
-    """Render an offline inline SVG sparkline from an episode's real TRIAGE v4 vs Frozen trajectory."""
+def _signed(v: float, spec: str) -> str:
+    """Format a number with a typographic minus sign for display."""
+    return format(v, spec).replace("-", "−")
+
+
+def _mini_spark_svg(d: dict, w: int = 116, h: int = 28, detailed: bool = False, uid: str = "s") -> str:
+    """Render an offline inline SVG sparkline from an episode's real TRIAGE v4 vs Frozen trajectory.
+
+    The TRIAGE path carries pathLength=1 so the showcase can draw it in with a dash-offset transition.
+    """
     s = d["s"]
     start = int(d["warm"])
     n = int(d["n"])
@@ -522,8 +534,7 @@ def _mini_spark_svg(d: dict, w: int = 116, h: int = 28, detailed: bool = False) 
     tri_raw = s["extra_t"]
     ref_raw = [0.0] * n if is_real else s["extra_f"]
 
-    # Sample ~72 evenly spaced indices from start..n-1
-    k = 88 if detailed else 60
+    k = 96 if detailed else 60
     idxs = np.linspace(start, n - 1, k).astype(int)
     vals_t = [tri_raw[i] for i in idxs]
     vals_r = [ref_raw[i] for i in idxs]
@@ -535,7 +546,7 @@ def _mini_spark_svg(d: dict, w: int = 116, h: int = 28, detailed: bool = False) 
     hi = max(max(finite), 0.01)
     span = (hi - lo) or 0.05
     lo -= span * 0.12
-    hi += span * 0.14
+    hi += span * (0.22 if detailed else 0.14)
     pad_x = 4.0 if detailed else 2.0
     pad_y = 6.0 if detailed else 3.0
 
@@ -545,7 +556,6 @@ def _mini_spark_svg(d: dict, w: int = 116, h: int = 28, detailed: bool = False) 
     def fy(val: float) -> float:
         return h - pad_y - (val - lo) / (hi - lo) * (h - 2 * pad_y)
 
-    # Line paths
     t_pts, r_pts = [], []
     for i, vt, vr in zip(idxs, vals_t, vals_r):
         xx = fx(float(i))
@@ -580,30 +590,45 @@ def _mini_spark_svg(d: dict, w: int = 116, h: int = 28, detailed: bool = False) 
     y_zero = fy(0.0)
     tri_d = to_path([(p[0], p[1]) for p in t_pts])
     ref_d = to_path(r_pts)
-    ribs = "".join(f'<path d="{rp}" fill="var(--triage)" fill-opacity="0.16"/>' for rp in rib_paths)
+    gid = f"sg-{uid}"
+    defs = (
+        f'<defs><linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{w}" y2="0">'
+        f'<stop offset="0" style="stop-color:var(--triage)"/>'
+        f'<stop offset="1" style="stop-color:var(--cyan)"/></linearGradient></defs>'
+    )
+    ribs = "".join(f'<path class="rib" d="{rp}" fill="var(--triage)" fill-opacity="0.18"/>' for rp in rib_paths)
 
-    extra_grid = ""
+    extra = ""
     if detailed:
-        extra_grid = (
+        extra = (
+            f'<rect x="{x_t0:.1f}" y="2" width="{max(2.0, fx(float(min(n - 1, t0 + 600))) - x_t0):.1f}" '
+            f'height="{h - 4}" fill="var(--stressed)" fill-opacity="0.07"/>'
             f'<line x1="{pad_x}" x2="{w - pad_x}" y1="{y_zero:.1f}" y2="{y_zero:.1f}" '
             f'stroke="var(--border-strong)" stroke-width="0.9"/>'
-            f'<text x="{x_t0 + 4:.1f}" y="11" fill="var(--stressed)" '
-            f'style="font:650 9.5px/1 Cascadia Mono,Consolas,monospace">t0</text>'
+            f'<text x="{x_t0 + 5:.1f}" y="12" fill="var(--stressed-ink)" '
+            f'style="font:700 9.5px/1 Cascadia Mono,Consolas,monospace;letter-spacing:.06em">t0</text>'
         )
     end_dot = ""
+    glow = ""
     if t_pts:
         ex, ey = t_pts[-1][0], t_pts[-1][1]
-        end_dot = f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="{2.8 if detailed else 2.0}" fill="var(--triage)"/>'
+        end_dot = f'<circle class="end" cx="{ex:.1f}" cy="{ey:.1f}" r="{3.2 if detailed else 2.2}" fill="var(--cyan)"/>'
+        if detailed:
+            glow = (f'<path class="ref" d="{tri_d}" fill="none" stroke="var(--triage)" stroke-width="7" '
+                    f'stroke-opacity="0.10" stroke-linejoin="round" stroke-linecap="round"/>')
 
     return (
         f'<svg class="spark-svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
         f'preserveAspectRatio="none" aria-hidden="true">'
-        f'{extra_grid}'
+        f'{defs}{extra}'
         f'<line x1="{x_t0:.1f}" x2="{x_t0:.1f}" y1="2" y2="{h - 2}" '
-        f'stroke="var(--stressed)" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.75"/>'
+        f'stroke="var(--stressed)" stroke-width="1.1" stroke-dasharray="2.5 2" opacity="0.85"/>'
         f'{ribs}'
-        f'<path d="{ref_d}" fill="none" stroke="var(--frozen)" stroke-width="{1.25 if detailed else 1.0}" stroke-dasharray="3 2.5"/>'
-        f'<path d="{tri_d}" fill="none" stroke="var(--triage)" stroke-width="{1.9 if detailed else 1.5}" stroke-linejoin="round"/>'
+        f'<path class="ref" d="{ref_d}" fill="none" stroke="var(--frozen)" '
+        f'stroke-width="{1.25 if detailed else 1.0}" stroke-dasharray="3 2.5"/>'
+        f'{glow}'
+        f'<path class="tri" pathLength="1" d="{tri_d}" fill="none" stroke="url(#{gid})" '
+        f'stroke-width="{2.2 if detailed else 1.6}" stroke-linejoin="round" stroke-linecap="round"/>'
         f'{end_dot}'
         f'</svg>'
     )
@@ -661,6 +686,7 @@ def _hero_preview_payload(d: dict, tab_label: str, caption: str) -> dict:
         title=d["short_title"],
         caption=caption,
         is_real=is_real,
+        t0_short="CPI t0" if is_real else "Invert t0",
         t0_idx=round(t0_frac, 2),
         t=[int(i - t0) for i in idxs],
         tri=pick(tri_raw, 4),
@@ -678,895 +704,8 @@ def _hero_preview_payload(d: dict, tab_label: str, caption: str) -> dict:
     )
 
 
-_INDEX_HTML = r"""<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRIAGE · Order Book Forecasting Under Regime Shifts</title>
-<style>
-:root, [data-theme="dark"] {
-  --bg: #06090F;
-  --bg-glow: radial-gradient(960px 520px at 50% -10%, rgba(16, 185, 129, 0.12), transparent 70%);
-  --surface: #0C121D;
-  --surface-2: #111927;
-  --surface-3: #182336;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text: #F8FAFC;
-  --muted: #94A3B8;
-  --dim: #5E6E85;
-  --triage: #34D399;
-  --triage-solid: #10B981;
-  --frozen: #7B8AA3;
-  --calm: #60A5FA;
-  --calm-ink: #60A5FA;
-  --stressed: #F59E0B;
-  --stressed-ink: #FBBF24;
-  --adapted: #14B8A6;
-  --defensive: #F43F5E;
-  --defensive-ink: #FB7185;
-  --hero-grad: linear-gradient(95deg, #FFFFFF 0%, #A7F3D0 55%, #34D399 100%);
-  --elev: 0 2px 4px rgba(0, 0, 0, 0.42), 0 18px 42px rgba(0, 0, 0, 0.36);
-}
-[data-theme="light"] {
-  --bg: #F8FAFC;
-  --bg-glow: radial-gradient(960px 480px at 50% -12%, rgba(5, 150, 105, 0.075), transparent 70%);
-  --surface: #FFFFFF;
-  --surface-2: #F8FAFC;
-  --surface-3: #F1F5F9;
-  --border: #E2E8F0;
-  --border-strong: #CBD5E1;
-  --text: #090D16;
-  --muted: #526075;
-  --dim: #94A3B8;
-  --triage: #059669;
-  --triage-solid: #059669;
-  --frozen: #94A3B8;
-  --calm: #3B82F6;
-  --calm-ink: #1D4ED8;
-  --stressed: #D97706;
-  --stressed-ink: #B45309;
-  --adapted: #0D9488;
-  --defensive: #E11D48;
-  --defensive-ink: #BE123C;
-  --hero-grad: linear-gradient(95deg, #090D16 0%, #0F766E 65%, #059669 100%);
-  --elev: 0 1px 3px rgba(15, 23, 42, 0.045), 0 14px 34px rgba(15, 23, 42, 0.055);
-}
-
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background-color: var(--bg);
-  background-image: var(--bg-glow);
-  background-repeat: no-repeat;
-  color: var(--text);
-  font: 14px/1.55 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-.disp { font-family: "Bahnschrift", "Segoe UI Variable Display", "SF Pro Display", -apple-system, sans-serif; }
-.mono {
-  font-family: "Cascadia Mono", "Ubuntu Sans Mono", "SF Mono", Consolas, ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
-}
-
-@keyframes riseIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes livePulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%      { opacity: 0.45; transform: scale(0.82); }
-}
-@keyframes flowDash {
-  to { stroke-dashoffset: -28; }
-}
-.rise { animation: riseIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.rise-2 { animation: riseIn 620ms 90ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.rise-3 { animation: riseIn 640ms 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-@media (prefers-reduced-motion: reduce) {
-  .rise, .rise-2, .rise-3 { animation: none; }
-}
-
-.wrap {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 32px 68px;
-}
-
-/* ---------- Minimal Navigation ---------- */
-.topbar {
-  height: 66px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-}
-.brand {
-  font-weight: 700;
-  font-size: 19px;
-  letter-spacing: 0.1em;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--text);
-}
-.brand-mark {
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-  background: var(--triage-solid);
-  transform: rotate(45deg);
-  display: inline-block;
-}
-.top-right { display: flex; align-items: center; gap: 18px; font-size: 12.5px; color: var(--muted); }
-.theme-btn {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 5px 12px;
-  color: var(--text);
-  font: 12px/1.2 inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 140ms ease, border-color 140ms ease;
-}
-.theme-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
-
-/* ---------- Asymmetric Cinematic Hero ---------- */
-.hero {
-  padding: 46px 0 44px;
-  display: grid;
-  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
-  gap: 44px;
-  align-items: center;
-}
-.live-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 99px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  font-size: 11px;
-  font-weight: 650;
-  color: var(--triage);
-  letter-spacing: 0.06em;
-  margin-bottom: 18px;
-}
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--triage);
-  animation: livePulse 2s ease-in-out infinite;
-}
-.hero h1 {
-  margin: 0 0 16px;
-  font-size: 50px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.03;
-  color: var(--text);
-}
-.hl-grad {
-  background: var(--hero-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.hero p {
-  margin: 0 0 28px;
-  font-size: 15.5px;
-  line-height: 1.6;
-  color: var(--muted);
-  max-width: 470px;
-}
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.btn-hero {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 20px;
-  border-radius: 7px;
-  font-size: 13.5px;
-  font-weight: 650;
-  text-decoration: none;
-  transition: transform 120ms ease, filter 140ms ease, background 140ms ease, border-color 140ms ease;
-}
-.btn-hero:hover { transform: translateY(-1px); }
-.btn-hero.primary {
-  background: var(--triage-solid);
-  color: #FFFFFF;
-  border: 1px solid var(--triage-solid);
-}
-.btn-hero.primary:hover { filter: brightness(1.08); }
-.btn-hero.secondary {
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border-strong);
-}
-.btn-hero.secondary:hover { background: var(--surface-3); }
-
-/* ---------- Live Real-Data Preview Monitor ---------- */
-.monitor {
-  background: #0B111C;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: var(--elev);
-  color: #F8FAFC;
-}
-.mon-hdr {
-  padding: 11px 16px;
-  background: rgba(255, 255, 255, 0.025);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.mon-tabs { display: inline-flex; gap: 4px; }
-.mon-tab {
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  padding: 5px 10px;
-  color: #94A3B8;
-  font: 12px/1.2 inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-}
-.mon-tab:hover { color: #F8FAFC; background: rgba(255, 255, 255, 0.06); }
-.mon-tab.on {
-  background: rgba(16, 185, 129, 0.16);
-  border-color: rgba(52, 211, 153, 0.42);
-  color: #34D399;
-}
-.mon-ctrl { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; color: #E2E8F0; }
-.mon-play {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #F8FAFC;
-  border-radius: 5px;
-  padding: 3px 9px;
-  font: 11px/1.2 inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.mon-play:hover { background: rgba(255, 255, 255, 0.15); }
-.mon-body { padding: 12px 16px 10px; }
-.mon-lbl-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 10.5px;
-  color: #94A3B8;
-  margin-bottom: 4px;
-}
-.mon-leg { display: inline-flex; gap: 11px; }
-.mon-leg span { display: inline-flex; align-items: center; gap: 4px; }
-.mon-sw { width: 9px; height: 2px; display: inline-block; }
-.mon-sw.sq { height: 7px; border-radius: 1.5px; }
-.mon-svg { display: block; width: 100%; cursor: crosshair; user-select: none; }
-.mon-div { height: 1px; background: rgba(255, 255, 255, 0.07); margin: 9px 0 8px; }
-.mon-foot {
-  padding: 11px 16px;
-  background: rgba(255, 255, 255, 0.025);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12px;
-}
-.mon-metrics { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.mon-k { color: #94A3B8; margin-right: 5px; }
-.mon-v { color: #34D399; font-weight: 700; }
-.mon-open { color: #34D399; font-weight: 650; text-decoration: none; white-space: nowrap; }
-.mon-open:hover { text-decoration: underline; }
-
-/* ---------- Iconic Borderless Swiss KPI Strip ---------- */
-.kpi-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 34px 0;
-  margin-bottom: 48px;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.kpi {
-  padding: 0 26px;
-  border-right: 1px solid var(--border);
-}
-.kpi:first-child { padding-left: 0; }
-.kpi:last-child { border-right: 0; padding-right: 0; }
-.kpi-val {
-  font-size: 42px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.02;
-  color: var(--text);
-}
-.kpi-val.accent { color: var(--triage); }
-.kpi-lbl { margin-top: 8px; font-size: 13px; font-weight: 650; color: var(--text); }
-.kpi-sub { margin-top: 2px; font-size: 12px; color: var(--muted); }
-
-/* ---------- Featured 2-Minute Demo Pair ---------- */
-.sec-hdr {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-.sec-hdr h2 {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-.sec-sub { font-size: 13px; color: var(--muted); }
-
-.demo-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  margin-bottom: 52px;
-}
-.demo-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  box-shadow: var(--elev);
-  padding: 26px 28px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
-  transition: border-color 150ms ease, transform 150ms ease;
-}
-.demo-card:hover { border-color: var(--triage); transform: translateY(-2px); }
-.demo-card.alt:hover { border-color: var(--calm); }
-.demo-kicker {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  color: var(--triage);
-  margin-bottom: 6px;
-}
-.demo-card.alt .demo-kicker { color: var(--calm-ink); }
-.demo-card h3 {
-  margin: 0 0 8px;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-.demo-card p {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--muted);
-  line-height: 1.55;
-}
-.spark-svg { display: block; width: 100%; }
-.demo-foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-}
-.demo-pair-stats { display: flex; gap: 26px; }
-.ds-lbl { font-size: 11px; color: var(--muted); }
-.ds-val { font-size: 20px; font-weight: 700; margin-top: 1px; letter-spacing: -0.02em; }
-.cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: 7px;
-  background: var(--surface-3);
-  border: 1px solid var(--border-strong);
-  color: var(--text);
-  font-size: 12.5px;
-  font-weight: 650;
-  text-decoration: none;
-  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
-}
-.cta:hover { background: var(--triage-solid); border-color: var(--triage-solid); color: #FFFFFF; }
-
-/* ---------- Replays Showcase Table ---------- */
-.filter-pills { display: inline-flex; gap: 6px; }
-.fpill {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  padding: 5px 12px;
-  color: var(--muted);
-  font: 12px/1.2 inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.fpill:hover { color: var(--text); border-color: var(--border-strong); }
-.fpill.on { color: var(--triage); border-color: var(--triage); background: rgba(16, 185, 129, 0.10); }
-
-.panel-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  box-shadow: var(--elev);
-  overflow: hidden;
-}
-.panel-card.hidden { display: none; }
-
-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-th {
-  text-align: left;
-  padding: 13px 20px;
-  font-size: 11.5px;
-  font-weight: 650;
-  color: var(--muted);
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-td {
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-  vertical-align: middle;
-}
-tr:last-child td { border-bottom: 0; }
-tbody tr { transition: background 110ms ease; }
-tbody tr:hover { background: var(--surface-2); }
-tbody.hidden { display: none; }
-
-.ep-name a { color: var(--text); font-weight: 650; text-decoration: none; display: block; }
-.ep-name a:hover { color: var(--triage); }
-.ep-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; margin-top: 1px; }
-.spark-cell { width: 144px; }
-.spark-cell .spark-svg { width: 126px; height: 28px; }
-.row-link { color: var(--triage); font-size: 12.5px; font-weight: 650; text-decoration: none; }
-.row-link:hover { text-decoration: underline; }
-.pos { color: var(--triage); font-weight: 700; }
-.neg { color: var(--defensive-ink); font-weight: 700; }
-.dim { color: var(--dim); font-size: 11.5px; margin-left: 4px; }
-
-footer {
-  margin-top: 38px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
-  font-size: 12px;
-  color: var(--muted);
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-@media (max-width: 980px) {
-  .hero, .demo-grid { grid-template-columns: 1fr; }
-  .hero h1 { font-size: 38px; }
-  .kpi-strip { grid-template-columns: repeat(2, 1fr); gap: 22px; }
-  .kpi { border-right: 0; padding: 0; }
-}
-@media (max-width: 600px) {
-  .kpi-strip { grid-template-columns: 1fr; }
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header class="topbar">
-    <div class="brand disp"><span class="brand-mark"></span>TRIAGE</div>
-    <div class="top-right">
-      <span>Team Anvesha · IIT Bombay Finals 2026</span>
-      <button class="theme-btn" id="themeBtn" title="Toggle Dark / Light projector mode (L)">Light</button>
-    </div>
-  </header>
-
-  <section class="hero">
-    <div class="rise">
-      <div class="live-pill mono"><span class="live-dot"></span>BINANCE &amp; BYBIT · 100 MS ORDER BOOK</div>
-      <h1 class="disp">Stay calibrated<br><span class="hl-grad">when the book breaks.</span></h1>
-      <p>Sub-2ms 4-head Fixed-Share Online Hedge paired with an anti-anesthesia tiered slow path and a fair shadow gate.</p>
-      <div class="hero-actions">
-        <a class="btn-hero primary" href="/*__SPOT1_ID__*/.html">Launch CPI shock demo -&gt;</a>
-        <a class="btn-hero secondary" href="/*__SPOT2_ID__*/.html">Concept inversion -&gt;</a>
-      </div>
-    </div>
-
-    <div class="monitor rise-2">
-      <div class="mon-hdr">
-        <div class="mon-tabs" id="monTabs">
-          <button class="mon-tab on" data-i="0">US CPI · Dec 10</button>
-          <button class="mon-tab" data-i="1">Concept Flip · Dec 1</button>
-        </div>
-        <div class="mon-ctrl mono">
-          <span id="monClock">+00:00</span>
-          <button class="mon-play" id="monPlay">Pause</button>
-        </div>
-      </div>
-      <div class="mon-body">
-        <div class="mon-lbl-row">
-          <span id="monTopLbl">TRIAGE v4 vs Frozen</span>
-          <div class="mon-leg">
-            <span><i class="mon-sw" style="background:#34D399"></i>v4</span>
-            <span><i class="mon-sw" style="background:#64748B"></i>Frozen</span>
-          </div>
-        </div>
-        <svg class="mon-svg" id="monErr" viewBox="0 0 460 124" height="124"></svg>
-        <div class="mon-div"></div>
-        <div class="mon-lbl-row">
-          <span>4-Head Regime Allocation</span>
-          <div class="mon-leg">
-            <span><i class="mon-sw sq" style="background:#60A5FA"></i>Calm</span>
-            <span><i class="mon-sw sq" style="background:#F59E0B"></i>Stressed</span>
-            <span><i class="mon-sw sq" style="background:#14B8A6"></i>Adapted</span>
-            <span><i class="mon-sw sq" style="background:#F43F5E"></i>Def</span>
-          </div>
-        </div>
-        <svg class="mon-svg" id="monW" viewBox="0 0 460 66" height="66"></svg>
-      </div>
-      <div class="mon-foot mono">
-        <div class="mon-metrics">
-          <span><span class="mon-k">Head</span><span class="mon-v" id="monHead">--</span></span>
-          <span><span class="mon-k">MM</span><span class="mon-v" id="monMM">--</span></span>
-        </div>
-        <a class="mon-open" id="monOpen" href="/*__SPOT1_ID__*/.html">Open terminal -&gt;</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="kpi-strip rise-3">
-    <div class="kpi">
-      <div class="kpi-val disp accent" data-count="11" data-fmt="11 / 11">11 / 11</div>
-      <div class="kpi-lbl">Real macro shocks won</div>
-      <div class="kpi-sub">Binance &amp; Bybit, fresh 1d–9d champions</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-val disp" data-count="-80.7" data-fmt="-80.7%">-80.7%</div>
-      <div class="kpi-lbl">60m extra error cut</div>
-      <div class="kpi-sub">-64.5% first 10m (17x vs v2) on 28 held-out</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-val disp" data-count="-92.9" data-fmt="-92.9%">-92.9%</div>
-      <div class="kpi-lbl">Full L3 retrains cut</div>
-      <div class="kpi-sub">6 retrains vs 84 scheduled · 3.8x faster</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-val disp" data-count="1.75" data-fmt="1.75 ms">1.75 ms</div>
-      <div class="kpi-lbl">Idle 4-head p99 latency</div>
-      <div class="kpi-sub">0.40 ms inference · 5.6x faster than ARF</div>
-    </div>
-  </section>
-
-  <div class="sec-hdr">
-    <h2 class="disp">Featured 2-minute live demo pair</h2>
-    <span class="sec-sub">Fast transient shock protection paired with novel structural relearning</span>
-  </div>
-  <section class="demo-grid">
-    /*__DEMO_CARDS__*/
-  </section>
-
-  <div class="sec-hdr">
-    <h2 class="disp">All 12 replays</h2>
-    <div class="filter-pills" id="epFilter">
-      <button class="fpill on" data-f="primary">Primary (/*__N_PRIM__*/)</button>
-      <button class="fpill" data-f="stress">Stress tests (/*__N_STRESS__*/)</button>
-    </div>
-  </div>
-
-  <section class="panel-card" id="panelReplays">
-    <div style="overflow-x:auto">
-      <table>
-        <thead>
-          <tr>
-            <th>Episode</th>
-            <th>Trajectory</th>
-            <th>First-10m</th>
-            <th>MM saved vs frozen</th>
-            <th style="text-align:right"></th>
-          </tr>
-        </thead>
-        <tbody id="tbPrimary">
-          /*__PRIM_ROWS__*/
-        </tbody>
-        <tbody id="tbStress" class="hidden">
-          /*__STRESS_ROWS__*/
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <footer>
-    <span>100% offline self-contained terminal · strictly causal online predictions &amp; validation-fixed MM thresholds.</span>
-    <span class="mono">Press L for Light projector mode · Drag hero chart to scrub</span>
-  </footer>
-</div>
-
-<script>
-const HERO_DATA = /*__HERO_JSON__*/[];
-const QP = new URLSearchParams(location.search);
-const $ = id => document.getElementById(id);
-
-function applyTheme(t) {
-  document.documentElement.setAttribute("data-theme", t);
-  try { localStorage.setItem("triage_theme_v5", t); } catch (_) {}
-  $("themeBtn").textContent = t === "dark" ? "Light" : "Dark";
-}
-let initTheme = "dark";
-const qt = QP.get("theme");
-if (qt === "light" || qt === "dark") {
-  initTheme = qt;
-} else {
-  try {
-    const s = localStorage.getItem("triage_theme_v5");
-    if (s === "light" || s === "dark") initTheme = s;
-  } catch (_) {}
-}
-applyTheme(initTheme);
-$("themeBtn").onclick = () => {
-  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
-};
-document.addEventListener("keydown", e => {
-  if (e.key === "l" || e.key === "L") { e.preventDefault(); $("themeBtn").click(); }
-});
-
-// Primary vs Stress filter pills
-$("epFilter").querySelectorAll("button").forEach(b => {
-  b.onclick = () => {
-    const isStress = b.dataset.f === "stress";
-    $("epFilter").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-    $("tbPrimary").classList.toggle("hidden", isStress);
-    $("tbStress").classList.toggle("hidden", !isStress);
-  };
-});
-
-// Subtle KPI count-up on initial load
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (!reducedMotion) {
-  document.querySelectorAll(".kpi-val[data-count]").forEach(el => {
-    const target = Number(el.dataset.count), finalTxt = el.dataset.fmt;
-    const t0 = performance.now(), dur = 720;
-    const step = now => {
-      const p = Math.min(1, (now - t0) / dur);
-      const ease = 1 - Math.pow(1 - p, 3);
-      if (p >= 1) { el.textContent = finalTxt; return; }
-      const v = target * ease;
-      if (finalTxt.includes("/ 11")) el.textContent = Math.round(v) + " / 11";
-      else if (finalTxt.endsWith("%")) el.textContent = v.toFixed(1) + "%";
-      else el.textContent = v.toFixed(2) + " ms";
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  });
-}
-
-// ---------- Interactive Live Real-Data Hero Monitor
-const NS = "http://www.w3.org/2000/svg";
-function el(tag, attrs, parent) {
-  const n = document.createElementNS(NS, tag);
-  for (const k in attrs) n.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(n);
-  return n;
-}
-function fmtRel(sec) {
-  const x = Math.round(sec), a = Math.abs(x);
-  return (x < 0 ? "-" : "+") + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0");
-}
-
-let curI = 0;
-let monPlaying = !reducedMotion;
-let monDrag = false;
-let pauseAtEnd = 0;
-let M = null;
-
-function buildHeroChart(idx) {
-  const d = HERO_DATA[idx];
-  if (!d) return;
-  const m = d.t.length;
-  const startI = Math.max(2, Math.floor(d.t0_idx - 6));
-  curI = monPlaying ? startI : Math.min(m - 1, Math.round(d.t0_idx + (m - 1 - d.t0_idx) * 0.55));
-  pauseAtEnd = 0;
-
-  $("monTabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.i === idx));
-  $("monTopLbl").textContent = d.is_real ? "TRIAGE v4 vs Frozen (5m delta)" : "Extra log loss vs Oracle";
-  $("monOpen").href = d.id + ".html";
-
-  const W = 460, H1 = 124, H2 = 66;
-  const pl = 10, pr = 10, pt1 = 16, pb1 = 10;
-  const x = i => pl + (i / (m - 1)) * (W - pl - pr);
-
-  const svg1 = $("monErr");
-  svg1.innerHTML = "";
-  let lo = Infinity, hi = -Infinity;
-  for (let i = 0; i < m; i++) {
-    const a = d.tri[i], b = d.ref[i];
-    if (a != null) { if (a < lo) lo = a; if (a > hi) hi = a; }
-    if (b != null) { if (b < lo) lo = b; if (b > hi) hi = b; }
-  }
-  lo = Math.min(lo, 0); hi = Math.max(hi, 0.01);
-  const span = (hi - lo) || 0.05;
-  lo -= span * 0.10; hi += span * 0.16;
-  const y1 = v => H1 - pb1 - ((v - lo) / (hi - lo)) * (H1 - pt1 - pb1);
-
-  const defs1 = el("defs", {}, svg1);
-  const grad = el("linearGradient", { id: "hGrad", x1: "0", y1: "0", x2: "0", y2: "1" }, defs1);
-  el("stop", { offset: "0%", "stop-color": "rgba(16, 185, 129, 0.36)" }, grad);
-  el("stop", { offset: "100%", "stop-color": "rgba(16, 185, 129, 0.02)" }, grad);
-  const cp1 = el("clipPath", { id: "hClip1" }, defs1);
-  const clip1 = el("rect", { x: 0, y: 0, width: x(curI), height: H1 }, cp1);
-
-  el("line", { x1: pl, x2: W - pr, y1: y1(0), y2: y1(0), stroke: "rgba(255,255,255,0.12)", "stroke-width": 1 }, svg1);
-  const xt0 = x(d.t0_idx);
-  el("line", { x1: xt0, x2: xt0, y1: 4, y2: H1 - 4, stroke: "#F59E0B", "stroke-width": 1.3, "stroke-dasharray": "3 2.5", opacity: 0.9 }, svg1);
-  const t0t = el("text", { x: xt0 + 6, y: 13, fill: "#FBBF24", style: "font:700 9.5px/1 Cascadia Mono,Consolas,monospace" }, svg1);
-  t0t.textContent = d.is_real ? "CPI t0" : "Invert t0";
-
-  const mkPath = arr => {
-    let s = "", pen = false;
-    for (let i = 0; i < m; i++) {
-      const v = arr[i];
-      if (v == null) { pen = false; continue; }
-      s += (pen ? "L" : "M") + x(i).toFixed(1) + "," + y1(v).toFixed(1);
-      pen = true;
-    }
-    return s;
-  };
-  const dRef = mkPath(d.ref), dTri = mkPath(d.tri);
-
-  const gGhost1 = el("g", { opacity: 0.18 }, svg1);
-  el("path", { d: dRef, fill: "none", stroke: "#64748B", "stroke-width": 1.3, "stroke-dasharray": "4 3" }, gGhost1);
-  el("path", { d: dTri, fill: "none", stroke: "#34D399", "stroke-width": 2.0 }, gGhost1);
-
-  const gLive1 = el("g", { "clip-path": "url(#hClip1)" }, svg1);
-  let seg = [];
-  const flushRib = () => {
-    if (seg.length >= 2) {
-      let rp = "M" + seg.map(p => p[0] + "," + p[1]).join("L") + "L" + seg.slice().reverse().map(p => p[0] + "," + p[2]).join("L") + "Z";
-      el("path", { d: rp, fill: "url(#hGrad)" }, gLive1);
-    }
-    seg = [];
-  };
-  for (let i = 0; i < m; i++) {
-    const a = d.tri[i], b = d.ref[i];
-    if (a != null && b != null && a < b) seg.push([x(i).toFixed(1), y1(b).toFixed(1), y1(a).toFixed(1)]);
-    else flushRib();
-  }
-  flushRib();
-  el("path", { d: dRef, fill: "none", stroke: "#94A3B8", "stroke-width": 1.35, "stroke-dasharray": "4 3" }, gLive1);
-  el("path", { d: dTri, fill: "none", stroke: "#34D399", "stroke-width": 2.3, "stroke-linejoin": "round" }, gLive1);
-
-  for (const p of (d.pins || [])) {
-    const px = x(p.idx);
-    el("line", { x1: px, x2: px, y1: 3, y2: 11, stroke: "#6EE7B7", "stroke-width": 1.2 }, gLive1);
-    const pt = el("text", { x: px, y: 20, "text-anchor": "middle", fill: "#6EE7B7", style: "font:700 9px/1 Cascadia Mono,Consolas,monospace" }, gLive1);
-    pt.textContent = p.label;
-  }
-
-  const curLine1 = el("line", { x1: x(curI), x2: x(curI), y1: 4, y2: H1 - 4, stroke: "#F8FAFC", "stroke-width": 1, opacity: 0.4 }, svg1);
-  const dot1 = el("circle", { r: 4.1, fill: "#34D399", stroke: "#0B111C", "stroke-width": 1.8 }, svg1);
-
-  // Panel 2: 4-Head Stacked Wave
-  const svg2 = $("monW");
-  svg2.innerHTML = "";
-  const pt2 = 4, pb2 = 4;
-  const y2 = v => H2 - pb2 - v * (H2 - pt2 - pb2);
-  const defs2 = el("defs", {}, svg2);
-  const cp2 = el("clipPath", { id: "hClip2" }, defs2);
-  const clip2 = el("rect", { x: 0, y: 0, width: x(curI), height: H2 }, cp2);
-  const gGhost2 = el("g", { opacity: 0.16 }, svg2);
-  const gLive2 = el("g", { "clip-path": "url(#hClip2)" }, svg2);
-
-  const layers = [
-    { k: "wc", fill: "#60A5FA", op: 0.68 },
-    { k: "ws", fill: "#F59E0B", op: 0.74 },
-    { k: "wa", fill: "#14B8A6", op: 0.78 },
-    { k: "wd", fill: "#F43F5E", op: 0.68 },
-  ];
-  const cumPrev = new Float64Array(m);
-  for (const lay of layers) {
-    const arr = d[lay.k];
-    const cumNext = new Float64Array(m);
-    for (let i = 0; i < m; i++) cumNext[i] = Math.min(1, cumPrev[i] + (arr[i] ?? 0));
-    let pd = "";
-    for (let i = 0; i < m; i++) pd += (i === 0 ? "M" : "L") + x(i).toFixed(1) + "," + y2(cumNext[i]).toFixed(1);
-    for (let i = m - 1; i >= 0; i--) pd += "L" + x(i).toFixed(1) + "," + y2(cumPrev[i]).toFixed(1);
-    pd += "Z";
-    el("path", { d: pd, fill: lay.fill, "fill-opacity": lay.op }, gGhost2);
-    el("path", { d: pd, fill: lay.fill, "fill-opacity": lay.op }, gLive2);
-    cumPrev.set(cumNext);
-  }
-  el("line", { x1: xt0, x2: xt0, y1: 2, y2: H2 - 2, stroke: "#F59E0B", "stroke-width": 1.15, "stroke-dasharray": "3 2.5", opacity: 0.9 }, svg2);
-  const curLine2 = el("line", { x1: x(curI), x2: x(curI), y1: 2, y2: H2 - 2, stroke: "#F8FAFC", "stroke-width": 1, opacity: 0.4 }, svg2);
-
-  M = { d, m, x, y1, clip1, clip2, curLine1, curLine2, dot1, startI };
-  updateHeroFrame();
-}
-
-function updateHeroFrame() {
-  if (!M) return;
-  const i = Math.min(M.m - 1, Math.max(0, Math.round(curI)));
-  const xx = M.x(i);
-  M.clip1.setAttribute("width", xx);
-  M.clip2.setAttribute("width", xx);
-  M.curLine1.setAttribute("x1", xx); M.curLine1.setAttribute("x2", xx);
-  M.curLine2.setAttribute("x1", xx); M.curLine2.setAttribute("x2", xx);
-
-  const vt = M.d.tri[i];
-  if (vt != null) {
-    M.dot1.setAttribute("cx", xx); M.dot1.setAttribute("cy", M.y1(vt));
-    M.dot1.setAttribute("visibility", "visible");
-  } else M.dot1.setAttribute("visibility", "hidden");
-
-  $("monClock").textContent = fmtRel(M.d.t[i]);
-  const heads = [
-    ["Calm", M.d.wc[i] ?? 0, "#60A5FA"],
-    ["Stressed", M.d.ws[i] ?? 0, "#FBBF24"],
-    ["Adapted", M.d.wa[i] ?? 0, "#2DD4BF"],
-    ["Defensive", M.d.wd[i] ?? 0, "#FB7185"],
-  ];
-  heads.sort((a, b) => b[1] - a[1]);
-  $("monHead").textContent = heads[0][0] + " " + Math.round(heads[0][1] * 100) + "%";
-  $("monHead").style.color = heads[0][2];
-
-  const mmv = M.d.mm[i] ?? 0;
-  $("monMM").textContent = (mmv >= 0 ? "+" : "") + mmv.toFixed(1) + " bps";
-  $("monMM").style.color = mmv >= 0 ? "#34D399" : "#FB7185";
-}
-
-function setMonPlay(p) {
-  monPlaying = p;
-  $("monPlay").textContent = p ? "Pause" : "Play";
-}
-$("monPlay").onclick = () => setMonPlay(!monPlaying);
-$("monTabs").querySelectorAll("button").forEach(b => { b.onclick = () => buildHeroChart(+b.dataset.i); });
-
-for (const sid of ["monErr", "monW"]) {
-  const s = $(sid);
-  const toI = ev => {
-    const r = s.getBoundingClientRect();
-    const frac = Math.min(1, Math.max(0, (ev.clientX - r.left - 10) / Math.max(r.width - 20, 1)));
-    return frac * (M.m - 1);
-  };
-  s.addEventListener("mousedown", ev => { monDrag = true; setMonPlay(false); curI = toI(ev); updateHeroFrame(); });
-  s.addEventListener("mousemove", ev => { if (monDrag) { curI = toI(ev); updateHeroFrame(); } });
-}
-window.addEventListener("mouseup", () => { monDrag = false; });
-
-let lastT = null;
-function tick(ts) {
-  if (lastT != null && monPlaying && M) {
-    const dt = (ts - lastT) / 1000;
-    if (pauseAtEnd > 0) {
-      pauseAtEnd -= dt;
-      if (pauseAtEnd <= 0) curI = M.startI;
-    } else {
-      curI += dt * 7.5;
-      if (curI >= M.m - 1) { curI = M.m - 1; pauseAtEnd = 2.6; }
-      updateHeroFrame();
-    }
-  }
-  lastT = ts;
-  requestAnimationFrame(tick);
-}
-
-setMonPlay(monPlaying);
-buildHeroChart(0);
-requestAnimationFrame(tick);
-</script>
-</body>
-</html>
-"""
-
-
 def _render_index(items: list[dict]) -> str:
-    """Render uncluttered, modern dark-stage showcase cover page (100% offline, zero CDNs)."""
+    """Render the Aurora Obsidian showcase landing page (100% offline, zero CDNs)."""
     by_id = {d["id"]: d for d in items}
     spot1 = by_id.get("real_cpi_2026-12-10_fresh", items[0])
     spot2 = by_id.get("unseen_invert", by_id.get("concept_invert", items[-1]))
@@ -1576,25 +715,30 @@ def _render_index(items: list[dict]) -> str:
 
     def fmt_rows(subset: list[dict]) -> str:
         out = []
-        for d in subset:
+        for k, d in enumerate(subset):
             sm = d["summary"]
             if d["is_real"]:
-                c10 = f'<span class="{"pos" if sm["v4_10m_vs_fr"] <= 0 else "neg"}">{sm["v4_10m_vs_fr"]:+.4f}</span><span class="dim">vs fr</span>'
+                v10 = sm["v4_10m_vs_fr"]
+                c10 = (f'<span class="{"pos" if v10 <= 0 else "neg"}">{_signed(v10, "+.4f")}</span>'
+                       f'<span class="dim">vs frozen</span>')
             else:
                 red10 = (1.0 - sm["v4_ex10"] / sm["fr_ex10"]) * 100.0 if sm["fr_ex10"] > 1e-6 else 0.0
-                c10 = f'<span class="pos">{-red10:+.0f}%</span><span class="dim">extra LL</span>'
+                c10 = (f'<span class="{"pos" if red10 >= 0 else "neg"}">{_signed(-red10, "+.0f")}%</span>'
+                       f'<span class="dim">extra LL</span>')
             mm_v = sm["mm_saved_vs_fr"]
             mm_cls = "pos" if mm_v >= 0 else "neg"
             up_pct = sm["mm_uptime"] * 100.0
-            spark = _mini_spark_svg(d, w=126, h=28, detailed=False)
+            spark = _mini_spark_svg(d, w=132, h=30, detailed=False, uid=f'{d["id"]}-row')
+            tag = '<span class="tag real">Real</span>' if d["is_real"] else '<span class="tag ctrl">Controlled</span>'
             out.append(
-                f'<tr>'
-                f'<td class="ep-name"><a href="{d["id"]}.html">{d["short_title"]}</a>'
+                f'<tr style="--k:{k}" data-href="{d["id"]}.html">'
+                f'<td class="ep"><a href="{d["id"]}.html"><span class="ep-t">{d["short_title"]}</span>{tag}</a>'
                 f'<div class="ep-sub mono">{d["champ_label"]}</div></td>'
                 f'<td class="spark-cell">{spark}</td>'
                 f'<td class="mono">{c10}</td>'
-                f'<td class="mono"><span class="{mm_cls}">{mm_v:+.1f} bps</span><span class="dim">{up_pct:.0f}% up</span></td>'
-                f'<td style="text-align:right"><a class="row-link" href="{d["id"]}.html">Replay -&gt;</a></td>'
+                f'<td class="mono"><span class="{mm_cls}">{_signed(mm_v, "+.1f")} bps</span>'
+                f'<span class="dim">{up_pct:.0f}% uptime</span></td>'
+                f'<td class="go"><a class="row-link" href="{d["id"]}.html">Replay <span class="arr">&rarr;</span></a></td>'
                 f'</tr>'
             )
         return "\n".join(out)
@@ -1604,51 +748,66 @@ def _render_index(items: list[dict]) -> str:
     s2_red10 = (1.0 - s2["v4_ex10"] / s2["fr_ex10"]) * 100.0 if s2.get("fr_ex10", 0) > 1e-6 else 0.0
     s2_red60 = (1.0 - s2["v4_ex60"] / s2["fr_ex60"]) * 100.0 if s2.get("fr_ex60", 0) > 1e-6 else 0.0
 
-    spark1 = _mini_spark_svg(spot1, w=480, h=64, detailed=True)
-    spark2 = _mini_spark_svg(spot2, w=480, h=64, detailed=True)
+    spark1 = _mini_spark_svg(spot1, w=480, h=120, detailed=True, uid=f'{spot1["id"]}-feat')
+    spark2 = _mini_spark_svg(spot2, w=480, h=120, detailed=True, uid=f'{spot2["id"]}-feat')
+    cls = lambda ok: "pos" if ok else "neg"  # noqa: E731
 
     demo_cards = f"""
-    <article class="demo-card">
+    <article class="demo card spot gb reveal" style="--d:0">
+      <div class="demo-head">
+        <span class="demo-num mono">01</span>
+        <span class="demo-kicker mono">Real macro shock</span>
+        <span class="demo-tag mono">{spot1["champ_label"]}</span>
+      </div>
       <div>
-        <div class="demo-kicker mono">01 · REAL MACRO SHOCK</div>
         <h3 class="disp">{spot1["short_title"]}</h3>
         <p>Fixed-Share Hedge rotates to the pre-event Stressed head within seconds of the 13:30 UTC CPI release, avoiding toxic fills while scheduled retraining and ARF degrade.</p>
       </div>
-      {spark1}
+      <div class="demo-chart">
+        {spark1}
+        <div class="demo-leg"><span><i class="lg-tri"></i>TRIAGE v4 &minus; frozen (5m)</span><span><i class="lg-ref"></i>Frozen baseline</span><span><i class="lg-rib"></i>Error saved</span><span><i class="lg-t0"></i>Release t0</span></div>
+      </div>
       <div class="demo-foot">
-        <div class="demo-pair-stats">
+        <div class="ds">
           <div>
             <div class="ds-lbl">First-10m vs frozen</div>
-            <div class="ds-val disp pos">{s1["v4_10m_vs_fr"]:+.4f}</div>
+            <div class="ds-val disp {cls(s1["v4_10m_vs_fr"] <= 0)}">{_signed(s1["v4_10m_vs_fr"], "+.4f")}</div>
           </div>
           <div>
             <div class="ds-lbl">MM adverse selection</div>
-            <div class="ds-val disp pos">{s1["mm_saved_vs_fr"]:+.1f} bps</div>
+            <div class="ds-val disp {cls(s1["mm_saved_vs_fr"] >= 0)}">{_signed(s1["mm_saved_vs_fr"], "+.1f")} <small>bps</small></div>
           </div>
         </div>
-        <a class="cta" href="{spot1["id"]}.html">Open replay -&gt;</a>
+        <a class="cta" href="{spot1["id"]}.html">Open replay <span class="arr">&rarr;</span></a>
       </div>
     </article>
 
-    <article class="demo-card alt">
+    <article class="demo alt card spot gb reveal" style="--d:1">
+      <div class="demo-head">
+        <span class="demo-num mono">02</span>
+        <span class="demo-kicker mono">Novel structural shift</span>
+        <span class="demo-tag mono">{spot2["champ_label"]}</span>
+      </div>
       <div>
-        <div class="demo-kicker mono">02 · NOVEL STRUCTURAL SHIFT</div>
         <h3 class="disp">{spot2["short_title"]}</h3>
         <p>Defensive shielding protects the first 10 minutes while raw-surprise anti-anesthesia escalates through the fair shadow gate to L2/L3, lifting MM efficiency from 0.70x to 1.42x.</p>
       </div>
-      {spark2}
+      <div class="demo-chart">
+        {spark2}
+        <div class="demo-leg"><span><i class="lg-tri"></i>TRIAGE v4 extra LL</span><span><i class="lg-ref"></i>Frozen extra LL</span><span><i class="lg-rib"></i>Error saved</span><span><i class="lg-t0"></i>Shift t0</span></div>
+      </div>
       <div class="demo-foot">
-        <div class="demo-pair-stats">
+        <div class="ds">
           <div>
             <div class="ds-lbl">10m / 60m error cut</div>
-            <div class="ds-val disp pos">{-s2_red10:+.0f}% / {-s2_red60:+.0f}%</div>
+            <div class="ds-val disp {cls(s2_red10 >= 0)}">{_signed(-s2_red10, "+.0f")}% <small>/</small> {_signed(-s2_red60, "+.0f")}%</div>
           </div>
           <div>
             <div class="ds-lbl">MM adverse selection</div>
-            <div class="ds-val disp pos">{s2["mm_saved_vs_fr"]:+.1f} bps</div>
+            <div class="ds-val disp {cls(s2["mm_saved_vs_fr"] >= 0)}">{_signed(s2["mm_saved_vs_fr"], "+.1f")} <small>bps</small></div>
           </div>
         </div>
-        <a class="cta" href="{spot2["id"]}.html">Open replay -&gt;</a>
+        <a class="cta" href="{spot2["id"]}.html">Open replay <span class="arr">&rarr;</span></a>
       </div>
     </article>"""
 
@@ -1657,10 +816,11 @@ def _render_index(items: list[dict]) -> str:
         _hero_preview_payload(spot2, "Concept Flip · Dec 1", "Unseen structural flip"),
     ]
 
-    html = _INDEX_HTML
+    html = INDEX_TEMPLATE.read_text(encoding="utf-8")
     html = html.replace("/*__SPOT1_ID__*/", spot1["id"])
     html = html.replace("/*__SPOT2_ID__*/", spot2["id"])
     html = html.replace("/*__DEMO_CARDS__*/", demo_cards)
+    html = html.replace("/*__N_ALL__*/", str(len(items)))
     html = html.replace("/*__N_PRIM__*/", str(len(primary_items)))
     html = html.replace("/*__PRIM_ROWS__*/", fmt_rows(primary_items))
     html = html.replace("/*__N_STRESS__*/", str(len(stress_items)))
@@ -1669,13 +829,59 @@ def _render_index(items: list[dict]) -> str:
     return html
 
 
-def main() -> None:
+def _load_built_items() -> list[dict]:
+    """Recover the episode payloads embedded in already-built replay pages (no re-simulation)."""
+    found: dict[str, dict] = {}
+    for p in sorted(OUT.glob("*.html")):
+        if p.name == "index.html":
+            continue
+        for line in p.read_text(encoding="utf-8").splitlines():
+            if line.startswith("const D = ") and line.endswith(";"):
+                data = json.loads(line[len("const D = "):-1])
+                found[data["id"]] = data
+                break
+    if not found:
+        raise SystemExit(f"No built replays found in {OUT}; run the full build first.")
+    order = [e["id"] for e in next(iter(found.values())).get("nav", [])]
+    items = [found[i] for i in order if i in found]
+    items += [d for k, d in found.items() if k not in order]
+    return items
+
+
+def _write_site(items: list[dict]) -> None:
+    """Write every replay page plus the showcase index from episode payloads."""
+    tpl = TEMPLATE.read_text(encoding="utf-8")
+    nav = [dict(id=d["id"], group=d["group"], short_title=d["short_title"], title=d["title"]) for d in items]
+    for data in items:
+        data["nav"] = nav
+        html = tpl.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))
+        out_p = OUT / f"{data['id']}.html"
+        out_p.write_text(html, encoding="utf-8")
+        vis_ev = sum(1 for e in data["audit"] if not e["blocked"])
+        print(f"  {out_p.name:36s} ({len(html) / 1e3:6.1f} KB)  key_events={vis_ev:2d} (total={len(data['audit']):2d})", flush=True)
+
+    index_html = _render_index(items)
+    (OUT / "index.html").write_text(index_html, encoding="utf-8")
+    print(f"Built {OUT / 'index.html'} with {len(items)} self-contained v4 replays.")
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description="Build the TRIAGE offline replay dashboard.")
+    ap.add_argument(
+        "--restyle", action="store_true",
+        help="re-render from the data already embedded in results/dashboard/*.html (skips all simulation)",
+    )
+    args = ap.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
+
+    if args.restyle:
+        _write_site(_load_built_items())
+        return
+
     obsolete = OUT / "concept_shuffle.html"
     if obsolete.exists():
         obsolete.unlink()
 
-    tpl = TEMPLATE.read_text(encoding="utf-8")
     cfg = yaml.safe_load(open("config/default.yaml", encoding="utf-8"))
 
     real_items: list[dict] = []
@@ -1693,20 +899,7 @@ def main() -> None:
             real_items.append(item)
 
     synth_items: list[dict] = [build_synth_v4(*spec, cfg=cfg) for spec in SYNTH_SPECS]
-    items = real_items + synth_items
-
-    nav = [dict(id=d["id"], group=d["group"], short_title=d["short_title"], title=d["title"]) for d in items]
-    for data in items:
-        data["nav"] = nav
-        html = tpl.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))
-        out_p = OUT / f"{data['id']}.html"
-        out_p.write_text(html, encoding="utf-8")
-        vis_ev = sum(1 for e in data["audit"] if not e["blocked"])
-        print(f"  {out_p.name:36s} ({len(html) / 1e3:6.1f} KB)  key_events={vis_ev:2d} (total={len(data['audit']):2d})", flush=True)
-
-    index_html = _render_index(items)
-    (OUT / "index.html").write_text(index_html, encoding="utf-8")
-    print(f"Built {OUT / 'index.html'} with {len(items)} self-contained v4 editorial replays.")
+    _write_site(real_items + synth_items)
 
 
 if __name__ == "__main__":
