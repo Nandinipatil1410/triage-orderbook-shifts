@@ -678,90 +678,6 @@ def _hero_preview_payload(d: dict, tab_label: str, caption: str) -> dict:
     )
 
 
-def _arch_diagram_svg() -> str:
-    """Clean animated dual-speed system architecture SVG (theme-adaptive via CSS vars)."""
-    return """<svg class="arch-svg" viewBox="0 0 1080 246" width="100%" role="img" aria-label="TRIAGE v4 Dual-Speed Architecture">
-  <defs>
-    <marker id="arrT" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--triage)"/>
-    </marker>
-    <marker id="arrM" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--muted)"/>
-    </marker>
-    <marker id="arrA" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--stressed)"/>
-    </marker>
-  </defs>
-
-  <text x="14" y="18" class="svg-lane" fill="var(--triage)">FAST PATH · SYNCHRONOUS 100 MS TICK (&lt; 2 MS P99)</text>
-  <line x1="14" y1="122" x2="1066" y2="122" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="4 4"/>
-  <text x="14" y="140" class="svg-lane" fill="var(--muted)">SLOW PATH · MATURED t-1s LABELS &amp; ASYNC GATED ADAPTATION</text>
-
-  <!-- FAST PATH NODES -->
-  <rect x="14" y="32" width="188" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2"/>
-  <text x="28" y="53" class="svg-kicker" fill="var(--triage)">01 · L2 FEED</text>
-  <text x="28" y="73" class="svg-title" fill="var(--text)">Two-tier order book</text>
-  <text x="28" y="92" class="svg-sub" fill="var(--muted)">100 ms snapshots · 0 errors</text>
-
-  <rect x="236" y="32" width="194" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2"/>
-  <text x="250" y="53" class="svg-kicker" fill="var(--triage)">02 · FEATURES</text>
-  <text x="250" y="73" class="svg-title" fill="var(--text)">20 causal LOB signals</text>
-  <text x="250" y="92" class="svg-sub" fill="var(--muted)">Zero-alloc buffer · 5 families</text>
-
-  <rect x="464" y="28" width="352" height="82" rx="9" fill="var(--surface-2)" stroke="var(--triage)" stroke-width="1.8"/>
-  <text x="480" y="48" class="svg-kicker" fill="var(--triage)">03 · 4-HEAD FIXED-SHARE HEDGE (0.40 MS)</text>
-  <rect x="480" y="57" width="72" height="24" rx="5" fill="var(--calm)" fill-opacity="0.16" stroke="var(--calm)" stroke-width="1"/>
-  <text x="516" y="73" text-anchor="middle" class="svg-chip" fill="var(--calm-ink)">Calm</text>
-  <rect x="560" y="57" width="78" height="24" rx="5" fill="var(--stressed)" fill-opacity="0.16" stroke="var(--stressed)" stroke-width="1"/>
-  <text x="599" y="73" text-anchor="middle" class="svg-chip" fill="var(--stressed-ink)">Stressed</text>
-  <rect x="646" y="57" width="78" height="24" rx="5" fill="var(--triage)" fill-opacity="0.16" stroke="var(--triage)" stroke-width="1.3"/>
-  <text x="685" y="73" text-anchor="middle" class="svg-chip" fill="var(--triage)">Adapted</text>
-  <rect x="732" y="57" width="72" height="24" rx="5" fill="var(--defensive)" fill-opacity="0.15" stroke="var(--defensive)" stroke-width="1"/>
-  <text x="768" y="73" text-anchor="middle" class="svg-chip" fill="var(--defensive-ink)">Defensive</text>
-  <text x="480" y="99" class="svg-sub" fill="var(--muted)">Instant shock rotation &amp; calm rollback every 1 s</text>
-
-  <rect x="850" y="32" width="216" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2"/>
-  <text x="864" y="53" class="svg-kicker" fill="var(--triage)">04 · EXECUTION</text>
-  <text x="864" y="73" class="svg-title" fill="var(--text)">P(Down, Flat, Up)</text>
-  <text x="864" y="92" class="svg-sub" fill="var(--muted)">+ Low-trust shield · 1.75 ms</text>
-
-  <!-- Fast Path Animated Flow Arrows -->
-  <line x1="202" y1="69" x2="232" y2="69" class="flow-fast" stroke="var(--triage)" stroke-width="1.8" marker-end="url(#arrT)"/>
-  <line x1="430" y1="69" x2="460" y2="69" class="flow-fast" stroke="var(--triage)" stroke-width="1.8" marker-end="url(#arrT)"/>
-  <line x1="816" y1="69" x2="846" y2="69" class="flow-fast" stroke="var(--triage)" stroke-width="1.8" marker-end="url(#arrT)"/>
-
-  <!-- SLOW PATH NODES -->
-  <rect x="14" y="156" width="206" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.2"/>
-  <text x="28" y="177" class="svg-kicker" fill="var(--muted)">MATURED LABELS</text>
-  <text x="28" y="197" class="svg-title" fill="var(--text)">Strict t-1s queue</text>
-  <text x="28" y="216" class="svg-sub" fill="var(--muted)">Zero lookahead · 1 s loss</text>
-
-  <rect x="256" y="156" width="248" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.2"/>
-  <text x="270" y="177" class="svg-kicker" fill="var(--stressed-ink)">ANTI-ANESTHESIA</text>
-  <text x="270" y="197" class="svg-title" fill="var(--text)">Raw + Cal surprise · Skill</text>
-  <text x="270" y="216" class="svg-sub" fill="var(--muted)">+ 5-family KS · catches invert</text>
-
-  <rect x="540" y="156" width="234" height="74" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.2"/>
-  <text x="554" y="177" class="svg-kicker" fill="var(--muted)">TIERED RESPONSE</text>
-  <text x="554" y="197" class="svg-title" fill="var(--text)">L1+ · L2 refit · L3 async</text>
-  <text x="554" y="216" class="svg-sub" fill="var(--muted)">1.5 ms / 40 ms / 0.2 s worker</text>
-
-  <rect x="810" y="156" width="256" height="74" rx="8" fill="var(--surface-2)" stroke="var(--triage)" stroke-width="1.4"/>
-  <text x="824" y="177" class="svg-kicker" fill="var(--triage)">FAIR SHADOW GATE</text>
-  <text x="824" y="197" class="svg-title" fill="var(--text)">Recent-prior LL + recall</text>
-  <text x="824" y="216" class="svg-sub" fill="var(--muted)">Blocks noise · updates Adapted</text>
-
-  <line x1="220" y1="193" x2="252" y2="193" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
-  <line x1="504" y1="193" x2="536" y2="193" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
-  <line x1="774" y1="193" x2="806" y2="193" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrM)"/>
-
-  <!-- Feedback Loops -->
-  <path d="M 938 156 L 938 132 L 685 132 L 685 86" fill="none" class="flow-loop" stroke="var(--triage)" stroke-width="1.7" marker-end="url(#arrT)"/>
-  <text x="812" y="128" text-anchor="middle" class="svg-tag" fill="var(--triage)">atomic swap on gate pass</text>
-  <path d="M 117 156 L 117 132 L 516 132 L 516 114" fill="none" class="flow-loss" stroke="var(--stressed)" stroke-width="1.4" marker-end="url(#arrA)"/>
-</svg>"""
-
-
 _INDEX_HTML = r"""<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
@@ -1163,29 +1079,7 @@ body {
 }
 .cta:hover { background: var(--triage-solid); border-color: var(--triage-solid); color: #FFFFFF; }
 
-/* ---------- Clean Tabbed Lower Showcase (Replays | Architecture) ---------- */
-.seg-tabs {
-  display: inline-flex;
-  padding: 3px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  gap: 3px;
-}
-.seg-tabs button {
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  padding: 6px 14px;
-  color: var(--muted);
-  font: 13px/1.2 inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-}
-.seg-tabs button:hover { color: var(--text); }
-.seg-tabs button.on { background: var(--surface-3); color: var(--text); }
-
+/* ---------- Replays Showcase Table ---------- */
 .filter-pills { display: inline-flex; gap: 6px; }
 .fpill {
   background: transparent;
@@ -1241,19 +1135,6 @@ tbody.hidden { display: none; }
 .pos { color: var(--triage); font-weight: 700; }
 .neg { color: var(--defensive-ink); font-weight: 700; }
 .dim { color: var(--dim); font-size: 11.5px; margin-left: 4px; }
-
-/* Architecture SVG */
-.arch-pad { padding: 26px 28px 22px; overflow-x: auto; }
-.arch-svg { display: block; min-width: 780px; height: auto; }
-.svg-lane { font: 700 10.5px/1 "Cascadia Mono", Consolas, monospace; letter-spacing: 0.06em; }
-.svg-kicker { font: 700 10px/1 "Cascadia Mono", Consolas, monospace; letter-spacing: 0.05em; }
-.svg-title { font: 700 14.5px/1.2 "Bahnschrift", "Segoe UI Variable Display", sans-serif; }
-.svg-sub { font: 500 11px/1.2 "Segoe UI Variable Text", "Segoe UI", sans-serif; }
-.svg-chip { font: 700 11px/1 "Cascadia Mono", Consolas, monospace; }
-.svg-tag { font: 650 10px/1 "Cascadia Mono", Consolas, monospace; }
-.flow-fast { stroke-dasharray: 8 6; animation: flowDash 1.1s linear infinite; }
-.flow-loop { stroke-dasharray: 9 5; animation: flowDash 1.9s linear infinite; }
-.flow-loss { stroke-dasharray: 5 5; animation: flowDash 1.5s linear infinite; }
 
 footer {
   margin-top: 38px;
@@ -1373,10 +1254,7 @@ footer {
   </section>
 
   <div class="sec-hdr">
-    <div class="seg-tabs" id="mainTabs">
-      <button data-t="replays" class="on">All 12 replays</button>
-      <button data-t="arch">System architecture</button>
-    </div>
+    <h2 class="disp">All 12 replays</h2>
     <div class="filter-pills" id="epFilter">
       <button class="fpill on" data-f="primary">Primary (/*__N_PRIM__*/)</button>
       <button class="fpill" data-f="stress">Stress tests (/*__N_STRESS__*/)</button>
@@ -1402,12 +1280,6 @@ footer {
           /*__STRESS_ROWS__*/
         </tbody>
       </table>
-    </div>
-  </section>
-
-  <section class="panel-card hidden" id="panelArch">
-    <div class="arch-pad">
-      /*__ARCH_SVG__*/
     </div>
   </section>
 
@@ -1443,17 +1315,6 @@ $("themeBtn").onclick = () => {
 };
 document.addEventListener("keydown", e => {
   if (e.key === "l" || e.key === "L") { e.preventDefault(); $("themeBtn").click(); }
-});
-
-// Main section tabs (Replays vs Architecture)
-$("mainTabs").querySelectorAll("button").forEach(b => {
-  b.onclick = () => {
-    const isArch = b.dataset.t === "arch";
-    $("mainTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-    $("panelReplays").classList.toggle("hidden", isArch);
-    $("panelArch").classList.toggle("hidden", !isArch);
-    $("epFilter").style.display = isArch ? "none" : "inline-flex";
-  };
 });
 
 // Primary vs Stress filter pills
@@ -1799,7 +1660,6 @@ def _render_index(items: list[dict]) -> str:
     html = _INDEX_HTML
     html = html.replace("/*__SPOT1_ID__*/", spot1["id"])
     html = html.replace("/*__SPOT2_ID__*/", spot2["id"])
-    html = html.replace("/*__ARCH_SVG__*/", _arch_diagram_svg())
     html = html.replace("/*__DEMO_CARDS__*/", demo_cards)
     html = html.replace("/*__N_PRIM__*/", str(len(primary_items)))
     html = html.replace("/*__PRIM_ROWS__*/", fmt_rows(primary_items))
