@@ -626,3 +626,127 @@ Order book, Binance BTCUSDT perpetual, 2026-12-10 (CPI at 13:30:00 UTC), medians
 | BTC traded per second | 6.8 | 97.9 |
 | spread, 90th percentile | 0.02 bps (1 tick) | 0.31 bps |
 | mid-price range in the window | 89 bps over 20 min | 153 bps in 60 s |
+
+---
+
+## 21. More Real Events, a Second Instrument, and a Trading Test With Fees and a Queue (2026-12-15)
+
+The forecasting system, its settings and its code are the ones from section 16 (code at commit `6c5660e`). Nothing was tuned on the new events. The event list, the methods and the main numbers were written down before the new data was downloaded, and each event was scored once. The scripts, rule files and per-second logs are in `reports/finals_extra/` and `reports/horizon_check/` on the team laptop. They are not part of this repository. The script that scores the events first reproduced the saved CPI 10 Nov result exactly.
+
+Data: free hourly Binance futures order book and trades (CryptoHFTData), one hour before to one hour after each event. Champion: the newest first-of-month model before the event. ETH has its own models, trained with the same code and the same settings.
+
+### 21A. 17 new real-event runs
+
+Planned: every CPI release and FOMC decision from July to October on BTC, the six earlier market days on ETH, and every US jobs report from July to December (6 on BTC, 2 on ETH). That is 21 runs, and 17 were run. FOMC 29 Jul, CPI 12 Aug, FOMC 16 Sep and CPI 14 Oct were not run, because the source has holes in the order book there.
+
+Log-loss change of `triage_v4_combined` vs frozen (bold = 95% 1-min block-bootstrap CI excludes 0). The best other method is the lowest of frozen, scheduled 30m, online SGD and ARF, picked after the fact.
+
+| run (champion age) | first 10 min | first 60 min [95% CI] | lower than frozen, 60 min | lower than best other method | scheduled worse than frozen? |
+|---|---|---|---|---|---|
+| BTC jobs report 2 Jul (1 d) | +0.0003 | -0.0011 [-0.0039, +0.0010] | 0.1% | 0.1% (frozen) | yes |
+| BTC CPI 14 Jul (13 d) | -0.0094 | -0.0007 [-0.0035, +0.0019] | 0.1% | 0.1% (frozen) | yes |
+| BTC jobs report 7 Aug (6 d) | -0.2201 | **-0.0991** [-0.1220, -0.0698] | 13.4% | 1.2% (online SGD) | no |
+| BTC jobs report 4 Sep (3 d) | -0.0283 | **-0.0160** [-0.0199, -0.0102] | 1.7% | 1.1% (online SGD) | yes |
+| BTC CPI 11 Sep (10 d) | -0.0324 | **-0.0090** [-0.0130, -0.0041] | 0.9% | 0.9% (frozen) | yes |
+| BTC jobs report 2 Oct (1 d) | -0.0147 | **-0.0111** [-0.0147, -0.0070] | 1.3% | 1.3% (frozen) | yes |
+| BTC FOMC 28 Oct (27 d) | -0.0544 | **-0.0130** [-0.0229, -0.0060] | 1.4% | 1.4% (frozen) | yes |
+| BTC jobs report 6 Nov (5 d) | -0.0410 | **-0.0848** [-0.0979, -0.0700] | 8.7% | 0.6% (online SGD) | no |
+| BTC jobs report 4 Dec (3 d) | -0.0590 | **-0.0176** [-0.0273, -0.0096] | 1.7% | 0.8% (scheduled) | no |
+| ETH jobs report 6 Nov (5 d) | -0.0389 | **-0.0816** [-0.0959, -0.0681] | 7.7% | 0.3% (online SGD) | no |
+| ETH CPI 10 Nov (9 d) | -0.1188 | **-0.0566** [-0.0717, -0.0402] | 5.4% | 1.3% (online SGD) | no |
+| ETH crash 3 Dec (2 d) | -0.0098 | **-0.0166** [-0.0214, -0.0121] | 1.5% | 1.3% (scheduled) | no |
+| ETH crash 4 Dec (3 d) | -0.0048 | **-0.0314** [-0.0448, -0.0186] | 2.9% | 0.5% (online SGD) | no |
+| ETH jobs report 4 Dec (3 d) | -0.0581 | **-0.0160** [-0.0278, -0.0072] | 1.6% | 1.5% (online SGD) | yes |
+| ETH crash 5 Dec (4 d) | -0.0167 | **-0.0553** [-0.0738, -0.0388] | 5.1% | 0.6% (online SGD) | no |
+| ETH FOMC 9 Dec (8 d) | -0.0131 | **-0.0110** [-0.0137, -0.0083] | 1.0% | 1.0% (frozen) | yes |
+| ETH CPI 10 Dec (9 d) | -0.0617 | **-0.0122** [-0.0237, -0.0035] | 1.2% | 1.2% (frozen) | yes |
+
+All 28 real-event runs, these 17 and the 11 of section 16C (14 market days, 2 instruments, 2 exchanges):
+
+* TRIAGE has a lower 60-minute log loss than all four other methods on **28 of 28**. The margin over the best of them is 0.1% to 1.8%.
+* Against frozen, the 60-minute gain is significant on **25 of 28**. The three level runs are BTC jobs report 2 Jul, BTC CPI 14 Jul and Bybit CPI 10 Dec (fresh 1 d). In the first 10 minutes it is significant on 23 of 28.
+* Scheduled retraining every 30 minutes was worse than frozen on 14 of 28.
+* Our own simpler version without the repair path (`hedge_only`) is slightly lower than full TRIAGE on 4 of 28: BTC CPI 10 Dec (fresh champion), ETH crash 4 Dec, BTC jobs report 4 Sep, ETH jobs report 4 Dec.
+
+Limits: the runs are not independent. ETH moves with BTC, several runs share a market day, and 3 of the 28 repeat an event with a champion of another age. The champions of 1 Aug, 1 Sep and 1 Oct come from days that were used to choose the v4 settings. The event days themselves were not. CPI 11 Sep has a full book, but about 6 seconds of trades are missing 28 seconds before the release.
+
+### 21B. Skill over the base rate on 25 Binance runs
+
+Same measure as section 20. The 25 runs are the 17 new ones, the 6 of section 20, and BTC crash 4 and 5 Dec. Those two were run again with the frozen system to save per-second logs, and the scores matched the saved ones exactly. The three Bybit runs have no per-second logs.
+
+| run (champion age) | frozen, first 10 min | TRIAGE, first 10 min | frozen, first 60 min | TRIAGE, first 60 min [95% CI] |
+|---|---|---|---|---|
+| BTC jobs report 2 Jul (1 d) | +0.065 | +0.065 | +0.082 | **+0.083** [0.067, 0.099] |
+| BTC CPI 14 Jul (13 d) | +0.034 | +0.043 | +0.091 | **+0.092** [0.072, 0.110] |
+| BTC jobs report 7 Aug (6 d) | -0.137 | +0.090 | -0.003 | **+0.131** [0.108, 0.156] |
+| BTC jobs report 4 Sep (3 d) | +0.004 | +0.031 | +0.051 | **+0.067** [0.052, 0.081] |
+| BTC CPI 11 Sep (10 d) | -0.021 | +0.010 | +0.054 | **+0.063** [0.047, 0.078] |
+| BTC jobs report 2 Oct (1 d) | +0.018 | +0.033 | +0.089 | **+0.101** [0.081, 0.120] |
+| BTC FOMC 28 Oct (27 d) | -0.006 | +0.054 | +0.079 | **+0.093** [0.073, 0.111] |
+| BTC jobs report 6 Nov (5 d) | +0.012 | +0.053 | -0.011 | **+0.077** [0.062, 0.090] |
+| BTC jobs report 4 Dec (3 d) | -0.047 | +0.011 | -0.003 | **+0.014** [0.004, 0.022] |
+| ETH jobs report 6 Nov (5 d) | -0.010 | +0.027 | -0.026 | **+0.052** [0.040, 0.063] |
+| ETH CPI 10 Nov (9 d) | -0.083 | +0.045 | -0.015 | **+0.040** [0.026, 0.054] |
+| ETH crash 3 Dec (2 d) | +0.023 | +0.032 | +0.011 | **+0.026** [0.019, 0.031] |
+| ETH crash 4 Dec (3 d) | +0.014 | +0.019 | -0.010 | **+0.019** [0.008, 0.029] |
+| ETH jobs report 4 Dec (3 d) | -0.053 | +0.006 | +0.019 | **+0.035** [0.024, 0.045] |
+| ETH crash 5 Dec (4 d) | +0.010 | +0.026 | -0.027 | **+0.025** [0.013, 0.036] |
+| ETH FOMC 9 Dec (8 d) | -0.011 | +0.001 | +0.006 | **+0.016** [0.010, 0.022] |
+| ETH CPI 10 Dec (9 d) | -0.004 | +0.058 | +0.046 | **+0.058** [0.045, 0.070] |
+
+* First 60 minutes: TRIAGE is above the base rate on **25 of 25**, every CI above 0, by 1.0% to 13.1%. The closest is BTC crash 4 Dec, where the CI starts at 0.001. Frozen is above it on 13 of 25.
+* First 10 minutes: frozen is below the base rate on 17 of 25, and on 13 of the 14 with a champion 8 days or older (4 of 11 when younger). TRIAGE is above it on 22, but the CI is above 0 on only 9.
+
+### 21C. Quote protection at equal quoting time, 25 Binance runs
+
+Same measure as the matched-uptime check in section 18, now on 25 runs instead of 6. Every method quotes the same share of the hour, so pulling quotes at random avoids 30% of the loss at 70% quoting time and 50% at 50%. Average share of the loss from bad fills that is avoided:
+
+| quoting time | random | scheduled 30m | frozen | TRIAGE v4 + `w_defensive` | TRIAGE first on | gain over frozen [95% CI, by market day] |
+|---|---|---|---|---|---|---|
+| 70% | 30% | 40.2% | 46.9% | **49.7%** | 20 of 25 | +2.8 points [1.6, 4.1] |
+| 50% | 50% | 59.5% | 68.1% | **71.2%** | 20 of 25 | +3.1 points [1.8, 4.3] |
+
+* On the first 6 runs TRIAGE was first every time (section 18). On all 25 it is first on 20. At 70% it is not first on BTC CPI 14 Jul, BTC crash 4 Dec, ETH jobs report 6 Nov, BTC FOMC 28 Oct, BTC jobs report 4 Dec.
+* The cutoff that gives 70% uses the whole hour, in the same way for every method. This compares warnings. It is not a live strategy, and it has no fees or queue.
+
+### 21D. Trading test with fees, queue, spread and inventory
+
+One small order on each side at the best price (0.01 BTC or 0.1 ETH), updated on every 100 ms forecast and live 100 ms later. At most 5 orders long or short, marked at the mid-price, closed at the end with the taker fee. Fees: 2 bps maker and 5 bps taker. Public data does not show our place in the queue, so both ends were run. Each method pulls a side when its forecast risk passes a cutoff. The cutoffs were chosen on 9 practice hours and locked before any new event was traded. TRIAGE had 18 settings to choose from and the two others had 6 each. Then the test was run once on the 8 jobs report runs.
+
+The main score written down in advance is the share of the always-quoting loss that is avoided, before fees, with all 8 runs added up. The control moves each method's own on and off pattern to random times, so it quotes as much but knows nothing. Above 100% means a small gain:
+
+| | scheduled 30m | frozen | TRIAGE v4 |
+|---|---|---|---|
+| first in the queue | 88.8% (random times 70.3%, quotes 28%) | 98.7% (random times 60.9%, quotes 39%) | 102.6% (random times 68.5%, quotes 30%) |
+| last in the queue | 74.7% (random times 66.9%, quotes 30%) | 82.5% (random times 59.6%, quotes 42%) | 86.5% (random times 65.9%, quotes 34%) |
+
+On this score TRIAGE beats its own random timing by 34 points first in the queue [19, 47] and by 21 points last in the queue [10, 29]. This score also rewards trading less, and TRIAGE trades much less (478 fills per run against 4,134 for always quoting, last in the queue). So we added the result per unit traded after seeing this, in bps, all 8 runs together:
+
+| | always quote | TRIAGE's pattern at random times | scheduled 30m | frozen | TRIAGE v4 |
+|---|---|---|---|---|---|
+| first in the queue, before fees | -0.21 | -0.18 | -0.06 | -0.01 | +0.02 |
+| last in the queue, before fees | -1.01 | -1.00 | -0.95 | -0.87 | -1.01 |
+| first in the queue, after fees | -2.21 | -2.18 | -2.06 | -2.01 | -1.99 |
+| last in the queue, after fees | -3.02 | -3.02 | -2.97 | -2.88 | -3.05 |
+
+* **No trading profit.** After fees every method loses on average, and TRIAGE loses on all 8 runs. Scheduled retraining ended above zero on 2 of the 8 (both jobs reports of 4 Dec), where its cutoff left it quoting almost never.
+* First in the queue, TRIAGE goes from a loss to about break even before fees. Per unit traded the gain is +0.23 bps over always quoting [0.15, 0.33] and +0.20 over its own pattern at random times [0.14, 0.27].
+* Last in the queue there is no gain per unit traded. The total loss is 86.5% smaller, and that is because TRIAGE trades 86.5% less.
+* TRIAGE against frozen is not significant in this test, in either queue place.
+* The cutoffs had to keep each method quoting at least half of the practice time. On the new events TRIAGE quoted only about 32% of the time.
+* An earlier version that changed its quotes once a second, on 15 runs, gave the same answer after fees and also lost before fees, for every method on average.
+
+### 21E. Why the horizon is 1 second
+
+The task gives no number. One second was fixed at the start. This check was made afterwards, on the same 13 days, splits and LightGBM settings as section 2, with a flat band that grows with the square root of the horizon.
+
+| horizon | log loss below the base rate | mid-price unchanged | average absolute move |
+|---|---|---|---|
+| 0.5 s | 18.7% | 85% | 0.13 bps |
+| 1 s | 15.7% | 76% | 0.23 bps |
+| 2 s | 12.6% | 64% | 0.41 bps |
+| 5 s | 8.2% | 45% | 0.83 bps |
+| 10 s | 5.0% | 30% | 1.33 bps |
+
+* Skill falls as the horizon grows. At 0.5 s it is a little higher than at 1 s, but the price has not moved 85% of the time and the average move is about half as large. One second keeps most of the skill and gives a quoter twice the time to react.
+* The average move in one second on these days is far below the 2 bps maker fee, which fits the result in 21D.
