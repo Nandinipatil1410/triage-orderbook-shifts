@@ -14,18 +14,64 @@ judges can evaluate it. No licence is granted: do not copy, modify or reuse any 
 | Live recorder (diff-depth 100 ms + aggTrade, snapshot sync, gap checks, hourly parts, crash-safe) | **done**, 45.2 h valid book across 13 sessions, 0 sequence gaps |
 | Raw-data audit (`inspect_raw`), book check vs Binance top-10 (30/30) & CryptoHFTData overlap (0 diffs) | **done** |
 | Historical data (14 Tardis free days 2025-11-01 … 2026-12-01 + CryptoHFTData Binance events + Bybit cross-exchange) | **done** |
-| Hot-path engineering (`OrderBook(hot_bps=5, prune_bps=200)` + zero-alloc `StreamingFeatures.update_into` + `FixedShareBank.predict_one`) | **done**, 0/34,836 mismatches; idle p99 **1.46 ms** (1-head) / **1.75–1.97 ms** (4-head); ML+feat **0.49–0.94 ms p99** under concurrent L3; 4-head inference **5.6× faster** than ARF |
+| Hot-path engineering (`OrderBook(hot_bps=5, prune_bps=200)` + zero-alloc `StreamingFeatures.update_into` + `FixedShareBank.predict_one`) | **done**, 0 book mismatches; raw message to forecast with all 4 forecasters: p99 **1.76 ms** in a quiet hour, **3.2 ms** during the FOMC decision (target 2 ms); 4-head inference **6.6× faster** than ARF |
 | Baselines (prior / logistic / LightGBM / fixed Welford `OnlineSGDADWIN` / ARF-style `AdaptiveForestADWIN`) | **done** |
 | TRIAGE v4 (`Policy.v4_hedge()`): Fixed-Share 4-head bank (`Calm/Stressed/Adapted/Defensive`) + anti-anesthesia raw/calibrated surprise & skill + champion-ref family KS + fair shadow gate + causal L1+ guard | **done** (`triage/experts.py`, `checks.py`, `adapt.py`, `stream.py`) |
 | One-shot sacred evaluation across all 4 suites (28 held-out post-diag v4 alongside untouched pre-reg v2, `v3_unseen`, 6 Binance events + fresh Dec 1 champ, Bybit Dec 9–10) + causal MM/Taker trading eval | **done** (`results/v4/sacred/`, `results/RESULTS.md` §§14–17) |
 | Self-contained TRIAGE v4 replay dashboards (6 real Binance events + 4 synthetic shifts incl. transient rollback) & finals figures | **done** (`results/dashboard/`, `results/v4/figures/`) |
 
-## Setup (Windows, Python 3.11)
+## Install with pip (Windows, macOS, Linux)
+
+Needs 64-bit Python 3.11 or newer. The package carries the models, the demo recordings and the dashboards, so
+it runs offline from any folder.
+
+```
+python -m pip install triage_lob-4.0.0-py3-none-any.whl
+python -m triage check            # files, power, speed, and a replay that must equal the evaluation
+python -m triage demo             # FOMC decision, from our own raw recording (about 1 minute)
+python -m triage demo --story cpi      # US CPI, 10 Dec: the gate refuses a model with a better score
+python -m triage demo --story cpi-nov  # US CPI, 10 Nov: the gate accepts a new model
+python -m triage demo --flip      # a quiet night, then up and down swap meaning
+python -m triage live             # Binance right now (needs internet, 5 minute warm-up)
+python -m triage dashboard        # replay dashboards in the browser
+```
+A shorter `triage check`, `triage demo` and so on also works where the system allows it. Windows Smart App
+Control blocks the small `triage.exe` that pip creates, and there `python -m triage` is the way to start it.
+
+* **macOS:** LightGBM needs OpenMP once: `brew install libomp`.
+* **Linux:** if LightGBM reports a missing `libgomp`, run `sudo apt install libgomp1`.
+* **Windows on ARM:** install the normal 64-bit (x64) Python, because LightGBM has no ARM build for Windows.
+* **Phones and tablets:** no Python, but the files in `results/dashboard/` open in any browser.
+
+Tested on Windows 11 (Python 3.11, 3.12, 3.14) and Ubuntu 24.04 (Python 3.12): all three event replays gave the
+same events as the saved evaluation. For macOS we checked that every dependency has a build, but have not run it.
+
+Build the wheel from this repository (the result is `dist/triage_lob-4.0.0-py3-none-any.whl`, 71 MB):
+
+```powershell
+.\.venv\Scripts\python -m triage.demo_assets              # once: cuts the demo files out of our recordings
+.\.venv\Scripts\python -m pip wheel . --no-deps -w dist
+```
+
+### How the demo works
+The demo runs the evaluated models, thresholds and code (`triage.stream.simulate`). Nothing on screen is
+precomputed: forecasts, alarms, fixes and gate decisions are worked out while it plays, at 20 times real speed
+(`--speed` changes that). `triage/live_engine.py` turns raw exchange messages into the same 100 ms ticks,
+features and labels as the offline pipeline, and `tests/test_live_engine.py` checks that they are equal. The
+`--story` runs start from the evaluated 100 ms rows, because our own recorder missed the minute of the CPI release.
+
+One known difference: a trade that arrives after its 100 ms tick has closed is counted in the next tick, where
+the offline pipeline puts it in its own tick. Book and price features are identical.
+
+## Setup from source (Windows, Python 3.11)
+
+Needed for the experiments, the data pipeline and the tests.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt   # exact versions: requirements.lock.txt
 .\.venv\Scripts\python -m pytest -q tests
+.\.venv\Scripts\python -m triage demo                       # the same commands work here
 ```
 
 ## Recorder

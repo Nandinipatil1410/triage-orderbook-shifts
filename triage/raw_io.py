@@ -42,6 +42,21 @@ def iter_file(path: str | Path) -> Iterator[dict]:
         return  # truncated file: everything up to the last sync point was yielded
 
 
+def iter_raw(path: str | Path) -> Iterator[tuple[int, str, str]]:
+    """Like `iter_file`, but yields (receive time ns, channel, payload) with the payload still the
+    exact JSON text the exchange sent, so the live engine can parse (and time) it itself."""
+    try:
+        with gzip.open(Path(path), "rt", encoding="utf-8") as fh:
+            for line in fh:
+                if not line.endswith("}\n"):
+                    break  # partial last line from a crash
+                i = line.index(',"c":"')
+                j = line.index('"', i + 6)
+                yield int(line[5:i]), line[i + 6:j], line[j + 6:-2]
+    except (EOFError, zlib.error, gzip.BadGzipFile):
+        return
+
+
 def list_parts(raw_dir: str | Path, symbol: str = "BTCUSDT") -> list[Path]:
     """All part files for a symbol, in chronological order (names sort by time)."""
     root = Path(raw_dir) / symbol

@@ -501,6 +501,34 @@ select.ep-select:hover, select.ep-select:focus { box-shadow: inset 0 0 0 1px var
 }
 .split-btn:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--border-strong); }
 .split-btn.on { color: var(--triage); box-shadow: inset 0 0 0 1px var(--triage); background: rgba(16, 185, 129, 0.10); }
+.mm-bar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border);
+  font-size: 11px;
+  color: var(--muted);
+}
+.mm-bar.show { display: inline-flex; }
+.mm-seg { display: inline-flex; gap: 2px; }
+.mm-seg button {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font: 600 10.5px/1 inherit;
+  padding: 4px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.mm-seg button:hover { color: var(--text); }
+.mm-seg button.on { background: rgba(52, 211, 153, 0.16); color: var(--triage); }
+.mm-sl-wrap { display: none; align-items: center; gap: 6px; padding-left: 4px; border-left: 1px solid var(--border); }
+.mm-sl-wrap.show { display: inline-flex; }
+.mm-sl-wrap input[type="range"] { width: 82px; accent-color: var(--triage); cursor: pointer; }
+.mm-stat { font-size: 10.5px; color: var(--triage); font-weight: 650; white-space: nowrap; }
 
 .chart-body { flex: 1; min-height: 0; position: relative; }
 .chart-body svg { display: block; width: 100%; height: 100%; cursor: crosshair; user-select: none; }
@@ -1007,6 +1035,17 @@ svg text {
               <button data-v="mm" title="Press 2">MM impact</button>
               <button data-v="diag" title="Press 3">Diagnostics</button>
             </div>
+            <div class="mm-bar" id="mmBar" title="Switch quoting rule or drag matched uptime mandate live (100% offline)">
+              <div class="mm-seg" id="mmModeSeg">
+                <button data-m="binary" class="on">Binary</button>
+                <button data-m="graded">Graded w_def</button>
+                <button data-m="matched">Matched uptime</button>
+              </div>
+              <div class="mm-sl-wrap" id="mmSlWrap">
+                <input id="mmUptimeSl" type="range" min="30" max="90" step="5" value="70">
+                <span class="mono mm-stat" id="mmUptimeVal">70%</span>
+              </div>
+            </div>
             <button class="split-btn" id="splitBtn" title="Stack all 3 panels simultaneously">3-panel</button>
           </div>
           <div class="legend" id="p2Leg"></div>
@@ -1098,7 +1137,7 @@ svg text {
   <div class="help-row"><span>Dark / Light projector theme</span><kbd>L</kbd></div>
   <div class="help-row"><span>Fullscreen</span><kbd>F</kbd></div>
   <div class="help-foot mono">
-    Fast path: 1.75 ms p99 idle · 0.40 ms 4-head inference · 5.6x faster than ARF · 100% offline.
+    Fast path p99: 1.76 ms in a quiet hour, 3.2 ms in the FOMC hour. 4-head inference 0.37 ms, 6.6x faster than ARF. 100% offline.
   </div>
 </div>
 
@@ -1584,7 +1623,12 @@ function drawMetricInto(svg, legEl, mode, clipId, gradId) {
       svgEl("path", { d: ld, fill: "none", stroke: liveCol, "stroke-width": 2.3, "stroke-linejoin": "round" }, gGhost);
       svgEl("path", { d: ld, fill: "none", stroke: liveCol, "stroke-width": 2.3, "stroke-linejoin": "round" }, gLive);
     }
-    legEl.innerHTML = `<span class="leg-item"><i class="sw" style="background:var(--triage)"></i>Cumulative bps saved vs frozen (theta = ${fmt(D.theta_mm, 3)})</span>`;
+    const mmTag = mmMode === "binary"
+      ? `Cumulative bps saved vs frozen (theta = ${fmt(D.theta_mm, 3)})`
+      : (mmMode === "graded"
+        ? `Graded w_def: AS/q ${fmt(mmMeta.trAsQ, 2)} vs fr ${fmt(mmMeta.frAsQ, 2)}`
+        : `Matched ${mmUptimePct}%: AS/q ${fmt(mmMeta.trAsQ, 2)} vs ${fmt(mmMeta.frAsQ, 2)} (${fmt(mmMeta.trEff, 2)}x)`);
+    legEl.innerHTML = `<span class="leg-item"><i class="sw" style="background:var(--triage)"></i>${mmTag}</span>`;
   } else {
     liveKey = "surprise";
     liveCol = css("--calm-ink");
@@ -1957,10 +2001,127 @@ for (const [svgId, key] of [["svgErr", "err"], ["svgMidChart", "mid"], ["svgBot3
 }
 
 // ---------- Controls & Sub-tabs
+const MM_BIN = {
+  cum: (S.cum_mm_vs_frozen || []).slice(),
+  up: (S.mm_uptime_cum || []).slice(),
+};
+let mmMode = "binary";
+let mmUptimePct = 70;
+let mmMeta = { trAsQ: 0, frAsQ: 0, trEff: 1, frEff: 1 };
+
+function syncMMBar() {
+  const bar = $("mmBar");
+  if (!bar) return;
+  const hasRaw = !!(S.mm_bl && S.mm_al && S.pt && S.pf);
+  const onMM = (!split3 && subView === "mm") || (split3 && bot3Tab === "mm");
+  bar.classList.toggle("show", hasRaw && onMM);
+  const sw = $("mmSlWrap");
+  if (sw) sw.classList.toggle("show", mmMode === "matched");
+}
+
+function recomputeMM() {
+  if (!S.mm_bl || !S.mm_al || !S.pt || !S.pf || mmMode === "binary") {
+    S.cum_mm_vs_frozen = MM_BIN.cum;
+    S.mm_uptime_cum = MM_BIN.up;
+    return;
+  }
+  const bl = S.mm_bl, al = S.mm_al, wd = S.w_defensive;
+  const ptD = S.pt[0], ptU = S.pt[2], pfD = S.pf[0], pfU = S.pf[2];
+  const ltFr = S.low_trust_fr || [];
+  const th = D.theta_mm, g = 0.20;
+  const cum = new Array(N).fill(0);
+  const up = new Array(N).fill(null);
+
+  const m = Math.max(0, N - T0);
+  const qTrB = new Uint8Array(m), qTrA = new Uint8Array(m);
+  const qFrB = new Uint8Array(m), qFrA = new Uint8Array(m);
+
+  if (mmMode === "graded") {
+    for (let i = 0; i < m; i++) {
+      const s = T0 + i;
+      const wv = wd[s] || 0;
+      if ((ptD[s] || 0) + g * wv <= th) qTrB[i] = 1;
+      if ((ptU[s] || 0) + g * wv <= th) qTrA[i] = 1;
+      const flt = (ltFr[s] || 0) >= 0.5;
+      if (!flt && (pfD[s] || 0) <= th) qFrB[i] = 1;
+      if (!flt && (pfU[s] || 0) <= th) qFrA[i] = 1;
+    }
+  } else {
+    const kKeep = Math.max(1, Math.min(2 * m, Math.round((mmUptimePct / 100) * 2 * m)));
+    const idxT = new Array(2 * m), idxF = new Array(2 * m);
+    const scT = new Float64Array(2 * m), scF = new Float64Array(2 * m);
+    for (let i = 0; i < m; i++) {
+      const s = T0 + i, wv = wd[s] || 0;
+      idxT[i] = i; scT[i] = (ptD[s] || 0) + g * wv;
+      idxT[m + i] = m + i; scT[m + i] = (ptU[s] || 0) + g * wv;
+      idxF[i] = i; scF[i] = (pfD[s] || 0);
+      idxF[m + i] = m + i; scF[m + i] = (pfU[s] || 0);
+    }
+    idxT.sort((a, b) => scT[a] - scT[b]);
+    idxF.sort((a, b) => scF[a] - scF[b]);
+    for (let j = 0; j < kKeep; j++) {
+      const a = idxT[j]; if (a < m) qTrB[a] = 1; else qTrA[a - m] = 1;
+      const b = idxF[j]; if (b < m) qFrB[b] = 1; else qFrA[b - m] = 1;
+    }
+  }
+
+  let run = 0, cQ = 0, trTot = 0, frTot = 0, nvTot = 0, trSides = 0, frSides = 0;
+  for (let i = 0; i < m; i++) {
+    const s = T0 + i;
+    const bL = bl[s] || 0, aL = al[s] || 0;
+    const trAs = (qTrB[i] ? bL : 0) + (qTrA[i] ? aL : 0);
+    const frAs = (qFrB[i] ? bL : 0) + (qFrA[i] ? aL : 0);
+    run += (trAs - frAs);
+    cum[s] = Math.round(run * 10) / 10;
+    const sq = 0.5 * (qTrB[i] + qTrA[i]);
+    cQ += sq;
+    up[s] = cQ / (i + 1);
+    trTot += trAs; frTot += frAs; nvTot += (bL + aL);
+    trSides += qTrB[i] + qTrA[i]; frSides += qFrB[i] + qFrA[i];
+  }
+  const trUp = trSides / Math.max(2 * m, 1), frUp = frSides / Math.max(2 * m, 1);
+  mmMeta = {
+    trAsQ: trSides > 0 ? trTot / trSides : 0,
+    frAsQ: frSides > 0 ? frTot / frSides : 0,
+    trEff: (nvTot < -1e-9 && (1 - trUp) > 1e-6) ? (1 - trTot / nvTot) / (1 - trUp) : 1,
+    frEff: (nvTot < -1e-9 && (1 - frUp) > 1e-6) ? (1 - frTot / nvTot) / (1 - frUp) : 1,
+  };
+  S.cum_mm_vs_frozen = cum;
+  S.mm_uptime_cum = up;
+}
+
+if ($("mmModeSeg")) {
+  $("mmModeSeg").querySelectorAll("button").forEach(b => {
+    b.onclick = () => {
+      mmMode = b.dataset.m;
+      $("mmModeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.m === mmMode));
+      recomputeMM();
+      syncMMBar();
+      drawLowerPanels();
+      updateFrame(false);
+    };
+  });
+}
+if ($("mmUptimeSl")) {
+  $("mmUptimeSl").oninput = e => {
+    mmUptimePct = +e.target.value;
+    $("mmUptimeVal").textContent = mmUptimePct + "%";
+    if (mmMode !== "matched") {
+      mmMode = "matched";
+      $("mmModeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.m === "matched"));
+    }
+    recomputeMM();
+    syncMMBar();
+    drawLowerPanels();
+    updateFrame(false);
+  };
+}
+
 function setSubView(v) {
   subView = v;
   if (split3) setSplit3(false);
   $("subTabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  syncMMBar();
   drawLowerPanels();
   updateFrame(false);
 }
@@ -1971,20 +2132,22 @@ function setSplit3(on) {
   $("secBot").classList.toggle("hidden", !on);
   $("midTitle3").classList.toggle("hidden", !on);
   $("subTabs").style.display = on ? "none" : "inline-flex";
+  syncMMBar();
   drawAll();
 }
 $("subTabs").querySelectorAll("button").forEach(b => { b.onclick = () => setSubView(b.dataset.v); });
 if (subView !== "heads") {
   $("subTabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === subView));
 }
+syncMMBar();
 $("splitBtn").onclick = () => setSplit3(!split3);
 $("tabMM3").onclick = () => {
   bot3Tab = "mm"; $("tabMM3").classList.add("on"); $("tabDiag3").classList.remove("on");
-  drawLowerPanels(); updateFrame(false);
+  syncMMBar(); drawLowerPanels(); updateFrame(false);
 };
 $("tabDiag3").onclick = () => {
   bot3Tab = "diag"; $("tabDiag3").classList.add("on"); $("tabMM3").classList.remove("on");
-  drawLowerPanels(); updateFrame(false);
+  syncMMBar(); drawLowerPanels(); updateFrame(false);
 };
 
 function setSpeed(spd) {

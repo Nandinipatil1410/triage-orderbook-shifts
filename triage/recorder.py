@@ -37,6 +37,7 @@ import websockets
 import yaml
 
 from triage.book import GAP, OK, STALE, OrderBook
+from triage.paths import asset
 
 log = logging.getLogger("recorder")
 
@@ -385,7 +386,7 @@ def load_config(path: str) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--config", default="config/default.yaml")
+    ap.add_argument("--config", default=str(asset("config/default.yaml")))
     ap.add_argument("--minutes", type=float, default=None, help="stop after N minutes")
     args = ap.parse_args()
     cfg = load_config(args.config)["recorder"]

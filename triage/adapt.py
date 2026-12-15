@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import lightgbm as lgb
 import numpy as np
-from scipy.optimize import minimize_scalar
 
 from triage.models import decide, make_model, row_log_loss
 
@@ -55,6 +54,7 @@ def fit_temperature(raw: np.ndarray, y: np.ndarray) -> float:
     z = np.ascontiguousarray(raw, dtype=np.float64)
     y = np.asarray(y, dtype=np.intp)
     if z.shape[1] != 3:
+        from scipy.optimize import minimize_scalar
         idx = np.arange(len(y))
 
         def nll(T):
@@ -309,4 +309,6 @@ def gate(champ_p: np.ndarray, cand_p: np.ndarray, y: np.ndarray, train_prior,
         macro_recall_drop=macro_drop,
         supported_classes=supported,
         collapsed=collapsed,
+        recall_champion=[round(r, 4) for r in rec_c],     # down, flat, up (reported, not used above)
+        recall_candidate=[round(r, 4) for r in rec_n],
     )

@@ -2,33 +2,51 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
-import pandas as pd
 
 from triage.features import FEATURES
 
+if TYPE_CHECKING:  # type hints only: the live demo must start without pandas
+    import pandas as pd
+
 
 def load_features(source: str, name: str, root: str = "data/features") -> pd.DataFrame:
+    import pandas as pd
     f = pd.read_feather(Path(root, source, f"{name}.feather"))
     return f.dropna(subset=FEATURES + ["y"]).reset_index(drop=True)
+
+
+def load_arrays(source: str, name: str, root: str = "data/features") -> dict[str, np.ndarray]:
+    """Same rows as `load_features`, as plain numpy arrays (pyarrow only, no pandas)."""
+    import pyarrow.feather as pf
+    t = pf.read_table(str(Path(root, source, f"{name}.feather")))
+    X = np.column_stack([t.column(c).to_numpy() for c in FEATURES]).astype(np.float64)
+    y = t.column("y").to_numpy()
+    ok = ~(np.isnan(X).any(1) | np.isnan(y))
+    return dict(ts=t.column("ts").to_numpy()[ok], X=np.ascontiguousarray(X[ok]), y=y[ok].astype(int),
+                mid=t.column("mid").to_numpy()[ok], fwd_bps=t.column("fwd_bps").to_numpy()[ok])
 
 
 def available(source: str, root: str = "data/features") -> list[str]:
     return sorted(p.stem for p in Path(root, source).glob("*.feather"))
 
 
-def time_split(df: pd.DataFrame, fracs=(0.6, 0.2, 0.2), purge_ms: int = 300_000):
+def split_masks(ts: np.ndarray, fracs=(0.6, 0.2, 0.2), purge_ms: int = 300_000):
     """Chronological train / validation / test blocks with a purge gap between them,
     so overlapping labels and autocorrelated rows never straddle two blocks."""
-    ts = df["ts"].to_numpy()
     t0, t1 = ts[0], ts[-1]
     c1 = t0 + (t1 - t0) * fracs[0]
     c2 = t0 + (t1 - t0) * (fracs[0] + fracs[1])
-    tr = df[ts < c1 - purge_ms / 2]
-    va = df[(ts >= c1 + purge_ms / 2) & (ts < c2 - purge_ms / 2)]
-    te = df[ts >= c2 + purge_ms / 2]
-    return tr, va, te
+    return (ts < c1 - purge_ms / 2,
+            (ts >= c1 + purge_ms / 2) & (ts < c2 - purge_ms / 2),
+            ts >= c2 + purge_ms / 2)
+
+
+def time_split(df: pd.DataFrame, fracs=(0.6, 0.2, 0.2), purge_ms: int = 300_000):
+    """`split_masks` applied to a feature table."""
+    return tuple(df[m] for m in split_masks(df["ts"].to_numpy(), fracs, purge_ms))
 
 
 def xy(df: pd.DataFrame, stride: int = 1):

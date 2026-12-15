@@ -119,7 +119,14 @@ class RunLog:
 def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.ndarray, tau: float,
              cfg: dict, policy: Policy, prior_tau: float | None = None,
              v4_calib: dict | None = None,
-             stressed_head: Champion | None = None) -> RunLog:
+             stressed_head: Champion | None = None, hooks=None) -> RunLog:
+    """Run one policy over a feature stream.
+
+    `hooks` (optional, used by the live demo) lets the same code run on a stream that is still
+    arriving. `hooks.begin_second(s, bank, champ)` is called once the fixes due at second s are
+    active and before its rows are read; it fills X rows of second s and y rows of second s-1 and
+    returns False to stop. `hooks.end_second(s, log, bank, champ)` is called after the slow path.
+    """
     a = cfg["adapt"]
     n_sec = len(y) // RPS
     n = n_sec * RPS
@@ -328,6 +335,9 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
                               train_sec=info.get("train_sec"))
                 event(s, "shadow_start", level=info["level"])
 
+        if hooks is not None and not hooks.begin_second(s, bank, champ):
+            break
+
         # 2) fast path: predict this second's rows (logged before outcomes exist)
         Xs = X[r0:r1]
         if bank is not None:
@@ -520,6 +530,8 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
         sec["minute_mean"][s] = sm.minute_mean
         if policy.raw_surprise:
             sec["raw_minute_mean"][s] = sm_raw.minute_mean
+        if hooks is not None:
+            hooks.end_second(s, log, bank, champ)
 
     log.versions = versions
     return log

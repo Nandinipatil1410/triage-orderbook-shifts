@@ -51,6 +51,8 @@ compared with a "fresh" LightGBM trained on that day's own first 60%.
 | L2 leaf refit (decay 0.9), 10 / 30 min | 0.14 s / 0.41 s | **0.11 s / 0.30 s** | "seconds" ✓ |
 | L3 full retrain on 2 h (1 thread) | 2.7 s | **1.87 s** | "minutes" ✓ |
 
+**Note (2026-12-15):** the whole-fast-path row above used one feature row per message, so its feature windows kept starting over. Section 15 has the corrected timing.
+
 Fast path (`python -m triage.experiments.latency_fastpath` → `results/latency_fastpath.json`, updated 2026-12-11):
 replays the same recorded hour `20261124T074619Z_p0001` (08:00–09:00 UTC, 34,836 depth messages) message by message.
 Replacing the full-book `SortedDict` with an exact two-tier `OrderBook` (`triage/book.py`: O(1) dicts for all price
@@ -452,39 +454,46 @@ Extra log loss vs oracle (first 10 min / full 60 min; lower = better) on the 3 d
 
 | dev episode | frozen (10m / 60m) | scheduled (10m / 60m) | TRIAGE v2 (10m / 60m) | `hedge_only` (10m / 60m) | `v4_no_hedge` (10m / 60m) | **`triage_v4_combined` (10m / 60m)** |
 |---|---|---|---|---|---|---|
-| `covariate_splice` | +0.0979 / +0.0562 | +0.1604 / +0.0595 | +0.0728 / +0.0086 | +0.0117 / +0.0046 | +0.0445 / +0.0094 | **+0.0118 (-88%) / +0.0025 (-96%)** |
-| `concept_invert` | +0.1369 / +0.1003 | +0.1463 / +0.0507 | +0.1370 / +0.0320 | +0.0558 / +0.0457 *(stalls)* | +0.1194 / +0.0235 | **+0.0560 (-59%) / +0.0156 (-84%)** |
-| `prior_shift` | +0.0310 / +0.0130 | +0.0462 / +0.0149 | +0.0299 / +0.0007 | +0.0170 / +0.0063 | +0.0342 / +0.0012 | **+0.0171 (-45%) / +0.0008 (-94%)** |
-| `transient_spike` | +0.0979 / +0.0163 | +0.1604 / +0.0253 *(hurts)* | +0.0728 / +0.0204 *(hurts)* | +0.0117 / +0.0016 | +0.0445 / +0.0033 | **+0.0118 (-88%) / +0.0009 (-95%)** *(rolls back `w_calm=0.69`)* |
+| `covariate_splice` | +0.0992 / +0.0557 | +0.0732 / +0.0227 | +0.0544 / +0.0091 | +0.0117 / +0.0074 | +0.0514 / +0.0160 | **+0.0118 (-88%) / +0.0025 (-95%)** |
+| `concept_invert` | +0.1365 / +0.1002 | +0.1449 / +0.0687 | +0.1365 / +0.0316 | +0.0554 / +0.0467 *(stalls)* | +0.0999 / +0.0202 | **+0.0560 (-59%) / +0.0156 (-84%)** |
+| `prior_shift` | +0.0312 / +0.0128 | +0.0419 / +0.0132 | +0.0312 / +0.0007 | +0.0196 / +0.0105 | +0.0179 / +0.0009 | **+0.0171 (-45%) / +0.0008 (-94%)** |
+| `transient_spike` | +0.0992 / +0.0165 | +0.0732 / +0.0253 *(hurts)* | +0.0544 / +0.0204 *(hurts)* | +0.0117 / +0.0003 | +0.0514 / +0.0424 *(hurts)* | **+0.0118 (-88%) / +0.0009 (-95%)** *(rolls back `w_calm=0.69`)* |
 
 ---
 
-## 15. Hot-Path Optimization & Concurrent-L3 Latency Benchmark (2026-12-11)
+## 15. Hot-Path Latency: Raw Message In, Forecast Out (2026-12-15)
 
 `python -m triage.experiments.latency_v4` → `results/v4/latency_fastpath_v4.json`; figure `results/v4/figures/v4_latency_concurrent.png`.
-Optimized `OrderBook(hot_bps=5.0, prune_bps=200.0)` + zero-allocation `StreamingFeatures.update_into()` + scalar single-row `FixedShareBank.predict_one()`, verified at **`0 / 34,836` top-10 mismatches** and **`0.00e+00` max feature diff** vs legacy full `SortedDict` on the recorded 2026-11-24 hour, both idle and under **continuous back-to-back L3 background retraining in a separate OS process (`l3_threads=2`, completing 150–228 full retrains during the 30–43 s replay — >1,000× our 6/hr cap)**:
 
-| fast-path configuration (34,836 depth messages) | book+JSON p99 (ms) | tick (top10+feat+ML) p99 (ms) | **total p50 (ms)** | **total p99 (ms)** | max (ms) |
-|---|---|---|---|---|---|
-| Legacy full `SortedDict` + 1 LightGBM (idle) | 1.805 | 0.703 | 0.417 | 2.294 | 7.014 |
-| **Optimized v4 + 1 LightGBM (idle)** | **1.053** | **0.408** | **0.267** | **1.463** *(<= 2 ms)* | 7.752 |
-| **Optimized v4 + 4-head bank pre-L2 (idle)** | 1.216 | 0.591 | **0.365** | **1.750** *(<= 2 ms)* | 7.702 |
-| **Optimized v4 + 4-head bank post-L2 distinct (idle)** | 1.247 | 0.795 | **0.445** | **1.971** *(<= 2 ms)* | 8.437 |
-| Optimized v4 + 1 LightGBM **+ concurrent L3** | 1.605 | 0.492 | 0.384 | 2.089 | 1380.6* |
-| Optimized v4 + 4-head pre-L2 **+ concurrent L3** | 1.659 | 0.716 | 0.523 | 2.335 | 10.639 |
-| Optimized v4 + 4-head post-L2 **+ concurrent L3** | 1.665 | 0.938 | 0.656 | 2.543 | 9.748 |
+This replaces the table of 2026-12-11. The old test made one feature row per message. When a 100 ms tick had two messages or none, the feature windows started over, so most features stayed empty. The new test times the path that the live demo runs (`triage/live_engine.py`): parse the JSON, update the book, close each 100 ms tick, compute the 20 features, forecast. It starts timing after the 5-minute windows are full. Each idle number is the middle one of three passes.
 
-*\*Honest latency disclosure:* All idle configurations — including the worst-case 3-booster post-L2 4-head bank — meet the `<= 2.0 ms` p99 budget (`1.46–1.97 ms`). Under continuous concurrent L3 OS-process stress, the ML + feature `tick` path stays **0.49–0.94 ms p99**, while pure-Python JSON + 1,060-level order-book burst parsing accounts for ~65% of total latency (`1.66 ms` p99, pushing total p99 to `2.09–2.54 ms`, plus one 1.38 s Windows OS/GC spike on pass 5; solvable in production with CPU core pinning + C++ feed handler / `orjson`).
+Two stretches of our own recording: the quiet hour used before (24 Nov, 23,249 timed messages) and the FOMC decision (9 Dec, 18:43 to 19:13:51 UTC, 17,608 timed messages, which are several times larger). Laptop on mains power, with other programs using about 2.6 of 16 CPU threads.
 
-### Direct Single-Row (`1 × 20`) Model Inference Speed Comparison (1 CPU thread, 3,000 ticks)
+| total time per message (ms) | quiet p50 | quiet p99 | quiet, within 2 ms | FOMC p50 | FOMC p99 | FOMC, within 2 ms |
+|---|---|---|---|---|---|---|
+| Old full `SortedDict` book, 1 LightGBM | 0.37 | 2.00 | 99.0% | 0.49 | 3.31 | 93.9% |
+| Two-tier book, 1 LightGBM | 0.28 | 1.54 | 99.6% | 0.39 | 2.80 | 96.7% |
+| **Two-tier book, 4 forecasters** (what runs normally) | 0.39 | **1.76** | 99.4% | 0.54 | **3.23** | 94.0% |
+| 4 forecasters after an L2 fix (one more model) | 0.57 | 2.12 | 98.7% | 0.64 | 3.30 | 93.7% |
+| 1 LightGBM, while another process retrains | 0.37 | 2.02 | 99.0% | 0.51 | 3.42 | 93.8% |
+| 4 forecasters, while another process retrains | 0.53 | 2.23 | 98.4% | 0.68 | 3.87 | 90.4% |
+| 4 forecasters after an L2 fix, while another process retrains | 0.67 | 2.49 | 97.5% | 0.98 | 4.43 | 84.7% |
 
-| model | p50 (ms) | **p99 (ms)** | max (ms) | relative to 4-head pre-L2 |
+* **The 2 ms p99 target is met in a quiet hour (1.76 ms) and missed during the FOMC decision (3.23 ms), where 94% of messages still finish within 2 ms.** New messages come about every 100 ms, so the forecast is always ready long before the next one.
+* Most of the time goes to JSON and the order book in plain Python: 1.17 ms p99 in the quiet hour and 2.15 ms during FOMC. Features plus all 4 forecasters take 0.58 and 0.76 ms p99.
+* The retraining process trained 155 full models during one 19 second pass. The live limit is 6 per hour.
+* Numbers move by about 10% to 15% between runs on this laptop. An earlier run the same day gave 2.00 ms for the 4 forecasters in the quiet hour.
+* Checks: 0 top-10 mismatches and a largest feature difference of 0 against the full `SortedDict` book, over 23,716 and 17,968 ticks. The order book was also sped up on 2026-12-15 (each side re-centres on its own); `tests/test_live_engine.py` compares it with a full book through price jumps of up to 150 bps.
+
+### Single-row model inference (1 CPU thread, 3,000 rows)
+
+| model | p50 (ms) | p99 (ms) | max (ms) | p99 compared with TRIAGE |
 |---|---|---|---|---|
-| Single LightGBM champion | 0.061 | **0.210** | 0.460 | 0.52× |
-| **TRIAGE v4 4-head bank (pre-L2 shared)** | **0.176** | **0.401** | **0.797** | **1.00×** |
-| `OnlineSGDADWIN` (Welford) | 0.168 | 0.460 | 1.079 | 1.15× slower |
-| **TRIAGE v4 4-head bank (post-L2 distinct)** | **0.265** | **0.690** | **1.125** | 1.72× |
-| `AdaptiveForestADWIN` (10 depth-6 trees) | 1.182 | **2.229** | 2.931 | **5.56× slower** *(exceeds 2 ms budget alone)* |
+| Single LightGBM | 0.067 | 0.197 | 0.375 | 0.54× |
+| **TRIAGE, 4 forecasters** | 0.135 | 0.366 | 0.928 | 1.00× |
+| TRIAGE, 4 forecasters after an L2 fix | 0.288 | 0.803 | 1.230 | 2.19× |
+| `OnlineSGDADWIN` | 0.165 | 0.384 | 0.768 | 1.05× |
+| `AdaptiveForestADWIN` (10 trees) | 1.299 | 2.429 | 3.105 | 6.63× |
 
 ---
 
@@ -558,3 +567,62 @@ Configuration locked after Section 14; zero hyperparameter or threshold changes 
 | **28 Held-Out Mean** | -0.1246 | -0.1032 *(73% / 425 bps)* | -0.0945 *(367 bps)* | **-0.0885** *(68% / **503 bps**, #1 lowest AS/q of all 7 policies)* | +0.119 (+27) vs **+0.273 (+66 bps, ws 21.7%→7.8%)** |
 
 * **Honest microstructure nuance:** On Binance FOMC 9 Dec (`champ1201`), v4's `low_trust` flag pulled 98.3% of quotes (`8,094 bps` avoided, `+3,530 bps` over frozen), whereas `hedge_only` stayed quoted 31.1% of the time with `-0.903 bps/q` (`+0.093 bps/q` better than frozen). On ultra-quiet `champ 2026-11-01` (`95%` flat $\to$ `theta_mm = 0.0235`), every calibrated policy pulls >99% of quotes during Dec crashes (`10,200–14,450 bps` avoided vs naive). On `selective.py` strictly causal online thresholding across all 28 held-out episodes, v4 cuts online selective log loss from `0.5773` (frozen) to `0.5077` (and `0.6034 -> 0.4549` on `concept_invert`, best of all policies!).
+
+---
+
+## 18. Downstream Continuous `w_defensive` Quoting & Matched-Uptime Pareto Frontier (2026-12-11)
+
+`python -m triage.experiments.quoting_pareto` → `results/v4/sacred/quoting_pareto_summary.csv`, `quoting_pareto_curves.json`; figure `results/v4/figures/v4_quoting_pareto.png`. Runs strictly downstream on already-saved frozen sacred v4 predictions (zero retraining, zero hyperparameter re-tuning, same validation-frozen `theta_mm`, fixed $\gamma = 0.20$):
+
+* **Solving the Fresh Binance FOMC (8d) binary pause (strictly causal, zero lookahead):** Replacing the binary `low_trust` kill switch with continuous risk grading (`p_side + 0.20 * w_defensive <= theta_mm`) lifts Fresh FOMC 8d quoting uptime **20× (`1.6% -> 32.8%`)**, cuts active-quote adverse selection from `-1.9410` (binary) to **`-0.8609 bps/q`** (#1 vs Frozen `-0.9207` and Scheduled `-1.0495`), and avoids **`+1,480 bps` more toxic sweep loss than Frozen** (`6,210` vs `4,730 bps`). On Fresh Binance CPI (9d), continuous grading holds `52.2%` uptime with even better AS/quote (`-0.4088` vs binary `-0.4222`, Frozen `-0.4811`, Scheduled `-0.5330`).
+* **Equal-uptime fairness (Matched-Uptime Pareto Frontier, 6 / 6 real Binance shocks dominated):** Forcing Frozen, Scheduled (30m), and TRIAGE v4 (`p_side + 0.20 * w_defensive`) to the **exact same quoting uptime** (50% and 70%) defeats the "you just pulled more quotes" critique — TRIAGE v4 + `w_defensive` finishes **#1 on 6 of 6 real Binance shocks** at both 50% and 70% uptime (Fresh FOMC 8d @70%: `-0.951 / 1.39x` vs Frozen `-1.011 / 1.27x`; Fresh CPI 9d @70%: `-0.480 / 1.55x` vs `-0.505 / 1.46x`; Crash Day 1 @70%: **`-1.001 / 1.67x`** vs `-1.193 / 1.35x`, and **`1.89x` at 80% uptime**).
+* **Live demo:** `python -m triage demo` runs the evaluated system on our raw FOMC recording, and `python -m triage check` replays the 10 Dec CPI release and confirms that every event equals the saved evaluation. Timings are in section 15.
+
+---
+
+## 19. Conformal Coverage Check on the 6 Real Binance Events (2026-12-14)
+
+`python -m triage.experiments.conformal_check` → `results/conformal/coverage_summary.csv`, `coverage_summary.json`. Read-only: it uses the saved per-second closing-tick probabilities and labels (`y_last`) of the frozen sacred v4 run, so nothing is retrained or re-tuned. Each policy gets the same 90% wrapper (LAC score `1 - p_y`). Split conformal is calibrated once on the pre-event hour; adaptive conformal (ACI, Gibbs & Candes 2021, gamma 0.005, rolling 30-minute scores) updates one second late, when the label is known.
+
+| 90% sets, mean over 6 events | first 10 min coverage (lowest event) | first 10 min set size | 60 min coverage (lowest event) | 60 min set size |
+|---|---|---|---|---|
+| Frozen, split | 0.945 (0.910) | 2.70 | 0.916 (0.891) | 2.50 |
+| Scheduled 30m, split | **0.850 (0.722)** | 2.37 | 0.918 (0.840) | 2.60 |
+| **TRIAGE v4, split** | **0.969 (0.905)** | 2.81 | **0.955 (0.901)** | 2.67 |
+| Frozen, ACI | 0.902 (0.897) | 2.49 | 0.901 (0.899) | 2.43 |
+| Scheduled 30m, ACI | 0.900 (0.880) | 2.51 | 0.902 (0.900) | 2.47 |
+| TRIAGE v4, ACI | 0.916 (0.895) | 2.52 | 0.899 (0.898) | 2.40 |
+
+* At a 1-second horizon a 90% set holds 2 to 3 of the 3 classes for every policy, so a coverage number on its own says little here.
+* With the plain split method, scheduled retraining broke the 90% promise in the first 10 minutes on 3 of 6 events (CPI 10 Nov 0.747, FOMC 0.735, fresh FOMC 0.722). TRIAGE stayed at or above 90% on all 6 events in both windows, mostly by widening its sets after the shock, the same signal its low-trust flag gives.
+* ACI holds about 90% for every policy by construction, so it does not separate them; it can sit on top of TRIAGE unchanged.
+
+## 20. Skill Over the Base Rate on Real Events, and the Book Before vs After CPI (2026-12-14)
+
+`python -m triage.experiments.event_regimes` → `results/event_regimes/base_rate_skill.json`, `book_regimes.json`. Read-only: it uses the saved per-second logs of the frozen sacred v4 run (6 Binance runs that kept logs; the Bybit runs and the 4 and 5 Dec crash runs did not save per-second logs) and the 100 ms CPI grid. Nothing is retrained or re-tuned.
+
+Skill = 1 - mean log loss / H(window's realised down/flat/up mix). H is the log loss of a forecaster that knew the window's class mix in advance, so skill above 0 means the model beat that hindsight base rate. 95% CIs from a 1-minute block bootstrap (2000 resamples, seed 42).
+
+| run (model age) | frozen, 40 min before | frozen, first 10 min | TRIAGE, first 10 min | frozen, first 60 min | TRIAGE, first 60 min |
+|---|---|---|---|---|---|
+| CPI 10 Nov (9 d) | +0.132 | -0.055 [-0.182, 0.001] | +0.022 [-0.061, 0.072] | +0.015 [-0.010, 0.037] | **+0.070** [0.051, 0.087] |
+| CPI 10 Dec (39 d) | +0.011 | **-0.031** [-0.068, -0.010] | **+0.033** [0.004, 0.056] | -0.008 [-0.023, 0.005] | **+0.035** [0.026, 0.043] |
+| FOMC 9 Dec (38 d) | +0.052 | **-0.053** [-0.082, -0.036] | -0.003 [-0.033, 0.012] | **-0.034** [-0.044, -0.026] | **+0.013** [0.005, 0.019] |
+| Crash 3 Dec (32 d) | +0.004 | -0.021 [-0.052, 0.002] | **+0.039** [0.012, 0.057] | **-0.027** [-0.040, -0.015] | **+0.023** [0.015, 0.031] |
+| FOMC 9 Dec (8 d) | +0.082 | **-0.020** [-0.048, -0.006] | -0.001 [-0.028, 0.011] | +0.002 [-0.006, 0.008] | **+0.013** [0.007, 0.019] |
+| CPI 10 Dec (9 d) | +0.043 | -0.014 [-0.070, 0.015] | **+0.033** [0.001, 0.057] | **+0.023** [0.011, 0.035] | **+0.035** [0.025, 0.044] |
+
+* In the first 10 minutes after the event every frozen model scored below the hindsight base rate (significant on 3 of 6). TRIAGE was above it on 4 of 6 (significant on 3) and level on the two FOMC runs.
+* Over the first hour TRIAGE beat the base rate on 6 of 6, every CI above 0. The edge is small: 1.3% to 7.0% of the base-rate log loss. At a 1-second horizon during a macro release, most of the job is to stop being confidently wrong.
+* The TRIAGE minus frozen skill difference has a CI above 0 in both post-event windows on all 6 runs.
+
+Order book, Binance BTCUSDT perpetual, 2026-12-10 (CPI at 13:30:00 UTC), medians of the 100 ms grid:
+
+| | 13:00 to 13:20 UTC | first minute after CPI |
+|---|---|---|
+| resting size at the best bid / best ask | 2.68 / 2.49 BTC | 0.55 / 0.57 BTC |
+| each of the next 9 levels | 0.003 to 0.006 BTC | 0.002 BTC |
+| trades per second | 117 | 1,448 |
+| BTC traded per second | 6.8 | 97.9 |
+| spread, 90th percentile | 0.02 bps (1 tick) | 0.31 bps |
+| mid-price range in the window | 89 bps over 20 min | 153 bps in 60 s |

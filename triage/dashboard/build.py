@@ -116,6 +116,8 @@ def _mm_series(
         cum_fr=cum_fr,
         cum_nv=cum_nv,
         uptime_cum=up_cum,
+        bid_loss=bid_loss,
+        ask_loss=ask_loss,
         total_vs_fr=float(cum_fr[-1]) if n > 0 else 0.0,
         total_vs_nv=float(cum_nv[-1]) if n > 0 else 0.0,
         final_uptime=final_up,
@@ -319,9 +321,12 @@ def build_real_binance_from_logs(
             cum_mm_vs_frozen=r(mm["cum_fr"], 1),
             cum_mm_vs_naive=r(mm["cum_nv"], 1),
             mm_uptime_cum=r(mm["uptime_cum"], 3),
+            mm_bl=r(mm["bid_loss"], 2),
+            mm_al=r(mm["ask_loss"], 2),
+            low_trust_fr=r(lt_fr, 2),
             mid=r(tr["mid"].to_numpy(np.float64), 1),
-            pt=[r(tr["p_down"].to_numpy(), 2), r(tr["p_flat"].to_numpy(), 2), r(tr["p_up"].to_numpy(), 2)],
-            pf=[r(fr["p_down"].to_numpy(), 2), r(fr["p_flat"].to_numpy(), 2), r(fr["p_up"].to_numpy(), 2)],
+            pt=[r(tr["p_down"].to_numpy(), 3), r(tr["p_flat"].to_numpy(), 3), r(tr["p_up"].to_numpy(), 3)],
+            pf=[r(fr["p_down"].to_numpy(), 3), r(fr["p_flat"].to_numpy(), 3), r(fr["p_up"].to_numpy(), 3)],
         ),
     )
 
@@ -414,9 +419,12 @@ def build_bybit_fresh_1d(cfg: dict) -> dict | None:
             cum_mm_vs_frozen=r(mm["cum_fr"], 1),
             cum_mm_vs_naive=r(mm["cum_nv"], 1),
             mm_uptime_cum=r(mm["uptime_cum"], 3),
+            mm_bl=r(mm["bid_loss"], 2),
+            mm_al=r(mm["ask_loss"], 2),
+            low_trust_fr=r(lt_fr, 2),
             mid=r(mid[last], 1),
-            pt=[r(log_tr.P[last, 0], 2), r(log_tr.P[last, 1], 2), r(log_tr.P[last, 2], 2)],
-            pf=[r(log_fr.P[last, 0], 2), r(log_fr.P[last, 1], 2), r(log_fr.P[last, 2], 2)],
+            pt=[r(log_tr.P[last, 0], 3), r(log_tr.P[last, 1], 3), r(log_tr.P[last, 2], 3)],
+            pf=[r(log_fr.P[last, 0], 3), r(log_fr.P[last, 1], 3), r(log_fr.P[last, 2], 3)],
         ),
     )
 
@@ -509,9 +517,12 @@ def build_synth_v4(
             cum_mm_vs_frozen=r(mm["cum_fr"], 1),
             cum_mm_vs_naive=r(mm["cum_nv"], 1),
             mm_uptime_cum=r(mm["uptime_cum"], 3),
+            mm_bl=r(mm["bid_loss"], 2),
+            mm_al=r(mm["ask_loss"], 2),
+            low_trust_fr=r(lt_fr, 2),
             mid=r(ep.mid[last], 1) if ep.mid is not None else [None] * len(ll_tr),
-            pt=[r(log_tr.P[last, 0], 2), r(log_tr.P[last, 1], 2), r(log_tr.P[last, 2], 2)],
-            pf=[r(log_fr.P[last, 0], 2), r(log_fr.P[last, 1], 2), r(log_fr.P[last, 2], 2)],
+            pt=[r(log_tr.P[last, 0], 3), r(log_tr.P[last, 1], 3), r(log_tr.P[last, 2], 3)],
+            pf=[r(log_fr.P[last, 0], 3), r(log_fr.P[last, 1], 3), r(log_fr.P[last, 2], 3)],
         ),
     )
 

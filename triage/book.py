@@ -67,6 +67,8 @@ class OrderBook:
         else:
             self.bids = {float(p): float(q) for p, q in snap["bids"] if float(q) > 0}
             self.asks = {float(p): float(q) for p, q in snap["asks"] if float(q) > 0}
+            self._hot_b, self._hot_a = SortedDict(), SortedDict()   # forget the old book's zones
+            self._prune_lo, self._prune_hi = 0.0, float("inf")
             self._reseed_hot()
         self.snapshot_id = int(snap["lastUpdateId"])
         self.last_u = None
@@ -74,38 +76,60 @@ class OrderBook:
         self.first_pending = True
 
     def _reseed_hot(self) -> None:
-        if self.bids:
-            bb = max(self.bids)
-            self._lo = bb * (1.0 - self.hot_bps / 1e4)
-            if self.prune_bps is not None:
-                self._prune_lo = bb * (1.0 - self.prune_bps / 1e4)
-                if len(self.bids) > 256:
-                    plo = self._prune_lo
-                    self.bids = {p: q for p, q in self.bids.items() if p >= plo}
-            else:
-                self._prune_lo = 0.0
-            lo = self._lo
-            self._hot_b = SortedDict({p: q for p, q in self.bids.items() if p >= lo})
-        else:
-            self._lo = 0.0
-            self._prune_lo = 0.0
+        self._reseed_bids()
+        self._reseed_asks()
+
+    def _reseed_bids(self) -> None:
+        """Re-centre the bid hot zone on the best bid, and drop bids beyond `prune_bps`."""
+        if not self.bids:
+            self._lo = self._prune_lo = 0.0
             self._hot_b = SortedDict()
-        if self.asks:
-            ba = min(self.asks)
-            self._hi = ba * (1.0 + self.hot_bps / 1e4)
-            if self.prune_bps is not None:
-                self._prune_hi = ba * (1.0 + self.prune_bps / 1e4)
-                if len(self.asks) > 256:
-                    phi = self._prune_hi
-                    self.asks = {p: q for p, q in self.asks.items() if p <= phi}
-            else:
-                self._prune_hi = float("inf")
-            hi = self._hi
-            self._hot_a = SortedDict({p: q for p, q in self.asks.items() if p <= hi})
-        else:
-            self._hi = float("inf")
-            self._prune_hi = float("inf")
+            return
+        # every bid >= _lo is in the hot zone, so its best price is the best bid
+        bb = self._hot_b.peekitem(-1)[0] if self._hot_b else max(self.bids)
+        self._lo = lo = bb * (1.0 - self.hot_bps / 1e4)
+        if len(self.bids) <= 256:
+            self._prune_lo = 0.0           # a thin book keeps every level and every update
+        elif self.prune_bps is not None:
+            # Levels within `prune_bps` of the touch are always kept. The limit is set 20% further out
+            # so it only has to move now and then. The limit and the clean-up always move together:
+            # updates beyond the limit are ignored, so a level left behind there would go stale.
+            keep = bb * self.prune_bps / 1e4
+            if not bb - 1.6 * keep <= self._prune_lo <= bb - keep:
+                self._prune_lo = plo = bb - 1.2 * keep
+                for p in [p for p in self.bids if p < plo]:
+                    del self.bids[p]
+        self._hot_b = SortedDict([(p, q) for p, q in self.bids.items() if p >= lo])
+
+    def _reseed_asks(self) -> None:
+        """Re-centre the ask hot zone on the best ask, and drop asks beyond `prune_bps`."""
+        if not self.asks:
+            self._hi = self._prune_hi = float("inf")
             self._hot_a = SortedDict()
+            return
+        ba = self._hot_a.peekitem(0)[0] if self._hot_a else min(self.asks)
+        self._hi = hi = ba * (1.0 + self.hot_bps / 1e4)
+        if len(self.asks) <= 256:
+            self._prune_hi = float("inf")
+        elif self.prune_bps is not None:
+            keep = ba * self.prune_bps / 1e4
+            if not ba + keep <= self._prune_hi <= ba + 1.6 * keep:
+                self._prune_hi = phi = ba + 1.2 * keep
+                for p in [p for p in self.asks if p > phi]:
+                    del self.asks[p]
+        self._hot_a = SortedDict([(p, q) for p, q in self.asks.items() if p <= hi])
+
+    def _trim_hot(self, best_bid: float, best_ask: float) -> None:
+        """The price moved away from one edge, so that side's hot zone has grown wider than needed.
+        Cut it back from its own levels (no scan of the full book)."""
+        lo = best_bid * (1.0 - self.hot_bps / 1e4)
+        if best_bid - self._lo > 2.0 * (best_bid - lo):
+            self._lo = lo
+            self._hot_b = SortedDict([(p, q) for p, q in dict.items(self._hot_b) if p >= lo])
+        hi = best_ask * (1.0 + self.hot_bps / 1e4)
+        if self._hi - best_ask > 2.0 * (hi - best_ask):
+            self._hi = hi
+            self._hot_a = SortedDict([(p, q) for p, q in dict.items(self._hot_a) if p <= hi])
 
     def invalidate(self) -> None:
         self.synced = False
@@ -153,18 +177,22 @@ class OrderBook:
         flt = float
         pop_f = full.pop
         pop_h = hot.pop
+        put = dict.__setitem__             # new quantity at a price already in the hot zone
         if prune_lo <= 0.0:
             for ps, qs in levels:
                 p = flt(ps)
                 q = flt(qs)
                 if q == 0.0:
                     pop_f(p, None)
-                    if p >= lo:
-                        pop_h(p, None)
+                    if p >= lo and p in hot:
+                        pop_h(p)
                 else:
                     full[p] = q
                     if p >= lo:
-                        hot[p] = q
+                        if p in hot:
+                            put(hot, p, q)
+                        else:
+                            hot[p] = q
         else:
             for ps, qs in levels:
                 p = flt(ps)
@@ -173,30 +201,37 @@ class OrderBook:
                 q = flt(qs)
                 if q == 0.0:
                     pop_f(p, None)
-                    if p >= lo:
-                        pop_h(p, None)
+                    if p >= lo and p in hot:
+                        pop_h(p)
                 else:
                     full[p] = q
                     if p >= lo:
-                        hot[p] = q
+                        if p in hot:
+                            put(hot, p, q)
+                        else:
+                            hot[p] = q
 
     @staticmethod
     def _update_two_tier_asks(full: dict, hot: SortedDict, levels: Iterable, hi: float, prune_hi: float) -> None:
         flt = float
         pop_f = full.pop
         pop_h = hot.pop
+        put = dict.__setitem__             # new quantity at a price already in the hot zone
         if prune_hi == float("inf"):
             for ps, qs in levels:
                 p = flt(ps)
                 q = flt(qs)
                 if q == 0.0:
                     pop_f(p, None)
-                    if p <= hi:
-                        pop_h(p, None)
+                    if p <= hi and p in hot:
+                        pop_h(p)
                 else:
                     full[p] = q
                     if p <= hi:
-                        hot[p] = q
+                        if p in hot:
+                            put(hot, p, q)
+                        else:
+                            hot[p] = q
         else:
             for ps, qs in levels:
                 p = flt(ps)
@@ -205,12 +240,15 @@ class OrderBook:
                 q = flt(qs)
                 if q == 0.0:
                     pop_f(p, None)
-                    if p <= hi:
-                        pop_h(p, None)
+                    if p <= hi and p in hot:
+                        pop_h(p)
                 else:
                     full[p] = q
                     if p <= hi:
-                        hot[p] = q
+                        if p in hot:
+                            put(hot, p, q)
+                        else:
+                            hot[p] = q
 
     # ----------------------------------------------------------------- query
     def top(self, n: int = 10) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
@@ -219,9 +257,10 @@ class OrderBook:
             bids = list(islice(reversed(self.bids.items()), n))
             asks = list(islice(self.asks.items(), n))
             return bids, asks
-        if (len(self._hot_b) < n and len(self._hot_b) < len(self.bids)) or (
-                len(self._hot_a) < n and len(self._hot_a) < len(self.asks)):
-            self._reseed_hot()
+        if len(self._hot_b) < n and len(self._hot_b) < len(self.bids):
+            self._reseed_bids()
+        if len(self._hot_a) < n and len(self._hot_a) < len(self.asks):
+            self._reseed_asks()
         if len(self._hot_b) >= n or len(self._hot_b) == len(self.bids):
             bids = list(islice(reversed(self._hot_b.items()), n))
         else:
@@ -230,6 +269,8 @@ class OrderBook:
             asks = list(islice(self._hot_a.items(), n))
         else:
             asks = nsmallest(n, self.asks.items())
+        if bids and asks:
+            self._trim_hot(bids[0][0], asks[0][0])
         return bids, asks
 
     def top_split(self, n: int = 10) -> tuple[list[float], list[float], list[float], list[float]] | None:

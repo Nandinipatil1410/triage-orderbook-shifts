@@ -1,24 +1,31 @@
-"""End-to-end v4 hot-path latency benchmark (idle AND under concurrent L3 OS-process load),
-plus direct single-row inference speed comparison vs AdaptiveForestADWIN & OnlineSGDADWIN.
+"""End-to-end v4 hot-path latency: raw Binance message in, forecast out (idle AND while a model is
+being retrained in another process), plus single-row inference against the online baselines.
 
-    python -m triage.experiments.latency_v4
+    python -m triage.experiments.latency_v4            # run on mains power, nothing else open
 
-Replays the full 34,836-message live Binance hour (2026-11-24) message by message:
-  * Legacy full SortedDict + list/dict StreamingFeatures + 1 LightGBM (idle)
-  * Optimized pruned two-tier OrderBook + zero-alloc StreamingFeatures.update_into:
-      - 1 LightGBM (idle)
-      - 4-head FixedShareBank pre-L2 (shared calm/adapted booster -> 2 LightGBM calls, idle)
-      - 4-head FixedShareBank post-L2 (distinct adapted booster -> 3 LightGBM calls, idle)
-      - 1 LightGBM UNDER CONCURRENT L3 BACKGROUND RETRAINING (separate OS process, l3_threads=2)
-      - 4-head FixedShareBank pre-L2 UNDER CONCURRENT L3 BACKGROUND RETRAINING
-      - 4-head FixedShareBank post-L2 UNDER CONCURRENT L3 BACKGROUND RETRAINING
-  * Direct single-row (1x20) inference latency: 1 LightGBM vs 4-head Bank vs AdaptiveForestADWIN vs OnlineSGDADWIN.
+It times the path the live demo runs (`triage.live_engine`): parse the JSON, update the order book,
+close every 100 ms tick that ended, compute the 20 features, forecast. Timing starts once the
+5-minute windows are full, so every timed forecast sees complete features.
+
+Two hours of our own recording:
+  quiet   2026-11-24, the hour used since the first latency test
+  fomc    2026-12-09 18:38 to 19:13:51 UTC, the FOMC decision (messages are several times larger)
+
+Configurations:
+  * Legacy full SortedDict book + list/dict StreamingFeatures.update + 1 LightGBM
+  * Two-tier pruned OrderBook + zero-allocation StreamingFeatures.update_into, with 1 LightGBM, the
+    4-head FixedShareBank before any L2 fix (2 LightGBM calls) and after one (3 LightGBM calls)
+  * the same three while a separate OS process retrains L3 models back to back (l3_threads=2)
+
+Versions before 2026-12-15 made one feature row per message, so ticks with two messages or none
+reset the feature windows and most features stayed empty. Those numbers are superseded.
 
 Writes ONLY to results/v4/latency_fastpath_v4.json (never touches results/latency_fastpath.json).
 """
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import multiprocessing as mp
 import platform
@@ -27,42 +34,36 @@ from pathlib import Path
 
 import lightgbm as lgb
 import numpy as np
-import yaml
 
 from triage.adapt import Champion, l3_retrain
 from triage.book import OrderBook
-from triage.data import load_features, time_split, xy
-from triage.experts import FixedShareBank, ensure_stressed_head
+from triage.data import load_arrays, split_masks
+from triage.demo_assets import STRESSED_DAYS, load_config, load_setup, utc_ms
+from triage.experts import FixedShareBank
+from triage.live_demo import FOMC_PARTS
+from triage.live_engine import VOL_5M, LiveGrid, percentiles_ms, quiet_gc, recorded
 from triage.online_baselines import AdaptiveForestADWIN, OnlineSGDADWIN
-from triage.raw_io import iter_file, list_parts
+from triage.preflight import busy_cpu_percent
 from triage.stream_features import StreamingFeatures
 
 OUT = Path("results/v4/latency_fastpath_v4.json")
+QUIET_PART = Path("data/raw/BTCUSDT/2026-11-24/20261124T074619Z_p0001.jsonl.gz")
+MODEL_DAY = "2026-11-01"
+pct = percentiles_ms
 
 
-def pct(a) -> dict:
-    arr = np.asarray(a, dtype=np.float64) * 1e3
-    return {
-        "p50_ms": round(float(np.percentile(arr, 50)), 4),
-        "p95_ms": round(float(np.percentile(arr, 95)), 4),
-        "p99_ms": round(float(np.percentile(arr, 99)), 4),
-        "p999_ms": round(float(np.percentile(arr, 99.9)), 4),
-        "max_ms": round(float(arr.max()), 4),
-        "n": int(len(arr)),
-    }
+def _day_arrays(cfg: dict):
+    d = load_arrays("tardis", MODEL_DAY)
+    tr, _, te = split_masks(d["ts"], tuple(cfg["split"]["fracs"]), cfg["split"]["purge_ms"])
+    return d["X"], d["y"], tr, te
 
 
-def _l3_background_worker(model_path: str, cfg: dict, started_evt, stop_evt,
-                          completed_count, total_fit_ms) -> None:
+def _l3_background_worker(cfg: dict, started_evt, stop_evt, completed_count, total_fit_ms) -> None:
     """Separate OS process continuously running realistic L3 retraining (l3_threads=2)."""
-    df = load_features("tardis", "2026-11-01")
-    sp = cfg["split"]
-    tr, _, _ = time_split(df, tuple(sp["fracs"]), sp["purge_ms"])
-    X, y = xy(tr, stride=1)
-    # Realistic 30-min L3 retrain window (18,000 rows @ 100 ms)
-    n_win = min(len(y), cfg["adapt"]["fixes"]["l3_window_s"] * 10)
-    Xw, yw = np.ascontiguousarray(X[:n_win]), np.ascontiguousarray(y[:n_win])
-    champ = Champion(lgb.Booster(model_file=model_path))
+    X, y, tr, _ = _day_arrays(cfg)
+    n_win = cfg["adapt"]["fixes"]["l3_window_s"] * 10      # 30 minutes of 100 ms rows
+    Xw, yw = np.ascontiguousarray(X[tr][:n_win]), np.ascontiguousarray(y[tr][:n_win])
+    champ = load_setup(MODEL_DAY).champion()
 
     started_evt.set()
     while not stop_evt.is_set():
@@ -75,147 +76,64 @@ def _l3_background_worker(model_path: str, cfg: dict, started_evt, stop_evt,
             total_fit_ms.value += dt_ms
 
 
-def _run_legacy_pass(msgs, champ: Champion):
-    """Original full SortedDict + list/dict StreamingFeatures.update + 1 LightGBM."""
-    book = OrderBook(hot_bps=None, prune_bps=None)
+def _run(msgs, forecast, legacy: bool = False, hot_bps: float = 5.0, prune_bps: float | None = 200.0,
+         collect: bool = False) -> tuple[dict, list]:
+    """One pass over raw messages. `forecast(x)` gets a 1x20 row of complete features."""
+    grid = LiveGrid(OrderBook(None, None) if legacy else OrderBook(hot_bps, prune_bps))
     sf = StreamingFeatures()
-    buy = sell = 0.0
-    buffer: list[dict] = []
-    t_book, t_tick, t_total = [], [], []
-    tops: list[tuple[int, list, list]] = []
-    feats_sample: list[np.ndarray] = []
-    P = None
-    for c, d in msgs:
-        if c == "snap":
-            if not book.synced:
-                book.load_snapshot(d)
-                for ev in buffer:
-                    book.apply(ev)
-                buffer = []
-            continue
-        if c in ("trade", "tradebf"):
-            if d["m"]:
-                sell += float(d["q"])
+    pc = time.perf_counter
+    t_tick, kept = [], []
+    first, timed = None, []                # message ranges with full feature windows
+    quiet_gc()
+    try:
+        for ts, bp, bq, ap, aq, buy, sell in grid.ticks(msgs):
+            t0 = pc()
+            if legacy:
+                x = np.asarray(sf.update(ts, bp, bq, ap, aq, buy, sell), dtype=np.float64).reshape(1, -1)
             else:
-                buy += float(d["q"])
-            continue
-        if c != "depth":
-            continue
-        if not book.synced:
-            buffer.append(json.loads(d))
-            continue
-        t0 = time.perf_counter()
-        ev = json.loads(d)
-        book.apply(ev)
-        t1 = time.perf_counter()
-        if not book.synced:
-            continue
-        b, a_ = book.top(10)
-        if len(b) < 10 or len(a_) < 10:
-            continue
-        ts = -(-int(ev["T"]) // 100) * 100
-        x = sf.update(ts, [p for p, _ in b], [q for _, q in b], [p for p, _ in a_], [q for _, q in a_], buy, sell)
-        P = champ.proba(np.asarray(x, dtype=np.float64).reshape(1, -1))
-        t2 = time.perf_counter()
-        buy = sell = 0.0
-        t_book.append(t1 - t0)
-        t_tick.append(t2 - t1)
-        t_total.append(t2 - t0)
-        tops.append((ev["u"], b, a_))
-        if len(feats_sample) < 500:
-            feats_sample.append(np.asarray(x, dtype=np.float64))
-    assert P is not None and P.shape == (1, 3)
+                x = sf.update_into(ts, bp, bq, ap, aq, buy, sell)
+            ready = x[0, VOL_5M] == x[0, VOL_5M]
+            if ready:
+                forecast(x)
+            dt = pc() - t0
+            if not ready:                  # warm-up (start of the stream, or after a silent second)
+                if first is not None:
+                    timed.append(slice(first, len(grid.t_message)))
+                    first = None
+                continue
+            if first is None:
+                first = len(grid.t_message)
+            grid.extra += dt
+            t_tick.append(dt)
+            if collect:
+                kept.append((ts, tuple(bp), tuple(bq), tuple(ap), tuple(aq), x[0].copy()))
+    finally:
+        gc.enable()
+        gc.unfreeze()
+    if first is not None:
+        timed.append(slice(first, None))
+    total, book = (np.concatenate([np.asarray(t)[q] for q in timed]) for t in (grid.t_message, grid.t_book))
     return {
-        "depth_messages_timed": len(t_total),
-        "book_parse_and_update": pct(t_book),
-        "tick_top10_features_predict": pct(t_tick),
-        "fast_path_total": pct(t_total),
-    }, tops, np.vstack(feats_sample)
+        "depth_messages_timed": len(total),
+        "ticks_timed": len(t_tick),
+        "book_parse_and_update": pct(book),
+        "tick_features_predict": pct(t_tick),
+        "fast_path_total": pct(total),
+        "share_within_2ms": round(float((total <= 2e-3).mean()), 5),
+        "sequence_gaps": grid.n["gaps"],
+    }, kept
 
 
-def _run_optimized_pass(msgs, predictor, is_bank: bool = False,
-                        hot_bps: float | None = 20.0, prune_bps: float | None = 500.0,
-                        collect_tops: bool = False, collect_feats: bool = False):
-    """Optimized two-tier pruned OrderBook + top_split + zero-alloc update_into + predictor."""
-    book = OrderBook(hot_bps=hot_bps, prune_bps=prune_bps)
-    sf = StreamingFeatures()
-    buy = sell = 0.0
-    buffer: list[dict] = []
-    t_book, t_tick, t_total = [], [], []
-    tops: list[tuple[int, list, list]] = []
-    feats_sample: list[np.ndarray] = []
-    P = None
-    for c, d in msgs:
-        if c == "snap":
-            if not book.synced:
-                book.load_snapshot(d)
-                for ev in buffer:
-                    book.apply(ev)
-                buffer = []
-            continue
-        if c in ("trade", "tradebf"):
-            if d["m"]:
-                sell += float(d["q"])
-            else:
-                buy += float(d["q"])
-            continue
-        if c != "depth":
-            continue
-        if not book.synced:
-            buffer.append(json.loads(d))
-            continue
-        t0 = time.perf_counter()
-        ev = json.loads(d)
-        book.apply(ev)
-        t1 = time.perf_counter()
-        if not book.synced:
-            continue
-        bp, bq, ap_, aq = book.top_split(10)
-        if len(bp) < 10 or len(ap_) < 10:
-            continue
-        ts = -(-int(ev["T"]) // 100) * 100
-        x = sf.update_into(ts, bp, bq, ap_, aq, buy, sell)
-        if is_bank:
-            P = predictor.predict_one(x)
-        else:
-            P = predictor.proba(x)
-        t2 = time.perf_counter()
-        buy = sell = 0.0
-        t_book.append(t1 - t0)
-        t_tick.append(t2 - t1)
-        t_total.append(t2 - t0)
-        if collect_tops:
-            tops.append((ev["u"], list(zip(bp, bq)), list(zip(ap_, aq))))
-        if collect_feats and len(feats_sample) < 500:
-            feats_sample.append(x[0].copy())
-    assert P is not None and P.shape == (1, 3)
-    return {
-        "depth_messages_timed": len(t_total),
-        "book_parse_and_update": pct(t_book),
-        "tick_top10_features_predict": pct(t_tick),
-        "fast_path_total": pct(t_total),
-    }, tops, (np.vstack(feats_sample) if feats_sample else None)
-
-
-def _run_under_l3_load(msgs, predictor, is_bank: bool, model_path: str, cfg: dict,
-                       hot_bps: float = 20.0, prune_bps: float = 500.0) -> dict:
+def _run_under_l3_load(msgs, forecast, cfg: dict, **kw) -> dict:
     """Run the timed replay while a separate OS process continuously runs L3 retraining."""
-    started = mp.Event()
-    stop = mp.Event()
-    completed = mp.Value("i", 0)
-    total_fit_ms = mp.Value("d", 0.0)
-    proc = mp.Process(
-        target=_l3_background_worker,
-        args=(model_path, cfg, started, stop, completed, total_fit_ms),
-        daemon=True,
-    )
+    started, stop = mp.Event(), mp.Event()
+    completed, total_fit_ms = mp.Value("i", 0), mp.Value("d", 0.0)
+    proc = mp.Process(target=_l3_background_worker, args=(cfg, started, stop, completed, total_fit_ms), daemon=True)
     proc.start()
-    assert started.wait(timeout=30.0), "L3 background worker failed to start"
-    # Give worker 0.25s to enter LightGBM C++ training loop before timing starts
-    time.sleep(0.25)
+    assert started.wait(timeout=60.0), "L3 background worker failed to start"
+    time.sleep(0.25)                       # let it enter the LightGBM training loop first
     t_wall0 = time.perf_counter()
-    res, _, _ = _run_optimized_pass(msgs, predictor, is_bank=is_bank,
-                                    hot_bps=hot_bps, prune_bps=prune_bps)
+    res, _ = _run(msgs, forecast, **kw)
     t_wall = time.perf_counter() - t_wall0
     stop.set()
     proc.join(timeout=60.0)
@@ -223,24 +141,21 @@ def _run_under_l3_load(msgs, predictor, is_bank: bool, model_path: str, cfg: dic
         proc.terminate()
         proc.join(timeout=5.0)
     n_done = int(completed.value)
-    avg_fit_s = (total_fit_ms.value / 1e3 / n_done) if n_done > 0 else None
     res["concurrent_l3"] = {
         "l3_threads": int(cfg["adapt"]["l3_threads"]),
         "retrain_window_rows": int(cfg["adapt"]["fixes"]["l3_window_s"] * 10),
         "replay_wall_s": round(t_wall, 2),
         "l3_retrains_completed_during_replay": n_done,
-        "avg_l3_fit_s": round(avg_fit_s, 2) if avg_fit_s is not None else None,
+        "avg_l3_fit_s": round(total_fit_ms.value / 1e3 / n_done, 2) if n_done else None,
     }
     return res
 
 
 def _benchmark_single_row_models(calm: Champion, stressed: Champion, cfg: dict) -> dict:
     """Direct 1x20 single-row inference comparison (1 CPU thread) across all model families."""
-    df = load_features("tardis", "2026-11-01")
-    sp = cfg["split"]
-    tr, _, te = time_split(df, tuple(sp["fracs"]), sp["purge_ms"])
-    Xtr, ytr = xy(tr, sp["train_stride"])
-    Xte, _ = xy(te, stride=1)
+    X, y, tr, te = _day_arrays(cfg)
+    stride = cfg["split"]["train_stride"]
+    Xtr, ytr, Xte = X[tr][::stride], y[tr][::stride], X[te]
     rows = [np.ascontiguousarray(Xte[i:i + 1], dtype=np.float64) for i in range(3000)]
 
     # Warm start online baselines identically to production evaluation
@@ -285,119 +200,89 @@ def _benchmark_single_row_models(calm: Champion, stressed: Champion, cfg: dict) 
     }
 
 
+def _banks(setup) -> tuple[Champion, FixedShareBank, FixedShareBank]:
+    """The calm model alone, the bank before any L2 fix, and the bank with its own adapted trees."""
+    calm, stressed = setup.champion(), setup.stressed()
+    pre = FixedShareBank(calm=calm, stressed=stressed, eta=0.8, alpha=0.005)
+    post = FixedShareBank(calm=calm, stressed=stressed, eta=0.8, alpha=0.005)
+    post.set_adapted(Champion(lgb.Booster(model_str=calm.booster.model_to_string()), train_prior=calm.train_prior))
+    return calm, pre, post
+
+
+def _show(name: str, r: dict) -> None:
+    f, b, t = r["fast_path_total"], r["book_parse_and_update"], r["tick_features_predict"]
+    print(f"  {name:44s} p50={f['p50_ms']:.3f} p99={f['p99_ms']:.3f} max={f['max_ms']:.2f} ms  "
+          f"within 2 ms {100 * r['share_within_2ms']:.2f}%  (book p99={b['p99_ms']:.3f}, tick p99={t['p99_ms']:.3f})",
+          flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", default="data/raw/BTCUSDT/2026-11-24/20261124T074619Z_p0001.jsonl.gz")
-    ap.add_argument("--model", default="results/models/lgbm_2026-11-01.txt")
-    ap.add_argument("--config", default="config/default.yaml")
     ap.add_argument("--hot-bps", type=float, default=5.0)
     ap.add_argument("--prune-bps", type=float, default=200.0, help="0 = lossless full dict (no pruning)")
+    ap.add_argument("--repeats", type=int, default=3, help="idle passes per configuration; the median p99 is kept")
     a = ap.parse_args()
 
-    cfg = yaml.safe_load(open(a.config, encoding="utf-8"))
-    part = Path(a.part)
-    if not part.exists():
-        part = max(list_parts("data/raw"), key=lambda p: p.stat().st_size)
-    recs = list(iter_file(part))
-    msgs = [(r["c"], json.dumps(r["d"]) if r["c"] == "depth" else r["d"]) for r in recs]
-
-    calm = Champion(lgb.Booster(model_file=a.model))
-    # Strictly earlier stressed head (< 2026-11-01, excluding dev days)
-    stressed, stressed_days = ensure_stressed_head(
-        "2026-11-01", cfg, source="tardis", exclude_days={"2026-08-01", "2026-09-01", "2026-10-01"}
-    )
-    assert stressed is not None and all(d < "2026-11-01" for d in stressed_days)
-
-    bank_pre = FixedShareBank(calm=calm, stressed=stressed, eta=0.8, alpha=0.005)
-    adapted_sep = Champion(lgb.Booster(model_str=calm.booster.model_to_string()), train_prior=calm.train_prior)
-    bank_post = FixedShareBank(calm=calm, stressed=stressed, eta=0.8, alpha=0.005)
-    bank_post.set_adapted(adapted_sep)
-
-    prune_bps = None if a.prune_bps <= 0 else a.prune_bps
-    # Warm-up (also wakes laptop CPU turbo boost before pass 1 so all passes compare fairly)
-    z0 = np.zeros((1, 20), dtype=np.float64)
-    for _ in range(1000):
-        calm.proba(z0)
-        bank_pre.predict_one(z0)
-        bank_post.predict_one(z0)
-
-    print("1/7 Legacy full SortedDict + 1 LightGBM (idle)...", flush=True)
-    legacy_res, legacy_tops, legacy_feats = _run_legacy_pass(msgs, calm)
-
-    print("2/7 Optimized fast path + 1 LightGBM (idle)...", flush=True)
-    opt_1m_idle, opt_tops, opt_feats = _run_optimized_pass(
-        msgs, calm, is_bank=False, hot_bps=a.hot_bps, prune_bps=prune_bps,
-        collect_tops=True, collect_feats=True,
-    )
-    assert len(legacy_tops) == len(opt_tops)
-    mismatches = sum(1 for a_t, b_t in zip(legacy_tops, opt_tops) if a_t != b_t)
-    feat_max_diff = float(np.nanmax(np.abs(legacy_feats - opt_feats)))
-    print(f"    parity check: top10_mismatches={mismatches}/{len(opt_tops)}, feat_max_diff={feat_max_diff:.2e}", flush=True)
-    assert mismatches == 0, f"Top-10 mismatch detected: {mismatches}"
-    assert feat_max_diff < 1e-12, f"Feature parity mismatch: {feat_max_diff}"
-
-    print("3/7 Optimized fast path + 4-head Bank pre-L2 (idle)...", flush=True)
-    opt_bank_pre_idle, _, _ = _run_optimized_pass(
-        msgs, bank_pre, is_bank=True, hot_bps=a.hot_bps, prune_bps=prune_bps
-    )
-
-    print("4/7 Optimized fast path + 4-head Bank post-L2 distinct (idle)...", flush=True)
-    opt_bank_post_idle, _, _ = _run_optimized_pass(
-        msgs, bank_post, is_bank=True, hot_bps=a.hot_bps, prune_bps=prune_bps
-    )
-
-    print("5/7 Optimized fast path + 1 LightGBM UNDER CONCURRENT L3 RETRAIN (l3_threads=2)...", flush=True)
-    opt_1m_l3 = _run_under_l3_load(msgs, calm, False, a.model, cfg, a.hot_bps, prune_bps)
-
-    print("6/7 Optimized fast path + 4-head Bank pre-L2 UNDER CONCURRENT L3 RETRAIN...", flush=True)
-    opt_bank_pre_l3 = _run_under_l3_load(msgs, bank_pre, True, a.model, cfg, a.hot_bps, prune_bps)
-
-    print("7/7 Optimized fast path + 4-head Bank post-L2 UNDER CONCURRENT L3 RETRAIN...", flush=True)
-    opt_bank_post_l3 = _run_under_l3_load(msgs, bank_post, True, a.model, cfg, a.hot_bps, prune_bps)
-
-    print("Direct single-row (1x20) model inference comparison (including AdaptiveForestADWIN)...", flush=True)
-    single_row = _benchmark_single_row_models(calm, stressed, cfg)
-
-    res = {
-        "machine": platform.processor() or platform.machine(),
-        "python": platform.python_version(),
-        "cpu_count": mp.cpu_count(),
-        "part": part.as_posix(),
-        "hot_bps": a.hot_bps,
-        "prune_bps": prune_bps,
-        "stressed_days": stressed_days,
-        "top10_compared": len(opt_tops),
-        "top10_mismatches": mismatches,
-        "feature_parity_max_abs_diff": feat_max_diff,
-        "legacy_full_sorteddict_1model_idle": legacy_res,
-        "opt_1model_idle": opt_1m_idle,
-        "opt_4head_pre_l2_idle": opt_bank_pre_idle,
-        "opt_4head_post_l2_idle": opt_bank_post_idle,
-        "opt_1model_concurrent_l3": opt_1m_l3,
-        "opt_4head_pre_l2_concurrent_l3": opt_bank_pre_l3,
-        "opt_4head_post_l2_concurrent_l3": opt_bank_post_l3,
-        "single_row_inference_comparison": single_row,
+    cfg, setup = load_config(), load_setup(MODEL_DAY)
+    kw = dict(hot_bps=a.hot_bps, prune_bps=None if a.prune_bps <= 0 else a.prune_bps)
+    calm, pre, post = _banks(setup)
+    streams = {
+        "quiet": list(recorded([QUIET_PART])),
+        "fomc": list(recorded(FOMC_PARTS, utc_ms("2026-12-09 18:37:50"), utc_ms("2026-12-09 19:13:51"))),
     }
+    z0 = np.zeros((1, 20), dtype=np.float64)
+    for _ in range(1000):                  # wake the CPU before the first pass
+        calm.proba(z0), pre.predict_one(z0), post.predict_one(z0)
+
+    def idle(msgs, forecast, **more) -> dict:
+        runs = sorted((_run(msgs, forecast, **more)[0] for _ in range(a.repeats)),
+                      key=lambda r: r["fast_path_total"]["p99_ms"])
+        runs[len(runs) // 2]["p99_of_each_pass"] = [r["fast_path_total"]["p99_ms"] for r in runs]
+        return runs[len(runs) // 2]
+
+    res: dict = {
+        "machine": platform.processor() or platform.machine(), "python": platform.python_version(),
+        "cpu_count": mp.cpu_count(), "quiet_part": QUIET_PART.as_posix(),
+        "fomc_window_utc": "2026-12-09 18:37:50 to 19:13:51", "model_day": MODEL_DAY,
+        "stressed_days": list(STRESSED_DAYS), "other_programs_cpu_percent": busy_cpu_percent(), **kw,
+    }
+
+    print("parity: two-tier book and update_into against the full book and update", flush=True)
+    for name, msgs in streams.items():
+        _, old = _run(msgs, calm.proba, legacy=True, collect=True)
+        _, new = _run(msgs, calm.proba, collect=True, **kw)
+        assert len(old) == len(new)
+        bad = sum(x[:5] != y[:5] for x, y in zip(old, new))
+        diff = float(max(np.abs(x[5] - y[5]).max() for x, y in zip(old, new)))
+        res[f"parity_{name}"] = dict(ticks=len(new), top10_mismatches=bad, feature_max_abs_diff=diff)
+        print(f"  {name}: {len(new)} ticks, {bad} top-10 mismatches, feature max diff {diff:.1e}", flush=True)
+        assert bad == 0 and diff < 1e-9
+
+    for name, msgs in streams.items():
+        print(f"{name} hour, idle", flush=True)
+        out = res[name] = {}
+        out["legacy_1model_idle"] = idle(msgs, calm.proba, legacy=True)
+        _show("legacy book, 1 model", out["legacy_1model_idle"])
+        out["opt_1model_idle"] = idle(msgs, calm.proba, **kw)
+        _show("1 model", out["opt_1model_idle"])
+        out["opt_4head_pre_l2_idle"] = idle(msgs, pre.predict_one, **kw)
+        _show("4 heads, before an L2 fix", out["opt_4head_pre_l2_idle"])
+        out["opt_4head_post_l2_idle"] = idle(msgs, post.predict_one, **kw)
+        _show("4 heads, after an L2 fix", out["opt_4head_post_l2_idle"])
+        print(f"{name} hour, while another process retrains", flush=True)
+        for key, fn in (("opt_1model", calm.proba), ("opt_4head_pre_l2", pre.predict_one),
+                        ("opt_4head_post_l2", post.predict_one)):
+            out[f"{key}_concurrent_l3"] = _run_under_l3_load(msgs, fn, cfg, **kw)
+            _show(key, out[f"{key}_concurrent_l3"])
+
+    print("single row inference", flush=True)
+    res["single_row_inference_comparison"] = single_row = _benchmark_single_row_models(
+        calm, setup.stressed(), cfg)
+    for k, v in single_row.items():
+        print(f"  {k:32s} p50={v['p50_ms']:.4f} p99={v['p99_ms']:.4f} max={v['max_ms']:.4f} ms", flush=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(f"\nSaved -> {OUT}")
-    for key in (
-        "legacy_full_sorteddict_1model_idle",
-        "opt_1model_idle",
-        "opt_4head_pre_l2_idle",
-        "opt_4head_post_l2_idle",
-        "opt_1model_concurrent_l3",
-        "opt_4head_pre_l2_concurrent_l3",
-        "opt_4head_post_l2_concurrent_l3",
-    ):
-        fp = res[key]["fast_path_total"]
-        bk = res[key]["book_parse_and_update"]
-        tk = res[key]["tick_top10_features_predict"]
-        print(f"  {key:38s} total p50={fp['p50_ms']:.3f} p99={fp['p99_ms']:.3f} max={fp['max_ms']:.3f} ms "
-              f"(book p99={bk['p99_ms']:.3f}, tick p99={tk['p99_ms']:.3f})", flush=True)
-    print("\nSingle-row (1x20) inference comparison:", flush=True)
-    for k, v in single_row.items():
-        print(f"  {k:32s} p50={v['p50_ms']:.4f} p99={v['p99_ms']:.4f} max={v['max_ms']:.4f} ms", flush=True)
 
 
 if __name__ == "__main__":

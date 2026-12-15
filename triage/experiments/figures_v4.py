@@ -41,37 +41,39 @@ def style(ax):
 
 
 def fig_latency_concurrent() -> Path:
-    """Two-panel latency engineering figure: full fast path (idle + concurrent L3) & single-row model comparison."""
+    """Latency on two hours of our own recording (quiet and FOMC), and single-row model inference."""
     d = json.loads(Path("results/v4/latency_fastpath_v4.json").read_text(encoding="utf-8"))
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.2, 3.3), dpi=220, facecolor=SURFACE,
-                                   gridspec_kw={"width_ratios": [1.45, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.8, 3.4), dpi=220, facecolor=SURFACE,
+                                   gridspec_kw={"width_ratios": [1.42, 1.0]})
 
-    # Panel 1: End-to-end 34,836-msg fast path p50 & p99
+    # Panel 1: raw message in -> forecast out, p99 (bars) and p50 (white dots)
     style(ax1)
     keys = [
-        ("legacy_full_sorteddict_1model_idle", "Legacy\n1-head\n(idle)"),
-        ("opt_1model_idle", "Opt v4\n1-head\n(idle)"),
-        ("opt_4head_pre_l2_idle", "Opt v4\n4-head\n(idle)"),
-        ("opt_4head_post_l2_idle", "Opt v4\n4-head*\n(idle)"),
-        ("opt_1model_concurrent_l3", "Opt v4\n1-head\n(+L3)"),
-        ("opt_4head_pre_l2_concurrent_l3", "Opt v4\n4-head\n(+L3)"),
-        ("opt_4head_post_l2_concurrent_l3", "Opt v4\n4-head*\n(+L3)"),
+        ("legacy_1model_idle", "old book\n1 model"),
+        ("opt_1model_idle", "1 model"),
+        ("opt_4head_pre_l2_idle", "4 heads"),
+        ("opt_4head_post_l2_idle", "4 heads\nafter L2 fix"),
+        ("opt_4head_pre_l2_concurrent_l3", "4 heads\n+ retraining"),
+        ("opt_4head_post_l2_concurrent_l3", "after L2 fix\n+ retraining"),
     ]
     x = np.arange(len(keys))
-    p50 = [d[k]["fast_path_total"]["p50_ms"] for k, _ in keys]
-    p99 = [d[k]["fast_path_total"]["p99_ms"] for k, _ in keys]
-    cols = [GRAY, BLUE, "#4d94e6", "#6aa8ee", "#d98c4a", ORANGE, RED]
-    ax1.bar(x - 0.17, p50, width=0.33, color=LIGHT, edgecolor=SURFACE, label="p50 (ms)")
-    ax1.bar(x + 0.17, p99, width=0.33, color=cols, edgecolor=SURFACE, label="p99 (ms)")
-    ax1.axhline(2.0, color=RED, ls="--", lw=1.1, label="2.0 ms p99 budget")
-    for i, v in enumerate(p99):
-        ax1.text(i + 0.17, v + 0.06, f"{v:.2f}", ha="center", va="bottom", fontsize=6.5, color=INK)
+    top = 0.0
+    for off, hour, col, lab in ((-0.19, "quiet", BLUE, "quiet hour p99"), (0.19, "fomc", ORANGE, "FOMC hour p99")):
+        p99 = [d[hour][k]["fast_path_total"]["p99_ms"] for k, _ in keys]
+        p50 = [d[hour][k]["fast_path_total"]["p50_ms"] for k, _ in keys]
+        ax1.bar(x + off, p99, width=0.36, color=col, edgecolor=SURFACE, label=lab)
+        ax1.plot(x + off, p50, "o", ms=3.4, color="white", mec=INK, mew=0.6, ls="none",
+                 label="median" if hour == "fomc" else None)
+        for i, v in enumerate(p99):
+            ax1.text(i + off, v + 0.05, f"{v:.2f}", ha="center", va="bottom", fontsize=6.3, color=INK)
+        top = max(top, *p99)
+    ax1.axhline(2.0, color=RED, ls="--", lw=1.1, label="2 ms target")
     ax1.set_xticks(x)
-    ax1.set_xticklabels([lab for _, lab in keys], fontsize=6.6)
-    ax1.set_ylabel("latency per 100 ms tick (ms)", color=INK2, fontsize=8)
-    ax1.set_title("End-to-end 34,836-msg fast path (idle & concurrent L3)", color=INK, fontsize=8.5, loc="left")
-    ax1.legend(frameon=False, fontsize=6.8, loc="upper left", ncol=3)
-    ax1.set_ylim(0, max(p99) * 1.24)
+    ax1.set_xticklabels([lab for _, lab in keys], fontsize=6.4)
+    ax1.set_ylabel("raw message to forecast (ms)", color=INK2, fontsize=8)
+    ax1.set_title("Hot path on our own recordings", color=INK, fontsize=8.5, loc="left")
+    ax1.legend(frameon=False, fontsize=6.6, loc="upper left", ncol=4, columnspacing=1.0, handletextpad=0.5)
+    ax1.set_ylim(0, top * 1.22)
 
     # Panel 2: Direct single-row (1x20) inference comparison
     style(ax2)
@@ -92,7 +94,8 @@ def fig_latency_concurrent() -> Path:
     ax2.set_xticks(xm)
     ax2.set_xticklabels([lab for _, lab, _ in mkeys], fontsize=6.8)
     ax2.set_ylabel("single-row inference p99 (ms)", color=INK2, fontsize=8)
-    ax2.set_title("Model inference p99: 4-head bank is 5.6× faster than ARF", color=INK, fontsize=8.5, loc="left")
+    ratio = sr["adaptive_forest_adwin_10trees"]["p99_ms"] / sr["bank_4head_pre_l2_shared"]["p99_ms"]
+    ax2.set_title(f"Single-row p99: 4 heads are {ratio:.1f}× faster than ARF", color=INK, fontsize=8.3, loc="left")
     ax2.set_ylim(0, max(mp99) * 1.2)
 
     fig.tight_layout()
@@ -182,13 +185,13 @@ def fig_mm_adverse_selection() -> Path:
     un = pd.read_csv("results/v4/sacred/v3_unseen_trading.csv")
 
     cases = [
-        ("Bin CPI 10 Dec\n(9d champ)", bf[bf["episode"] == "cpi_2026-12-10_champ1201"]),
-        ("Byb FOMC 9 Dec\n(30d champ)", by[by["episode"] == "bybit_fomc_2026-12-09_age30d"]),
-        ("Byb CPI 10 Dec\n(31d champ)", by[by["episode"] == "bybit_cpi_2026-12-10_age31d"]),
-        ("Byb CPI 10 Dec\n(1d champ)", by[by["episode"] == "bybit_cpi_2026-12-10_age1d"]),
-        ("Unseen Invert\n(Dec 1)", un[un["episode"] == "unseen_invert:2026-12-01"]),
+        ("Bin CPI\n10 Dec (9d)", bf[bf["episode"] == "cpi_2026-12-10_champ1201"]),
+        ("Byb FOMC\n9 Dec (30d)", by[by["episode"] == "bybit_fomc_2026-12-09_age30d"]),
+        ("Byb CPI\n10 Dec (31d)", by[by["episode"] == "bybit_cpi_2026-12-10_age31d"]),
+        ("Byb CPI\n10 Dec (1d)", by[by["episode"] == "bybit_cpi_2026-12-10_age1d"]),
+        ("Unseen Inv\n(Dec 1)", un[un["episode"] == "unseen_invert:2026-12-01"]),
     ]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.4, 3.2), dpi=220, facecolor=SURFACE)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 3.4), dpi=220, facecolor=SURFACE)
 
     # Panel 1: Adverse-selection bps saved per active quote vs naive always-on quoter
     style(ax1)
@@ -255,7 +258,7 @@ def fig_heldout_28ep() -> Path | None:
         ("triage_v4_no_hedge", "v4 slow-path only", PURPLE),
         ("triage_v4_combined", "TRIAGE v4 (post-diag)", BLUE),
     ]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.6, 3.3), dpi=220, facecolor=SURFACE)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.8, 3.6), dpi=220, facecolor=SURFACE)
     x = np.arange(len(types))
     w = 0.13
 
@@ -264,16 +267,20 @@ def fig_heldout_28ep() -> Path | None:
         (ax2, "by_type_extra60", "Full 60 min extra log loss (28 held-out episodes)"),
     ):
         style(ax)
+        ymax = 0.0
         for j, (pn, lab, col) in enumerate(pols):
             vals = [tbl[pn][metric][t] for t in types]
+            ymax = max(ymax, max(vals))
             ax.bar(x + (j - 2.5) * w, vals, width=w, color=col, edgecolor=SURFACE, lw=0.5, label=lab)
         ax.set_xticks(x)
         ax.set_xticklabels(labs, fontsize=7.5)
         ax.set_ylabel("extra log loss vs oracle (lower = better)", color=INK2, fontsize=8)
         ax.set_title(title, color=INK, fontsize=8.3, loc="left")
-    ax1.legend(frameon=False, fontsize=6.4, loc="upper right", ncol=2)
+        ax.set_ylim(0, ymax * 1.14)
+    handles, labels = ax1.get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, fontsize=7.0, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 0.995))
 
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.91))
     OUT.mkdir(parents=True, exist_ok=True)
     p = OUT / "v4_heldout_28ep.png"
     fig.savefig(p, facecolor=SURFACE)
