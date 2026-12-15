@@ -1,0 +1,474 @@
+{
+ "definition": "skill = 1 - mean log loss / entropy of the window's realised down/flat/up mix",
+ "ci": "95% 1-minute block bootstrap, 2000 resamples, seed 42",
+ "runs": {
+  "cpi_2026-11-10": {
+   "label": "CPI 10 Nov (model 9 d old)",
+   "before_40m": {
+    "seconds": 2400,
+    "class_mix_down_flat_up": [
+     0.086,
+     0.818,
+     0.096
+    ],
+    "base_rate_logloss": 0.5996,
+    "frozen_logloss": 0.5203,
+    "triage_logloss": 0.5082,
+    "frozen_skill": 0.1321,
+    "triage_skill": 0.1524,
+    "frozen_skill_ci": [
+     0.0987,
+     0.1629
+    ],
+    "triage_skill_ci": [
+     0.1184,
+     0.1807
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0081,
+     0.033
+    ]
+   },
+   "first_10m": {
+    "seconds": 600,
+    "class_mix_down_flat_up": [
+     0.22,
+     0.573,
+     0.207
+    ],
+    "base_rate_logloss": 0.9779,
+    "frozen_logloss": 1.0317,
+    "triage_logloss": 0.9561,
+    "frozen_skill": -0.055,
+    "triage_skill": 0.0223,
+    "frozen_skill_ci": [
+     -0.1823,
+     0.0009
+    ],
+    "triage_skill_ci": [
+     -0.0611,
+     0.0717
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.031,
+     0.1439
+    ]
+   },
+   "first_60m": {
+    "seconds": 3600,
+    "class_mix_down_flat_up": [
+     0.215,
+     0.574,
+     0.211
+    ],
+    "base_rate_logloss": 0.9775,
+    "frozen_logloss": 0.9625,
+    "triage_logloss": 0.9091,
+    "frozen_skill": 0.0154,
+    "triage_skill": 0.0701,
+    "frozen_skill_ci": [
+     -0.0096,
+     0.0373
+    ],
+    "triage_skill_ci": [
+     0.0513,
+     0.0865
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0423,
+     0.0688
+    ]
+   }
+  },
+  "cpi_2026-12-10": {
+   "label": "CPI 10 Dec (model 39 d old)",
+   "before_40m": {
+    "seconds": 2400,
+    "class_mix_down_flat_up": [
+     0.195,
+     0.609,
+     0.197
+    ],
+    "base_rate_logloss": 0.9405,
+    "frozen_logloss": 0.9299,
+    "triage_logloss": 0.8967,
+    "frozen_skill": 0.0113,
+    "triage_skill": 0.0466,
+    "frozen_skill_ci": [
+     -0.0142,
+     0.0349
+    ],
+    "triage_skill_ci": [
+     0.023,
+     0.0687
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0259,
+     0.0453
+    ]
+   },
+   "first_10m": {
+    "seconds": 600,
+    "class_mix_down_flat_up": [
+     0.265,
+     0.467,
+     0.268
+    ],
+    "base_rate_logloss": 1.0606,
+    "frozen_logloss": 1.0939,
+    "triage_logloss": 1.0256,
+    "frozen_skill": -0.0314,
+    "triage_skill": 0.033,
+    "frozen_skill_ci": [
+     -0.0682,
+     -0.0103
+    ],
+    "triage_skill_ci": [
+     0.0035,
+     0.0555
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0387,
+     0.0964
+    ]
+   },
+   "first_60m": {
+    "seconds": 3600,
+    "class_mix_down_flat_up": [
+     0.261,
+     0.474,
+     0.264
+    ],
+    "base_rate_logloss": 1.0563,
+    "frozen_logloss": 1.065,
+    "triage_logloss": 1.0191,
+    "frozen_skill": -0.0083,
+    "triage_skill": 0.0352,
+    "frozen_skill_ci": [
+     -0.0234,
+     0.0047
+    ],
+    "triage_skill_ci": [
+     0.0257,
+     0.0434
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0335,
+     0.0551
+    ]
+   }
+  },
+  "fomc_2026-12-09": {
+   "label": "FOMC 9 Dec (model 38 d old)",
+   "before_40m": {
+    "seconds": 2400,
+    "class_mix_down_flat_up": [
+     0.189,
+     0.629,
+     0.182
+    ],
+    "base_rate_logloss": 0.9164,
+    "frozen_logloss": 0.8685,
+    "triage_logloss": 0.8439,
+    "frozen_skill": 0.0523,
+    "triage_skill": 0.0791,
+    "frozen_skill_ci": [
+     0.0304,
+     0.071
+    ],
+    "triage_skill_ci": [
+     0.0558,
+     0.0998
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0165,
+     0.0378
+    ]
+   },
+   "first_10m": {
+    "seconds": 600,
+    "class_mix_down_flat_up": [
+     0.335,
+     0.408,
+     0.257
+    ],
+    "base_rate_logloss": 1.0812,
+    "frozen_logloss": 1.1383,
+    "triage_logloss": 1.0841,
+    "frozen_skill": -0.0529,
+    "triage_skill": -0.0028,
+    "frozen_skill_ci": [
+     -0.0821,
+     -0.0356
+    ],
+    "triage_skill_ci": [
+     -0.0331,
+     0.0122
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0376,
+     0.0632
+    ]
+   },
+   "first_60m": {
+    "seconds": 3600,
+    "class_mix_down_flat_up": [
+     0.301,
+     0.407,
+     0.292
+    ],
+    "base_rate_logloss": 1.0867,
+    "frozen_logloss": 1.1238,
+    "triage_logloss": 1.0732,
+    "frozen_skill": -0.0341,
+    "triage_skill": 0.0125,
+    "frozen_skill_ci": [
+     -0.0435,
+     -0.0257
+    ],
+    "triage_skill_ci": [
+     0.0053,
+     0.0186
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0409,
+     0.0526
+    ]
+   }
+  },
+  "crash_2026-12-03": {
+   "label": "Crash 3 Dec (model 32 d old)",
+   "before_40m": {
+    "seconds": 2400,
+    "class_mix_down_flat_up": [
+     0.271,
+     0.467,
+     0.262
+    ],
+    "base_rate_logloss": 1.0603,
+    "frozen_logloss": 1.0565,
+    "triage_logloss": 1.015,
+    "frozen_skill": 0.0036,
+    "triage_skill": 0.0428,
+    "frozen_skill_ci": [
+     -0.0131,
+     0.0181
+    ],
+    "triage_skill_ci": [
+     0.0302,
+     0.0537
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.03,
+     0.049
+    ]
+   },
+   "first_10m": {
+    "seconds": 600,
+    "class_mix_down_flat_up": [
+     0.315,
+     0.388,
+     0.297
+    ],
+    "base_rate_logloss": 1.0917,
+    "frozen_logloss": 1.1145,
+    "triage_logloss": 1.0496,
+    "frozen_skill": -0.0208,
+    "triage_skill": 0.0386,
+    "frozen_skill_ci": [
+     -0.0522,
+     0.0016
+    ],
+    "triage_skill_ci": [
+     0.0116,
+     0.0567
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0423,
+     0.0765
+    ]
+   },
+   "first_60m": {
+    "seconds": 3600,
+    "class_mix_down_flat_up": [
+     0.303,
+     0.406,
+     0.291
+    ],
+    "base_rate_logloss": 1.0868,
+    "frozen_logloss": 1.1163,
+    "triage_logloss": 1.0615,
+    "frozen_skill": -0.0271,
+    "triage_skill": 0.0233,
+    "frozen_skill_ci": [
+     -0.0397,
+     -0.0149
+    ],
+    "triage_skill_ci": [
+     0.0151,
+     0.0308
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0405,
+     0.0607
+    ]
+   }
+  },
+  "fomc_2026-12-09_champ1201": {
+   "label": "FOMC 9 Dec (model 8 d old)",
+   "before_40m": {
+    "seconds": 2400,
+    "class_mix_down_flat_up": [
+     0.189,
+     0.629,
+     0.182
+    ],
+    "base_rate_logloss": 0.9164,
+    "frozen_logloss": 0.8411,
+    "triage_logloss": 0.841,
+    "frozen_skill": 0.0821,
+    "triage_skill": 0.0822,
+    "frozen_skill_ci": [
+     0.0583,
+     0.1038
+    ],
+    "triage_skill_ci": [
+     0.0586,
+     0.1037
+    ],
+    "triage_minus_frozen_skill_ci": [
+     -0.0011,
+     0.0013
+    ]
+   },
+   "first_10m": {
+    "seconds": 600,
+    "class_mix_down_flat_up": [
+     0.335,
+     0.408,
+     0.257
+    ],
+    "base_rate_logloss": 1.0812,
+    "frozen_logloss": 1.1025,
+    "triage_logloss": 1.0827,
+    "frozen_skill": -0.0198,
+    "triage_skill": -0.0014,
+    "frozen_skill_ci": [
+     -0.0477,
+     -0.0063
+    ],
+    "triage_skill_ci": [
+     -0.0278,
+     0.0105
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0107,
+     0.0263
+    ]
+   },
+   "first_60m": {
+    "seconds": 3600,
+    "class_mix_down_flat_up": [
+     0.301,
+     0.407,
+     0.292
+    ],
+    "base_rate_logloss": 1.0867,
+    "frozen_logloss": 1.0845,
+    "triage_logloss": 1.0721,
+    "frozen_skill": 0.0021,
+    "triage_skill": 0.0134,
+    "frozen_skill_ci": [
+     -0.0056,
+     0.0083
+    ],
+    "triage_skill_ci": [
+     0.0067,
+     0.019
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0085,
+     0.0145
+    ]
+   }
+  },
+  "cpi_2026-12-10_champ1201": {
+   "label": "CPI 10 Dec (model 9 d old)",
+   "before_40m": {
+    "seconds": 2400,
+    "class_mix_down_flat_up": [
+     0.195,
+     0.609,
+     0.197
+    ],
+    "base_rate_logloss": 0.9405,
+    "frozen_logloss": 0.8997,
+    "triage_logloss": 0.895,
+    "frozen_skill": 0.0434,
+    "triage_skill": 0.0483,
+    "frozen_skill_ci": [
+     0.0181,
+     0.0668
+    ],
+    "triage_skill_ci": [
+     0.0241,
+     0.0705
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0022,
+     0.0085
+    ]
+   },
+   "first_10m": {
+    "seconds": 600,
+    "class_mix_down_flat_up": [
+     0.265,
+     0.467,
+     0.268
+    ],
+    "base_rate_logloss": 1.0606,
+    "frozen_logloss": 1.0752,
+    "triage_logloss": 1.0253,
+    "frozen_skill": -0.0138,
+    "triage_skill": 0.0333,
+    "frozen_skill_ci": [
+     -0.0704,
+     0.0151
+    ],
+    "triage_skill_ci": [
+     0.001,
+     0.0565
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0139,
+     0.091
+    ]
+   },
+   "first_60m": {
+    "seconds": 3600,
+    "class_mix_down_flat_up": [
+     0.261,
+     0.474,
+     0.264
+    ],
+    "base_rate_logloss": 1.0563,
+    "frozen_logloss": 1.0317,
+    "triage_logloss": 1.0198,
+    "frozen_skill": 0.0233,
+    "triage_skill": 0.0346,
+    "frozen_skill_ci": [
+     0.0109,
+     0.035
+    ],
+    "triage_skill_ci": [
+     0.025,
+     0.0444
+    ],
+    "triage_minus_frozen_skill_ci": [
+     0.0047,
+     0.0193
+    ]
+   }
+  }
+ }
+}

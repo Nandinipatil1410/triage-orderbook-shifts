@@ -1,0 +1,127 @@
+{
+  "alpha": 0.1,
+  "gamma": 0.005,
+  "aci_window_s": 1800,
+  "mean_over_6_events": {
+    "split/first_10m/frozen": {
+      "coverage": 0.9453,
+      "mean_set_size": 2.7041,
+      "singleton_rate": 0.0003,
+      "singleton_accuracy": 0.1667,
+      "directional_call_rate": 0.0,
+      "directional_call_accuracy": 0.0,
+      "min_coverage": 0.91,
+      "events": 6
+    },
+    "split/first_10m/scheduled": {
+      "coverage": 0.8497,
+      "mean_set_size": 2.3672,
+      "singleton_rate": 0.0864,
+      "singleton_accuracy": 0.216,
+      "directional_call_rate": 0.0,
+      "directional_call_accuracy": 0.0,
+      "min_coverage": 0.7217,
+      "events": 6
+    },
+    "split/first_10m/triage_v4": {
+      "coverage": 0.9692,
+      "mean_set_size": 2.8139,
+      "singleton_rate": 0.0208,
+      "singleton_accuracy": 0.1929,
+      "directional_call_rate": 0.0,
+      "directional_call_accuracy": 0.0,
+      "min_coverage": 0.905,
+      "events": 6
+    },
+    "split/full_60m/frozen": {
+      "coverage": 0.9165,
+      "mean_set_size": 2.5035,
+      "singleton_rate": 0.0298,
+      "singleton_accuracy": 0.3475,
+      "directional_call_rate": 0.0,
+      "directional_call_accuracy": 0.0,
+      "min_coverage": 0.8908,
+      "events": 6
+    },
+    "split/full_60m/scheduled": {
+      "coverage": 0.9184,
+      "mean_set_size": 2.6012,
+      "singleton_rate": 0.0483,
+      "singleton_accuracy": 0.4515,
+      "directional_call_rate": 0.0,
+      "directional_call_accuracy": 0.0,
+      "min_coverage": 0.8397,
+      "events": 6
+    },
+    "split/full_60m/triage_v4": {
+      "coverage": 0.9552,
+      "mean_set_size": 2.6705,
+      "singleton_rate": 0.0243,
+      "singleton_accuracy": 0.5619,
+      "directional_call_rate": 0.0,
+      "directional_call_accuracy": 0.0,
+      "min_coverage": 0.9008,
+      "events": 6
+    },
+    "aci/first_10m/frozen": {
+      "coverage": 0.9025,
+      "mean_set_size": 2.4925,
+      "singleton_rate": 0.0067,
+      "singleton_accuracy": 0.2651,
+      "directional_call_rate": 0.0,
+      "directional_call_accuracy": 0.0,
+      "min_coverage": 0.8967,
+      "events": 6
+    },
+    "aci/first_10m/scheduled": {
+      "coverage": 0.9,
+      "mean_set_size": 2.5061,
+      "singleton_rate": 0.0056,
+      "singleton_accuracy": 0.1296,
+      "directional_call_rate": 0.0,
+      "directional_call_accuracy": 0.0,
+      "min_coverage": 0.88,
+      "events": 6
+    },
+    "aci/first_10m/triage_v4": {
+      "coverage": 0.9161,
+      "mean_set_size": 2.5203,
+      "singleton_rate": 0.0742,
+      "singleton_accuracy": 0.4534,
+      "directional_call_rate": 0.0006,
+      "directional_call_accuracy": 0.1667,
+      "min_coverage": 0.895,
+      "events": 6
+    },
+    "aci/full_60m/frozen": {
+      "coverage": 0.9009,
+      "mean_set_size": 2.4306,
+      "singleton_rate": 0.0234,
+      "singleton_accuracy": 0.3744,
+      "directional_call_rate": 0.0,
+      "directional_call_accuracy": 0.0,
+      "min_coverage": 0.8992,
+      "events": 6
+    },
+    "aci/full_60m/scheduled": {
+      "coverage": 0.902,
+      "mean_set_size": 2.4704,
+      "singleton_rate": 0.0178,
+      "singleton_accuracy": 0.3839,
+      "directional_call_rate": 0.0002,
+      "directional_call_accuracy": 0.0833,
+      "min_coverage": 0.9003,
+      "events": 6
+    },
+    "aci/full_60m/triage_v4": {
+      "coverage": 0.8992,
+      "mean_set_size": 2.3998,
+      "singleton_rate": 0.0404,
+      "singleton_accuracy": 0.5523,
+      "directional_call_rate": 0.0004,
+      "directional_call_accuracy": 0.1444,
+      "min_coverage": 0.8978,
+      "events": 6
+    }
+  }
+}
