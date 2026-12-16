@@ -1,0 +1,2204 @@
+{
+  "fomc_2026-12-09_champ1201": {
+    "label": "Binance FOMC 9 Dec (fresh 8d)",
+    "theta_mm": 0.2957,
+    "policies": {
+      "frozen": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.5294,
+          "pulled_frac": 0.4706,
+          "naive_sweep_rate": 0.4883,
+          "toxic_sweep_rate": 0.4258,
+          "naive_as_bps_per_quote": -1.1444,
+          "prot_as_bps_per_quote": -0.9207,
+          "as_bps_saved_per_quote": 0.2237,
+          "as_avoided_pct": 0.5741,
+          "protection_efficiency": 1.22,
+          "total_toxic_bps_avoided": 4730.27,
+          "saved_bps_per_sec_ci95": [
+            1.183,
+            1.4662
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -1.1444,
+          "naive_total_as_bps": -8239.96,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.8326,
+              "as_bps_saved_per_quote": 0.3118,
+              "as_avoided_pct": 0.7817,
+              "total_toxic_bps_avoided": 6441.51,
+              "protection_efficiency": 1.117
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.8797,
+              "as_bps_saved_per_quote": 0.2647,
+              "as_avoided_pct": 0.6925,
+              "total_toxic_bps_avoided": 5706.31,
+              "protection_efficiency": 1.154
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.9102,
+              "as_bps_saved_per_quote": 0.2343,
+              "as_avoided_pct": 0.6023,
+              "total_toxic_bps_avoided": 4963.31,
+              "protection_efficiency": 1.205
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.9558,
+              "as_bps_saved_per_quote": 0.1887,
+              "as_avoided_pct": 0.4989,
+              "total_toxic_bps_avoided": 4111.01,
+              "protection_efficiency": 1.247
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -1.0111,
+              "as_bps_saved_per_quote": 0.1334,
+              "as_avoided_pct": 0.3816,
+              "total_toxic_bps_avoided": 3144.21,
+              "protection_efficiency": 1.272
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -1.0384,
+              "as_bps_saved_per_quote": 0.106,
+              "as_avoided_pct": 0.2741,
+              "total_toxic_bps_avoided": 2258.74,
+              "protection_efficiency": 1.371
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -1.0796,
+              "as_bps_saved_per_quote": 0.0649,
+              "as_avoided_pct": 0.151,
+              "total_toxic_bps_avoided": 1244.26,
+              "protection_efficiency": 1.51
+            }
+          ]
+        }
+      },
+      "scheduled": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.6331,
+          "pulled_frac": 0.3669,
+          "naive_sweep_rate": 0.4883,
+          "toxic_sweep_rate": 0.4509,
+          "naive_as_bps_per_quote": -1.1444,
+          "prot_as_bps_per_quote": -1.0495,
+          "as_bps_saved_per_quote": 0.0949,
+          "as_avoided_pct": 0.4194,
+          "protection_efficiency": 1.143,
+          "total_toxic_bps_avoided": 3456.2,
+          "saved_bps_per_sec_ci95": [
+            0.8112,
+            1.1234
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -1.1444,
+          "naive_total_as_bps": -8239.96,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -1.0766,
+              "as_bps_saved_per_quote": 0.0679,
+              "as_avoided_pct": 0.7178,
+              "total_toxic_bps_avoided": 5914.53,
+              "protection_efficiency": 1.025
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -1.0642,
+              "as_bps_saved_per_quote": 0.0802,
+              "as_avoided_pct": 0.628,
+              "total_toxic_bps_avoided": 5175.02,
+              "protection_efficiency": 1.047
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -1.0331,
+              "as_bps_saved_per_quote": 0.1113,
+              "as_avoided_pct": 0.5486,
+              "total_toxic_bps_avoided": 4520.84,
+              "protection_efficiency": 1.097
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -1.049,
+              "as_bps_saved_per_quote": 0.0954,
+              "as_avoided_pct": 0.45,
+              "total_toxic_bps_avoided": 3708.21,
+              "protection_efficiency": 1.125
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -1.0751,
+              "as_bps_saved_per_quote": 0.0694,
+              "as_avoided_pct": 0.3424,
+              "total_toxic_bps_avoided": 2821.69,
+              "protection_efficiency": 1.141
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -1.0936,
+              "as_bps_saved_per_quote": 0.0508,
+              "as_avoided_pct": 0.2355,
+              "total_toxic_bps_avoided": 1940.69,
+              "protection_efficiency": 1.178
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -1.1112,
+              "as_bps_saved_per_quote": 0.0332,
+              "as_avoided_pct": 0.1261,
+              "total_toxic_bps_avoided": 1039.08,
+              "protection_efficiency": 1.261
+            }
+          ]
+        }
+      },
+      "triage_v4_binary": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0161,
+          "pulled_frac": 0.9839,
+          "naive_sweep_rate": 0.4883,
+          "toxic_sweep_rate": 0.5,
+          "naive_as_bps_per_quote": -1.1444,
+          "prot_as_bps_per_quote": -1.941,
+          "as_bps_saved_per_quote": -0.7966,
+          "as_avoided_pct": 0.9727,
+          "protection_efficiency": 0.989,
+          "total_toxic_bps_avoided": 8014.81,
+          "saved_bps_per_sec_ci95": [
+            2.0599,
+            2.4243
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -1.1444,
+          "naive_total_as_bps": -8239.96,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.8283,
+              "as_bps_saved_per_quote": 0.3161,
+              "as_avoided_pct": 0.7829,
+              "total_toxic_bps_avoided": 6450.83,
+              "protection_efficiency": 1.118
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.8723,
+              "as_bps_saved_per_quote": 0.2721,
+              "as_avoided_pct": 0.6951,
+              "total_toxic_bps_avoided": 5727.76,
+              "protection_efficiency": 1.159
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.9172,
+              "as_bps_saved_per_quote": 0.2272,
+              "as_avoided_pct": 0.5993,
+              "total_toxic_bps_avoided": 4938.06,
+              "protection_efficiency": 1.199
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.9503,
+              "as_bps_saved_per_quote": 0.1941,
+              "as_avoided_pct": 0.5018,
+              "total_toxic_bps_avoided": 4134.5,
+              "protection_efficiency": 1.254
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.9937,
+              "as_bps_saved_per_quote": 0.1508,
+              "as_avoided_pct": 0.3922,
+              "total_toxic_bps_avoided": 3231.8,
+              "protection_efficiency": 1.307
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -1.0409,
+              "as_bps_saved_per_quote": 0.1035,
+              "as_avoided_pct": 0.2724,
+              "total_toxic_bps_avoided": 2244.36,
+              "protection_efficiency": 1.362
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -1.0892,
+              "as_bps_saved_per_quote": 0.0552,
+              "as_avoided_pct": 0.1434,
+              "total_toxic_bps_avoided": 1181.66,
+              "protection_efficiency": 1.434
+            }
+          ]
+        }
+      },
+      "triage_v4_continuous": {
+        "causal": {
+          "n_seconds": 3600,
+          "gamma": 0.2,
+          "uptime": 0.3275,
+          "pulled_frac": 0.6725,
+          "naive_sweep_rate": 0.4883,
+          "toxic_sweep_rate": 0.4203,
+          "naive_as_bps_per_quote": -1.1444,
+          "prot_as_bps_per_quote": -0.8609,
+          "as_bps_saved_per_quote": 0.2836,
+          "as_avoided_pct": 0.7536,
+          "protection_efficiency": 1.121,
+          "total_toxic_bps_avoided": 6210.01,
+          "saved_bps_per_sec_ci95": [
+            1.4974,
+            1.974
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -1.1444,
+          "naive_total_as_bps": -8239.96,
+          "gamma": 0.2,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.8568,
+              "as_bps_saved_per_quote": 0.2877,
+              "as_avoided_pct": 0.7754,
+              "total_toxic_bps_avoided": 6389.32,
+              "protection_efficiency": 1.108
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.8654,
+              "as_bps_saved_per_quote": 0.279,
+              "as_avoided_pct": 0.6975,
+              "total_toxic_bps_avoided": 5747.51,
+              "protection_efficiency": 1.163
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.8727,
+              "as_bps_saved_per_quote": 0.2717,
+              "as_avoided_pct": 0.6187,
+              "total_toxic_bps_avoided": 5098.08,
+              "protection_efficiency": 1.237
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.9141,
+              "as_bps_saved_per_quote": 0.2304,
+              "as_avoided_pct": 0.5208,
+              "total_toxic_bps_avoided": 4291.15,
+              "protection_efficiency": 1.302
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.951,
+              "as_bps_saved_per_quote": 0.1934,
+              "as_avoided_pct": 0.4183,
+              "total_toxic_bps_avoided": 3446.9,
+              "protection_efficiency": 1.394
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.9951,
+              "as_bps_saved_per_quote": 0.1494,
+              "as_avoided_pct": 0.3044,
+              "total_toxic_bps_avoided": 2508.33,
+              "protection_efficiency": 1.522
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -1.0707,
+              "as_bps_saved_per_quote": 0.0737,
+              "as_avoided_pct": 0.158,
+              "total_toxic_bps_avoided": 1301.81,
+              "protection_efficiency": 1.58
+            }
+          ]
+        }
+      }
+    }
+  },
+  "cpi_2026-12-10_champ1201": {
+    "label": "Binance CPI 10 Dec (fresh 9d)",
+    "theta_mm": 0.2957,
+    "policies": {
+      "frozen": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.6333,
+          "pulled_frac": 0.3667,
+          "naive_sweep_rate": 0.3888,
+          "toxic_sweep_rate": 0.3123,
+          "naive_as_bps_per_quote": -0.6292,
+          "prot_as_bps_per_quote": -0.4811,
+          "as_bps_saved_per_quote": 0.1481,
+          "as_avoided_pct": 0.5158,
+          "protection_efficiency": 1.407,
+          "total_toxic_bps_avoided": 2336.6,
+          "saved_bps_per_sec_ci95": [
+            0.5199,
+            0.7467
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -0.6292,
+          "naive_total_as_bps": -4530.3,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.3133,
+              "as_bps_saved_per_quote": 0.3159,
+              "as_avoided_pct": 0.8506,
+              "total_toxic_bps_avoided": 3853.52,
+              "protection_efficiency": 1.215
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.3723,
+              "as_bps_saved_per_quote": 0.2569,
+              "as_avoided_pct": 0.7633,
+              "total_toxic_bps_avoided": 3458.07,
+              "protection_efficiency": 1.272
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.4204,
+              "as_bps_saved_per_quote": 0.2088,
+              "as_avoided_pct": 0.666,
+              "total_toxic_bps_avoided": 3016.98,
+              "protection_efficiency": 1.332
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.4698,
+              "as_bps_saved_per_quote": 0.1594,
+              "as_avoided_pct": 0.552,
+              "total_toxic_bps_avoided": 2500.91,
+              "protection_efficiency": 1.38
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.5049,
+              "as_bps_saved_per_quote": 0.1243,
+              "as_avoided_pct": 0.4382,
+              "total_toxic_bps_avoided": 1985.35,
+              "protection_efficiency": 1.461
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.5383,
+              "as_bps_saved_per_quote": 0.0909,
+              "as_avoided_pct": 0.3155,
+              "total_toxic_bps_avoided": 1429.5,
+              "protection_efficiency": 1.578
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -0.5724,
+              "as_bps_saved_per_quote": 0.0568,
+              "as_avoided_pct": 0.1813,
+              "total_toxic_bps_avoided": 821.28,
+              "protection_efficiency": 1.813
+            }
+          ]
+        }
+      },
+      "scheduled": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.6894,
+          "pulled_frac": 0.3106,
+          "naive_sweep_rate": 0.3888,
+          "toxic_sweep_rate": 0.3306,
+          "naive_as_bps_per_quote": -0.6292,
+          "prot_as_bps_per_quote": -0.533,
+          "as_bps_saved_per_quote": 0.0962,
+          "as_avoided_pct": 0.416,
+          "protection_efficiency": 1.34,
+          "total_toxic_bps_avoided": 1884.65,
+          "saved_bps_per_sec_ci95": [
+            0.4174,
+            0.603
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -0.6292,
+          "naive_total_as_bps": -4530.3,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.5461,
+              "as_bps_saved_per_quote": 0.0832,
+              "as_avoided_pct": 0.7396,
+              "total_toxic_bps_avoided": 3350.83,
+              "protection_efficiency": 1.057
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.5082,
+              "as_bps_saved_per_quote": 0.121,
+              "as_avoided_pct": 0.6769,
+              "total_toxic_bps_avoided": 3066.68,
+              "protection_efficiency": 1.128
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.5082,
+              "as_bps_saved_per_quote": 0.121,
+              "as_avoided_pct": 0.5962,
+              "total_toxic_bps_avoided": 2700.89,
+              "protection_efficiency": 1.192
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.5187,
+              "as_bps_saved_per_quote": 0.1105,
+              "as_avoided_pct": 0.5054,
+              "total_toxic_bps_avoided": 2289.58,
+              "protection_efficiency": 1.263
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.5356,
+              "as_bps_saved_per_quote": 0.0936,
+              "as_avoided_pct": 0.4042,
+              "total_toxic_bps_avoided": 1831.06,
+              "protection_efficiency": 1.347
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.5537,
+              "as_bps_saved_per_quote": 0.0755,
+              "as_avoided_pct": 0.296,
+              "total_toxic_bps_avoided": 1340.76,
+              "protection_efficiency": 1.48
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -0.5848,
+              "as_bps_saved_per_quote": 0.0444,
+              "as_avoided_pct": 0.1636,
+              "total_toxic_bps_avoided": 741.05,
+              "protection_efficiency": 1.636
+            }
+          ]
+        }
+      },
+      "triage_v4_binary": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.5211,
+          "pulled_frac": 0.4789,
+          "naive_sweep_rate": 0.3888,
+          "toxic_sweep_rate": 0.2913,
+          "naive_as_bps_per_quote": -0.6292,
+          "prot_as_bps_per_quote": -0.4222,
+          "as_bps_saved_per_quote": 0.207,
+          "as_avoided_pct": 0.6503,
+          "protection_efficiency": 1.358,
+          "total_toxic_bps_avoided": 2946.13,
+          "saved_bps_per_sec_ci95": [
+            0.6191,
+            0.9927
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -0.6292,
+          "naive_total_as_bps": -4530.3,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.3045,
+              "as_bps_saved_per_quote": 0.3247,
+              "as_avoided_pct": 0.8548,
+              "total_toxic_bps_avoided": 3872.5,
+              "protection_efficiency": 1.221
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.3955,
+              "as_bps_saved_per_quote": 0.2337,
+              "as_avoided_pct": 0.7486,
+              "total_toxic_bps_avoided": 3391.19,
+              "protection_efficiency": 1.248
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.4305,
+              "as_bps_saved_per_quote": 0.1987,
+              "as_avoided_pct": 0.6579,
+              "total_toxic_bps_avoided": 2980.62,
+              "protection_efficiency": 1.316
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.4777,
+              "as_bps_saved_per_quote": 0.1515,
+              "as_avoided_pct": 0.5445,
+              "total_toxic_bps_avoided": 2466.63,
+              "protection_efficiency": 1.361
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.5318,
+              "as_bps_saved_per_quote": 0.0974,
+              "as_avoided_pct": 0.4083,
+              "total_toxic_bps_avoided": 1849.92,
+              "protection_efficiency": 1.361
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.5605,
+              "as_bps_saved_per_quote": 0.0687,
+              "as_avoided_pct": 0.2873,
+              "total_toxic_bps_avoided": 1301.59,
+              "protection_efficiency": 1.437
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -0.5854,
+              "as_bps_saved_per_quote": 0.0438,
+              "as_avoided_pct": 0.1627,
+              "total_toxic_bps_avoided": 737.0,
+              "protection_efficiency": 1.627
+            }
+          ]
+        }
+      },
+      "triage_v4_continuous": {
+        "causal": {
+          "n_seconds": 3600,
+          "gamma": 0.2,
+          "uptime": 0.5217,
+          "pulled_frac": 0.4783,
+          "naive_sweep_rate": 0.3888,
+          "toxic_sweep_rate": 0.287,
+          "naive_as_bps_per_quote": -0.6292,
+          "prot_as_bps_per_quote": -0.4088,
+          "as_bps_saved_per_quote": 0.2204,
+          "as_avoided_pct": 0.6611,
+          "protection_efficiency": 1.382,
+          "total_toxic_bps_avoided": 2994.89,
+          "saved_bps_per_sec_ci95": [
+            0.6403,
+            1.0158
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -0.6292,
+          "naive_total_as_bps": -4530.3,
+          "gamma": 0.2,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.2811,
+              "as_bps_saved_per_quote": 0.3482,
+              "as_avoided_pct": 0.866,
+              "total_toxic_bps_avoided": 3923.23,
+              "protection_efficiency": 1.237
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.3431,
+              "as_bps_saved_per_quote": 0.2861,
+              "as_avoided_pct": 0.7819,
+              "total_toxic_bps_avoided": 3542.21,
+              "protection_efficiency": 1.303
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.3884,
+              "as_bps_saved_per_quote": 0.2408,
+              "as_avoided_pct": 0.6913,
+              "total_toxic_bps_avoided": 3131.89,
+              "protection_efficiency": 1.383
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.4439,
+              "as_bps_saved_per_quote": 0.1853,
+              "as_avoided_pct": 0.5767,
+              "total_toxic_bps_avoided": 2612.61,
+              "protection_efficiency": 1.442
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.4802,
+              "as_bps_saved_per_quote": 0.149,
+              "as_avoided_pct": 0.4657,
+              "total_toxic_bps_avoided": 2109.96,
+              "protection_efficiency": 1.552
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.5301,
+              "as_bps_saved_per_quote": 0.0991,
+              "as_avoided_pct": 0.326,
+              "total_toxic_bps_avoided": 1476.95,
+              "protection_efficiency": 1.63
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -0.571,
+              "as_bps_saved_per_quote": 0.0582,
+              "as_avoided_pct": 0.1833,
+              "total_toxic_bps_avoided": 830.27,
+              "protection_efficiency": 1.833
+            }
+          ]
+        }
+      }
+    }
+  },
+  "fomc_2026-12-09": {
+    "label": "Binance FOMC 9 Dec (38d)",
+    "theta_mm": 0.0235,
+    "policies": {
+      "frozen": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0003,
+          "pulled_frac": 0.9997,
+          "naive_sweep_rate": 0.4883,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -1.1444,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 1.1444,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.0,
+          "total_toxic_bps_avoided": 8239.96,
+          "saved_bps_per_sec_ci95": [
+            2.0864,
+            2.4645
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -1.1444,
+          "naive_total_as_bps": -8239.96,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.9246,
+              "as_bps_saved_per_quote": 0.2198,
+              "as_avoided_pct": 0.7576,
+              "total_toxic_bps_avoided": 6242.74,
+              "protection_efficiency": 1.082
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.9372,
+              "as_bps_saved_per_quote": 0.2072,
+              "as_avoided_pct": 0.6724,
+              "total_toxic_bps_avoided": 5540.7,
+              "protection_efficiency": 1.121
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.9712,
+              "as_bps_saved_per_quote": 0.1733,
+              "as_avoided_pct": 0.5757,
+              "total_toxic_bps_avoided": 4743.81,
+              "protection_efficiency": 1.151
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.977,
+              "as_bps_saved_per_quote": 0.1675,
+              "as_avoided_pct": 0.4878,
+              "total_toxic_bps_avoided": 4019.51,
+              "protection_efficiency": 1.22
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -1.002,
+              "as_bps_saved_per_quote": 0.1424,
+              "as_avoided_pct": 0.3871,
+              "total_toxic_bps_avoided": 3189.91,
+              "protection_efficiency": 1.29
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -1.0441,
+              "as_bps_saved_per_quote": 0.1003,
+              "as_avoided_pct": 0.2701,
+              "total_toxic_bps_avoided": 2225.87,
+              "protection_efficiency": 1.351
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -1.0864,
+              "as_bps_saved_per_quote": 0.0581,
+              "as_avoided_pct": 0.1457,
+              "total_toxic_bps_avoided": 1200.25,
+              "protection_efficiency": 1.457
+            }
+          ]
+        }
+      },
+      "scheduled": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0,
+          "pulled_frac": 1.0,
+          "naive_sweep_rate": 0.4883,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -1.1444,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 1.1444,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.0,
+          "total_toxic_bps_avoided": 8239.96,
+          "saved_bps_per_sec_ci95": [
+            2.0864,
+            2.4645
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -1.1444,
+          "naive_total_as_bps": -8239.96,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -1.0766,
+              "as_bps_saved_per_quote": 0.0679,
+              "as_avoided_pct": 0.7178,
+              "total_toxic_bps_avoided": 5914.53,
+              "protection_efficiency": 1.025
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -1.0642,
+              "as_bps_saved_per_quote": 0.0802,
+              "as_avoided_pct": 0.628,
+              "total_toxic_bps_avoided": 5175.02,
+              "protection_efficiency": 1.047
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -1.0331,
+              "as_bps_saved_per_quote": 0.1113,
+              "as_avoided_pct": 0.5486,
+              "total_toxic_bps_avoided": 4520.84,
+              "protection_efficiency": 1.097
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -1.049,
+              "as_bps_saved_per_quote": 0.0954,
+              "as_avoided_pct": 0.45,
+              "total_toxic_bps_avoided": 3708.21,
+              "protection_efficiency": 1.125
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -1.0751,
+              "as_bps_saved_per_quote": 0.0694,
+              "as_avoided_pct": 0.3424,
+              "total_toxic_bps_avoided": 2821.69,
+              "protection_efficiency": 1.141
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -1.0936,
+              "as_bps_saved_per_quote": 0.0508,
+              "as_avoided_pct": 0.2355,
+              "total_toxic_bps_avoided": 1940.69,
+              "protection_efficiency": 1.178
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -1.1112,
+              "as_bps_saved_per_quote": 0.0332,
+              "as_avoided_pct": 0.1261,
+              "total_toxic_bps_avoided": 1039.08,
+              "protection_efficiency": 1.261
+            }
+          ]
+        }
+      },
+      "triage_v4_binary": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0,
+          "pulled_frac": 1.0,
+          "naive_sweep_rate": 0.4883,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -1.1444,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 1.1444,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.0,
+          "total_toxic_bps_avoided": 8239.96,
+          "saved_bps_per_sec_ci95": [
+            2.0864,
+            2.4645
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -1.1444,
+          "naive_total_as_bps": -8239.96,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.8265,
+              "as_bps_saved_per_quote": 0.3179,
+              "as_avoided_pct": 0.7833,
+              "total_toxic_bps_avoided": 6454.64,
+              "protection_efficiency": 1.119
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.9053,
+              "as_bps_saved_per_quote": 0.2391,
+              "as_avoided_pct": 0.6836,
+              "total_toxic_bps_avoided": 5632.6,
+              "protection_efficiency": 1.139
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.9324,
+              "as_bps_saved_per_quote": 0.212,
+              "as_avoided_pct": 0.5926,
+              "total_toxic_bps_avoided": 4883.22,
+              "protection_efficiency": 1.185
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.9809,
+              "as_bps_saved_per_quote": 0.1635,
+              "as_avoided_pct": 0.4857,
+              "total_toxic_bps_avoided": 4002.39,
+              "protection_efficiency": 1.214
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -1.0135,
+              "as_bps_saved_per_quote": 0.1309,
+              "as_avoided_pct": 0.3801,
+              "total_toxic_bps_avoided": 3131.78,
+              "protection_efficiency": 1.267
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -1.0618,
+              "as_bps_saved_per_quote": 0.0827,
+              "as_avoided_pct": 0.2578,
+              "total_toxic_bps_avoided": 2124.16,
+              "protection_efficiency": 1.289
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -1.0934,
+              "as_bps_saved_per_quote": 0.051,
+              "as_avoided_pct": 0.1401,
+              "total_toxic_bps_avoided": 1154.57,
+              "protection_efficiency": 1.401
+            }
+          ]
+        }
+      },
+      "triage_v4_continuous": {
+        "causal": {
+          "n_seconds": 3600,
+          "gamma": 0.2,
+          "uptime": 0.0,
+          "pulled_frac": 1.0,
+          "naive_sweep_rate": 0.4883,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -1.1444,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 1.1444,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.0,
+          "total_toxic_bps_avoided": 8239.96,
+          "saved_bps_per_sec_ci95": [
+            2.0864,
+            2.4645
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -1.1444,
+          "naive_total_as_bps": -8239.96,
+          "gamma": 0.2,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.8844,
+              "as_bps_saved_per_quote": 0.26,
+              "as_avoided_pct": 0.7682,
+              "total_toxic_bps_avoided": 6329.61,
+              "protection_efficiency": 1.097
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.8817,
+              "as_bps_saved_per_quote": 0.2627,
+              "as_avoided_pct": 0.6918,
+              "total_toxic_bps_avoided": 5700.54,
+              "protection_efficiency": 1.153
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.9135,
+              "as_bps_saved_per_quote": 0.231,
+              "as_avoided_pct": 0.6009,
+              "total_toxic_bps_avoided": 4951.47,
+              "protection_efficiency": 1.202
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.9533,
+              "as_bps_saved_per_quote": 0.1912,
+              "as_avoided_pct": 0.5002,
+              "total_toxic_bps_avoided": 4121.82,
+              "protection_efficiency": 1.251
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.9745,
+              "as_bps_saved_per_quote": 0.1699,
+              "as_avoided_pct": 0.4039,
+              "total_toxic_bps_avoided": 3328.28,
+              "protection_efficiency": 1.346
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -1.0229,
+              "as_bps_saved_per_quote": 0.1215,
+              "as_avoided_pct": 0.285,
+              "total_toxic_bps_avoided": 2348.03,
+              "protection_efficiency": 1.425
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -1.0749,
+              "as_bps_saved_per_quote": 0.0695,
+              "as_avoided_pct": 0.1547,
+              "total_toxic_bps_avoided": 1274.31,
+              "protection_efficiency": 1.547
+            }
+          ]
+        }
+      }
+    }
+  },
+  "cpi_2026-12-10": {
+    "label": "Binance CPI 10 Dec (39d)",
+    "theta_mm": 0.0235,
+    "policies": {
+      "frozen": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0019,
+          "pulled_frac": 0.9981,
+          "naive_sweep_rate": 0.3888,
+          "toxic_sweep_rate": 0.2143,
+          "naive_as_bps_per_quote": -0.6292,
+          "prot_as_bps_per_quote": -0.3639,
+          "as_bps_saved_per_quote": 0.2653,
+          "as_avoided_pct": 0.9989,
+          "protection_efficiency": 1.001,
+          "total_toxic_bps_avoided": 4525.2,
+          "saved_bps_per_sec_ci95": [
+            1.0114,
+            1.4537
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -0.6292,
+          "naive_total_as_bps": -4530.3,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.3863,
+              "as_bps_saved_per_quote": 0.2429,
+              "as_avoided_pct": 0.8158,
+              "total_toxic_bps_avoided": 3695.8,
+              "protection_efficiency": 1.165
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.4107,
+              "as_bps_saved_per_quote": 0.2185,
+              "as_avoided_pct": 0.7389,
+              "total_toxic_bps_avoided": 3347.37,
+              "protection_efficiency": 1.231
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.4434,
+              "as_bps_saved_per_quote": 0.1858,
+              "as_avoided_pct": 0.6476,
+              "total_toxic_bps_avoided": 2934.02,
+              "protection_efficiency": 1.295
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.4806,
+              "as_bps_saved_per_quote": 0.1487,
+              "as_avoided_pct": 0.5418,
+              "total_toxic_bps_avoided": 2454.3,
+              "protection_efficiency": 1.354
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.4997,
+              "as_bps_saved_per_quote": 0.1295,
+              "as_avoided_pct": 0.444,
+              "total_toxic_bps_avoided": 2011.67,
+              "protection_efficiency": 1.48
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.5353,
+              "as_bps_saved_per_quote": 0.0939,
+              "as_avoided_pct": 0.3194,
+              "total_toxic_bps_avoided": 1447.14,
+              "protection_efficiency": 1.597
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -0.5769,
+              "as_bps_saved_per_quote": 0.0523,
+              "as_avoided_pct": 0.1748,
+              "total_toxic_bps_avoided": 791.81,
+              "protection_efficiency": 1.748
+            }
+          ]
+        }
+      },
+      "scheduled": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0,
+          "pulled_frac": 1.0,
+          "naive_sweep_rate": 0.3888,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -0.6292,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 0.6292,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.0,
+          "total_toxic_bps_avoided": 4530.3,
+          "saved_bps_per_sec_ci95": [
+            1.0126,
+            1.4537
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -0.6292,
+          "naive_total_as_bps": -4530.3,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.5461,
+              "as_bps_saved_per_quote": 0.0832,
+              "as_avoided_pct": 0.7396,
+              "total_toxic_bps_avoided": 3350.83,
+              "protection_efficiency": 1.057
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.5082,
+              "as_bps_saved_per_quote": 0.121,
+              "as_avoided_pct": 0.6769,
+              "total_toxic_bps_avoided": 3066.68,
+              "protection_efficiency": 1.128
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.5082,
+              "as_bps_saved_per_quote": 0.121,
+              "as_avoided_pct": 0.5962,
+              "total_toxic_bps_avoided": 2700.89,
+              "protection_efficiency": 1.192
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.5187,
+              "as_bps_saved_per_quote": 0.1105,
+              "as_avoided_pct": 0.5054,
+              "total_toxic_bps_avoided": 2289.58,
+              "protection_efficiency": 1.263
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.5356,
+              "as_bps_saved_per_quote": 0.0936,
+              "as_avoided_pct": 0.4042,
+              "total_toxic_bps_avoided": 1831.06,
+              "protection_efficiency": 1.347
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.5537,
+              "as_bps_saved_per_quote": 0.0755,
+              "as_avoided_pct": 0.296,
+              "total_toxic_bps_avoided": 1340.76,
+              "protection_efficiency": 1.48
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -0.5848,
+              "as_bps_saved_per_quote": 0.0444,
+              "as_avoided_pct": 0.1636,
+              "total_toxic_bps_avoided": 741.05,
+              "protection_efficiency": 1.636
+            }
+          ]
+        }
+      },
+      "triage_v4_binary": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0,
+          "pulled_frac": 1.0,
+          "naive_sweep_rate": 0.3888,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -0.6292,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 0.6292,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.0,
+          "total_toxic_bps_avoided": 4530.3,
+          "saved_bps_per_sec_ci95": [
+            1.0126,
+            1.4537
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -0.6292,
+          "naive_total_as_bps": -4530.3,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.3283,
+              "as_bps_saved_per_quote": 0.3009,
+              "as_avoided_pct": 0.8435,
+              "total_toxic_bps_avoided": 3821.12,
+              "protection_efficiency": 1.205
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.3996,
+              "as_bps_saved_per_quote": 0.2296,
+              "as_avoided_pct": 0.746,
+              "total_toxic_bps_avoided": 3379.47,
+              "protection_efficiency": 1.243
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.4395,
+              "as_bps_saved_per_quote": 0.1897,
+              "as_avoided_pct": 0.6507,
+              "total_toxic_bps_avoided": 2948.01,
+              "protection_efficiency": 1.301
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.484,
+              "as_bps_saved_per_quote": 0.1453,
+              "as_avoided_pct": 0.5385,
+              "total_toxic_bps_avoided": 2439.63,
+              "protection_efficiency": 1.346
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.5207,
+              "as_bps_saved_per_quote": 0.1085,
+              "as_avoided_pct": 0.4207,
+              "total_toxic_bps_avoided": 1906.1,
+              "protection_efficiency": 1.402
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.5536,
+              "as_bps_saved_per_quote": 0.0756,
+              "as_avoided_pct": 0.2961,
+              "total_toxic_bps_avoided": 1341.6,
+              "protection_efficiency": 1.481
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -0.5851,
+              "as_bps_saved_per_quote": 0.0441,
+              "as_avoided_pct": 0.1631,
+              "total_toxic_bps_avoided": 739.01,
+              "protection_efficiency": 1.631
+            }
+          ]
+        }
+      },
+      "triage_v4_continuous": {
+        "causal": {
+          "n_seconds": 3600,
+          "gamma": 0.2,
+          "uptime": 0.0,
+          "pulled_frac": 1.0,
+          "naive_sweep_rate": 0.3888,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -0.6292,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 0.6292,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.0,
+          "total_toxic_bps_avoided": 4530.3,
+          "saved_bps_per_sec_ci95": [
+            1.0126,
+            1.4537
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -0.6292,
+          "naive_total_as_bps": -4530.3,
+          "gamma": 0.2,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.2857,
+              "as_bps_saved_per_quote": 0.3435,
+              "as_avoided_pct": 0.8638,
+              "total_toxic_bps_avoided": 3913.15,
+              "protection_efficiency": 1.234
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.3508,
+              "as_bps_saved_per_quote": 0.2784,
+              "as_avoided_pct": 0.777,
+              "total_toxic_bps_avoided": 3519.93,
+              "protection_efficiency": 1.295
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.4,
+              "as_bps_saved_per_quote": 0.2292,
+              "as_avoided_pct": 0.6821,
+              "total_toxic_bps_avoided": 3090.19,
+              "protection_efficiency": 1.364
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.4329,
+              "as_bps_saved_per_quote": 0.1963,
+              "as_avoided_pct": 0.5872,
+              "total_toxic_bps_avoided": 2660.0,
+              "protection_efficiency": 1.468
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.4733,
+              "as_bps_saved_per_quote": 0.1559,
+              "as_avoided_pct": 0.4735,
+              "total_toxic_bps_avoided": 2145.05,
+              "protection_efficiency": 1.578
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.5268,
+              "as_bps_saved_per_quote": 0.1024,
+              "as_avoided_pct": 0.3302,
+              "total_toxic_bps_avoided": 1496.04,
+              "protection_efficiency": 1.651
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -0.5729,
+              "as_bps_saved_per_quote": 0.0563,
+              "as_avoided_pct": 0.1805,
+              "total_toxic_bps_avoided": 817.65,
+              "protection_efficiency": 1.805
+            }
+          ]
+        }
+      }
+    }
+  },
+  "cpi_2026-11-10": {
+    "label": "Binance CPI 10 Nov (9d)",
+    "theta_mm": 0.0235,
+    "policies": {
+      "frozen": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0335,
+          "pulled_frac": 0.9665,
+          "naive_sweep_rate": 0.2999,
+          "toxic_sweep_rate": 0.0705,
+          "naive_as_bps_per_quote": -0.4304,
+          "prot_as_bps_per_quote": -0.0798,
+          "as_bps_saved_per_quote": 0.3505,
+          "as_avoided_pct": 0.9938,
+          "protection_efficiency": 1.028,
+          "total_toxic_bps_avoided": 3079.34,
+          "saved_bps_per_sec_ci95": [
+            0.6121,
+            1.0364
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -0.4304,
+          "naive_total_as_bps": -3098.57,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.1278,
+              "as_bps_saved_per_quote": 0.3026,
+              "as_avoided_pct": 0.9109,
+              "total_toxic_bps_avoided": 2822.61,
+              "protection_efficiency": 1.301
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.1523,
+              "as_bps_saved_per_quote": 0.2781,
+              "as_avoided_pct": 0.8585,
+              "total_toxic_bps_avoided": 2660.09,
+              "protection_efficiency": 1.431
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.2044,
+              "as_bps_saved_per_quote": 0.2259,
+              "as_avoided_pct": 0.7625,
+              "total_toxic_bps_avoided": 2362.7,
+              "protection_efficiency": 1.525
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.2395,
+              "as_bps_saved_per_quote": 0.1909,
+              "as_avoided_pct": 0.6661,
+              "total_toxic_bps_avoided": 2063.93,
+              "protection_efficiency": 1.665
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.2737,
+              "as_bps_saved_per_quote": 0.1566,
+              "as_avoided_pct": 0.5548,
+              "total_toxic_bps_avoided": 1719.07,
+              "protection_efficiency": 1.849
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.3141,
+              "as_bps_saved_per_quote": 0.1162,
+              "as_avoided_pct": 0.416,
+              "total_toxic_bps_avoided": 1289.14,
+              "protection_efficiency": 2.08
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -0.3577,
+              "as_bps_saved_per_quote": 0.0727,
+              "as_avoided_pct": 0.252,
+              "total_toxic_bps_avoided": 780.69,
+              "protection_efficiency": 2.52
+            }
+          ]
+        }
+      },
+      "scheduled": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0,
+          "pulled_frac": 1.0,
+          "naive_sweep_rate": 0.2999,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -0.4304,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 0.4304,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.0,
+          "total_toxic_bps_avoided": 3098.57,
+          "saved_bps_per_sec_ci95": [
+            0.6171,
+            1.0397
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -0.4304,
+          "naive_total_as_bps": -3098.57,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.4815,
+              "as_bps_saved_per_quote": -0.0511,
+              "as_avoided_pct": 0.6643,
+              "total_toxic_bps_avoided": 2058.52,
+              "protection_efficiency": 0.949
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.439,
+              "as_bps_saved_per_quote": -0.0086,
+              "as_avoided_pct": 0.592,
+              "total_toxic_bps_avoided": 1834.25,
+              "protection_efficiency": 0.987
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.4113,
+              "as_bps_saved_per_quote": 0.0191,
+              "as_avoided_pct": 0.5222,
+              "total_toxic_bps_avoided": 1617.97,
+              "protection_efficiency": 1.044
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.394,
+              "as_bps_saved_per_quote": 0.0363,
+              "as_avoided_pct": 0.4506,
+              "total_toxic_bps_avoided": 1396.28,
+              "protection_efficiency": 1.127
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.387,
+              "as_bps_saved_per_quote": 0.0434,
+              "as_avoided_pct": 0.3706,
+              "total_toxic_bps_avoided": 1148.2,
+              "protection_efficiency": 1.235
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.3866,
+              "as_bps_saved_per_quote": 0.0438,
+              "as_avoided_pct": 0.2814,
+              "total_toxic_bps_avoided": 871.85,
+              "protection_efficiency": 1.407
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -0.4327,
+              "as_bps_saved_per_quote": -0.0023,
+              "as_avoided_pct": 0.0951,
+              "total_toxic_bps_avoided": 294.72,
+              "protection_efficiency": 0.951
+            }
+          ]
+        }
+      },
+      "triage_v4_binary": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0014,
+          "pulled_frac": 0.9986,
+          "naive_sweep_rate": 0.2999,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -0.4304,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 0.4304,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.001,
+          "total_toxic_bps_avoided": 3098.57,
+          "saved_bps_per_sec_ci95": [
+            0.6171,
+            1.0397
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -0.4304,
+          "naive_total_as_bps": -3098.57,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.127,
+              "as_bps_saved_per_quote": 0.3033,
+              "as_avoided_pct": 0.9115,
+              "total_toxic_bps_avoided": 2824.22,
+              "protection_efficiency": 1.302
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.1689,
+              "as_bps_saved_per_quote": 0.2615,
+              "as_avoided_pct": 0.843,
+              "total_toxic_bps_avoided": 2612.14,
+              "protection_efficiency": 1.405
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.2166,
+              "as_bps_saved_per_quote": 0.2138,
+              "as_avoided_pct": 0.7484,
+              "total_toxic_bps_avoided": 2318.92,
+              "protection_efficiency": 1.497
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.2496,
+              "as_bps_saved_per_quote": 0.1808,
+              "as_avoided_pct": 0.6521,
+              "total_toxic_bps_avoided": 2020.48,
+              "protection_efficiency": 1.63
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.284,
+              "as_bps_saved_per_quote": 0.1463,
+              "as_avoided_pct": 0.538,
+              "total_toxic_bps_avoided": 1667.17,
+              "protection_efficiency": 1.793
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.3348,
+              "as_bps_saved_per_quote": 0.0956,
+              "as_avoided_pct": 0.3777,
+              "total_toxic_bps_avoided": 1170.38,
+              "protection_efficiency": 1.889
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -0.3797,
+              "as_bps_saved_per_quote": 0.0507,
+              "as_avoided_pct": 0.206,
+              "total_toxic_bps_avoided": 638.27,
+              "protection_efficiency": 2.06
+            }
+          ]
+        }
+      },
+      "triage_v4_continuous": {
+        "causal": {
+          "n_seconds": 3600,
+          "gamma": 0.2,
+          "uptime": 0.0007,
+          "pulled_frac": 0.9993,
+          "naive_sweep_rate": 0.2999,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -0.4304,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 0.4304,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.001,
+          "total_toxic_bps_avoided": 3098.57,
+          "saved_bps_per_sec_ci95": [
+            0.6171,
+            1.0397
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -0.4304,
+          "naive_total_as_bps": -3098.57,
+          "gamma": 0.2,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.1168,
+              "as_bps_saved_per_quote": 0.3135,
+              "as_avoided_pct": 0.9186,
+              "total_toxic_bps_avoided": 2846.24,
+              "protection_efficiency": 1.312
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.1424,
+              "as_bps_saved_per_quote": 0.288,
+              "as_avoided_pct": 0.8677,
+              "total_toxic_bps_avoided": 2688.5,
+              "protection_efficiency": 1.446
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.1815,
+              "as_bps_saved_per_quote": 0.2489,
+              "as_avoided_pct": 0.7892,
+              "total_toxic_bps_avoided": 2445.26,
+              "protection_efficiency": 1.578
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.2079,
+              "as_bps_saved_per_quote": 0.2224,
+              "as_avoided_pct": 0.7101,
+              "total_toxic_bps_avoided": 2200.37,
+              "protection_efficiency": 1.775
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -0.2511,
+              "as_bps_saved_per_quote": 0.1792,
+              "as_avoided_pct": 0.5915,
+              "total_toxic_bps_avoided": 1832.85,
+              "protection_efficiency": 1.972
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -0.324,
+              "as_bps_saved_per_quote": 0.1064,
+              "as_avoided_pct": 0.3978,
+              "total_toxic_bps_avoided": 1232.56,
+              "protection_efficiency": 1.989
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -0.3719,
+              "as_bps_saved_per_quote": 0.0585,
+              "as_avoided_pct": 0.2223,
+              "total_toxic_bps_avoided": 688.89,
+              "protection_efficiency": 2.223
+            }
+          ]
+        }
+      }
+    }
+  },
+  "crash_2026-12-03": {
+    "label": "Binance Crash 3 Dec (32d, 700 bps)",
+    "theta_mm": 0.0235,
+    "policies": {
+      "frozen": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0011,
+          "pulled_frac": 0.9989,
+          "naive_sweep_rate": 0.4554,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -1.4004,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 1.4004,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.001,
+          "total_toxic_bps_avoided": 10082.62,
+          "saved_bps_per_sec_ci95": [
+            2.2744,
+            3.3622
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -1.4004,
+          "naive_total_as_bps": -10082.62,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.8625,
+              "as_bps_saved_per_quote": 0.5379,
+              "as_avoided_pct": 0.8152,
+              "total_toxic_bps_avoided": 8219.64,
+              "protection_efficiency": 1.165
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.9928,
+              "as_bps_saved_per_quote": 0.4076,
+              "as_avoided_pct": 0.7164,
+              "total_toxic_bps_avoided": 7223.49,
+              "protection_efficiency": 1.194
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -1.0675,
+              "as_bps_saved_per_quote": 0.3329,
+              "as_avoided_pct": 0.6189,
+              "total_toxic_bps_avoided": 6239.79,
+              "protection_efficiency": 1.238
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -1.1218,
+              "as_bps_saved_per_quote": 0.2786,
+              "as_avoided_pct": 0.5194,
+              "total_toxic_bps_avoided": 5236.53,
+              "protection_efficiency": 1.298
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -1.1925,
+              "as_bps_saved_per_quote": 0.2078,
+              "as_avoided_pct": 0.4039,
+              "total_toxic_bps_avoided": 4072.18,
+              "protection_efficiency": 1.346
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -1.2723,
+              "as_bps_saved_per_quote": 0.128,
+              "as_avoided_pct": 0.2731,
+              "total_toxic_bps_avoided": 2754.01,
+              "protection_efficiency": 1.366
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -1.3219,
+              "as_bps_saved_per_quote": 0.0785,
+              "as_avoided_pct": 0.1504,
+              "total_toxic_bps_avoided": 1516.68,
+              "protection_efficiency": 1.504
+            }
+          ]
+        }
+      },
+      "scheduled": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0,
+          "pulled_frac": 1.0,
+          "naive_sweep_rate": 0.4554,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -1.4004,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 1.4004,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.0,
+          "total_toxic_bps_avoided": 10082.62,
+          "saved_bps_per_sec_ci95": [
+            2.2744,
+            3.3622
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -1.4004,
+          "naive_total_as_bps": -10082.62,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.817,
+              "as_bps_saved_per_quote": 0.5834,
+              "as_avoided_pct": 0.825,
+              "total_toxic_bps_avoided": 8317.96,
+              "protection_efficiency": 1.179
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.9302,
+              "as_bps_saved_per_quote": 0.4701,
+              "as_avoided_pct": 0.7343,
+              "total_toxic_bps_avoided": 7403.59,
+              "protection_efficiency": 1.224
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -1.0711,
+              "as_bps_saved_per_quote": 0.3293,
+              "as_avoided_pct": 0.6176,
+              "total_toxic_bps_avoided": 6226.79,
+              "protection_efficiency": 1.235
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -1.1602,
+              "as_bps_saved_per_quote": 0.2402,
+              "as_avoided_pct": 0.5029,
+              "total_toxic_bps_avoided": 5070.52,
+              "protection_efficiency": 1.257
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -1.2153,
+              "as_bps_saved_per_quote": 0.1851,
+              "as_avoided_pct": 0.3925,
+              "total_toxic_bps_avoided": 3957.64,
+              "protection_efficiency": 1.308
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -1.2989,
+              "as_bps_saved_per_quote": 0.1015,
+              "as_avoided_pct": 0.258,
+              "total_toxic_bps_avoided": 2600.95,
+              "protection_efficiency": 1.29
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -1.3466,
+              "as_bps_saved_per_quote": 0.0538,
+              "as_avoided_pct": 0.1346,
+              "total_toxic_bps_avoided": 1356.86,
+              "protection_efficiency": 1.346
+            }
+          ]
+        }
+      },
+      "triage_v4_binary": {
+        "causal": {
+          "n_seconds": 3600,
+          "uptime": 0.0,
+          "pulled_frac": 1.0,
+          "naive_sweep_rate": 0.4554,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -1.4004,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 1.4004,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.0,
+          "total_toxic_bps_avoided": 10082.62,
+          "saved_bps_per_sec_ci95": [
+            2.2744,
+            3.3622
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -1.4004,
+          "naive_total_as_bps": -10082.62,
+          "gamma": 0.0,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.6885,
+              "as_bps_saved_per_quote": 0.7119,
+              "as_avoided_pct": 0.8525,
+              "total_toxic_bps_avoided": 8595.51,
+              "protection_efficiency": 1.218
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.8355,
+              "as_bps_saved_per_quote": 0.5649,
+              "as_avoided_pct": 0.7614,
+              "total_toxic_bps_avoided": 7676.48,
+              "protection_efficiency": 1.269
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.9664,
+              "as_bps_saved_per_quote": 0.4339,
+              "as_avoided_pct": 0.6549,
+              "total_toxic_bps_avoided": 6603.49,
+              "protection_efficiency": 1.31
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -1.0754,
+              "as_bps_saved_per_quote": 0.3249,
+              "as_avoided_pct": 0.5392,
+              "total_toxic_bps_avoided": 5436.77,
+              "protection_efficiency": 1.348
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -1.1602,
+              "as_bps_saved_per_quote": 0.2401,
+              "as_avoided_pct": 0.42,
+              "total_toxic_bps_avoided": 4235.08,
+              "protection_efficiency": 1.4
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -1.2541,
+              "as_bps_saved_per_quote": 0.1462,
+              "as_avoided_pct": 0.2835,
+              "total_toxic_bps_avoided": 2858.87,
+              "protection_efficiency": 1.418
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -1.3735,
+              "as_bps_saved_per_quote": 0.0269,
+              "as_avoided_pct": 0.1173,
+              "total_toxic_bps_avoided": 1182.44,
+              "protection_efficiency": 1.173
+            }
+          ]
+        }
+      },
+      "triage_v4_continuous": {
+        "causal": {
+          "n_seconds": 3600,
+          "gamma": 0.2,
+          "uptime": 0.0,
+          "pulled_frac": 1.0,
+          "naive_sweep_rate": 0.4554,
+          "toxic_sweep_rate": 0.0,
+          "naive_as_bps_per_quote": -1.4004,
+          "prot_as_bps_per_quote": 0.0,
+          "as_bps_saved_per_quote": 1.4004,
+          "as_avoided_pct": 1.0,
+          "protection_efficiency": 1.0,
+          "total_toxic_bps_avoided": 10082.62,
+          "saved_bps_per_sec_ci95": [
+            2.2744,
+            3.3622
+          ]
+        },
+        "pareto": {
+          "n_side_seconds": 7200,
+          "naive_as_bps_per_quote": -1.4004,
+          "naive_total_as_bps": -10082.62,
+          "gamma": 0.2,
+          "points": [
+            {
+              "uptime": 0.3,
+              "target_uptime": 0.3,
+              "prot_as_bps_per_quote": -0.6798,
+              "as_bps_saved_per_quote": 0.7205,
+              "as_avoided_pct": 0.8544,
+              "total_toxic_bps_avoided": 8614.17,
+              "protection_efficiency": 1.221
+            },
+            {
+              "uptime": 0.4,
+              "target_uptime": 0.4,
+              "prot_as_bps_per_quote": -0.7648,
+              "as_bps_saved_per_quote": 0.6356,
+              "as_avoided_pct": 0.7815,
+              "total_toxic_bps_avoided": 7880.0,
+              "protection_efficiency": 1.303
+            },
+            {
+              "uptime": 0.5,
+              "target_uptime": 0.5,
+              "prot_as_bps_per_quote": -0.8355,
+              "as_bps_saved_per_quote": 0.5649,
+              "as_avoided_pct": 0.7017,
+              "total_toxic_bps_avoided": 7074.94,
+              "protection_efficiency": 1.403
+            },
+            {
+              "uptime": 0.6,
+              "target_uptime": 0.6,
+              "prot_as_bps_per_quote": -0.912,
+              "as_bps_saved_per_quote": 0.4884,
+              "as_avoided_pct": 0.6093,
+              "total_toxic_bps_avoided": 6142.94,
+              "protection_efficiency": 1.523
+            },
+            {
+              "uptime": 0.7,
+              "target_uptime": 0.7,
+              "prot_as_bps_per_quote": -1.0009,
+              "as_bps_saved_per_quote": 0.3995,
+              "as_avoided_pct": 0.4997,
+              "total_toxic_bps_avoided": 5038.17,
+              "protection_efficiency": 1.666
+            },
+            {
+              "uptime": 0.8,
+              "target_uptime": 0.8,
+              "prot_as_bps_per_quote": -1.0874,
+              "as_bps_saved_per_quote": 0.313,
+              "as_avoided_pct": 0.3788,
+              "total_toxic_bps_avoided": 3819.41,
+              "protection_efficiency": 1.894
+            },
+            {
+              "uptime": 0.9,
+              "target_uptime": 0.9,
+              "prot_as_bps_per_quote": -1.222,
+              "as_bps_saved_per_quote": 0.1783,
+              "as_avoided_pct": 0.2146,
+              "total_toxic_bps_avoided": 2163.85,
+              "protection_efficiency": 2.146
+            }
+          ]
+        }
+      }
+    }
+  }
+}

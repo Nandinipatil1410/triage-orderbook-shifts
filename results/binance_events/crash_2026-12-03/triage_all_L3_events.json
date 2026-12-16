@@ -1,0 +1,136 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Binance crash day 1, first hour with range >= 5%, t0 = 2026-12-03 09:00:00 UTC; reference = never-updated model",
+ "events": [
+  {
+   "second": 4200,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 4200,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 3,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 4205,
+   "kind": "shadow_start",
+   "version": "v0.0",
+   "level": 3
+  },
+  {
+   "second": 4325,
+   "kind": "reject",
+   "version": "v0.0",
+   "level": 3,
+   "ll_champion": 1.0034957840740986,
+   "ll_candidate": 1.0314886677732324,
+   "max_recall_drop": 0.11384615384615382
+  },
+  {
+   "second": 6120,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 6120,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 3,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 6125,
+   "kind": "shadow_start",
+   "version": "v0.0",
+   "level": 3
+  },
+  {
+   "second": 6180,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 6240,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 6245,
+   "kind": "reject",
+   "version": "v0.0",
+   "level": 3,
+   "ll_champion": 1.0859174188352119,
+   "ll_candidate": 1.0704604134949356,
+   "max_recall_drop": 0.13905325443786976
+  },
+  {
+   "second": 6300,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 6300,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 3,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 6305,
+   "kind": "shadow_start",
+   "version": "v0.0",
+   "level": 3
+  },
+  {
+   "second": 6425,
+   "kind": "reject",
+   "version": "v0.0",
+   "level": 3,
+   "ll_champion": 1.0999971017422525,
+   "ll_candidate": 1.0775196158173628,
+   "max_recall_drop": 0.21005917159763315
+  },
+  {
+   "second": 7020,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 7020,
+   "kind": "fix_started",
+   "version": "v0.0",
+   "level": 3,
+   "input_alarm": true,
+   "model_wrong": false
+  },
+  {
+   "second": 7025,
+   "kind": "shadow_start",
+   "version": "v0.0",
+   "level": 3
+  },
+  {
+   "second": 7145,
+   "kind": "reject",
+   "version": "v0.0",
+   "level": 3,
+   "ll_champion": 1.132164230987785,
+   "ll_candidate": 1.0628619972781284,
+   "max_recall_drop": 0.07485029940119764
+  }
+ ],
+ "tau": 0.028729125396426435
+}

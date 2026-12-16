@@ -1,0 +1,26 @@
+{
+ "event": "crash_2026-12-03",
+ "description": "crash day 1, first hour with range >= 5%",
+ "t0_utc": "2026-12-03 09:00:00",
+ "champion": "results\\models\\lgbm_2026-11-01.txt",
+ "champion_age_days": 32,
+ "frozen_ll": {
+  "pre40": 1.0565061369620037,
+  "post10": 1.1144587807060373,
+  "post60": 1.1163077710759755
+ },
+ "class_freq_ll": {
+  "pre40": 1.9218346375956832,
+  "post10": 2.197933546974669,
+  "post60": 2.13757954318484
+ },
+ "price": {
+  "at_t0": 55877.95,
+  "min_post60": 52066.05,
+  "max_post60": 55977.15,
+  "end": 53007.05
+ },
+ "tau_surprise": 0.028729125396426435,
+ "tau_raw": 0.19626527494574758,
+ "ks_calib_windows": 844
+}

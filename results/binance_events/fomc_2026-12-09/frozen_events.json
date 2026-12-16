@@ -1,0 +1,62 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Binance FOMC decision, t0 = 2026-12-09 19:00:00 UTC; reference = never-updated model",
+ "events": [
+  {
+   "second": 3480,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 3900,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 6
+  },
+  {
+   "second": 3960,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 4020,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 4080,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 4140,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  },
+  {
+   "second": 4200,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 3
+  },
+  {
+   "second": 6060,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 5
+  },
+  {
+   "second": 6120,
+   "kind": "input_alarm",
+   "version": "v0.0",
+   "n_features": 4
+  }
+ ],
+ "tau": 0.028729125396426435
+}

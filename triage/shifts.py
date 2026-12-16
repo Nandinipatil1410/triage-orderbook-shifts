@@ -16,14 +16,17 @@ post-shift data (another part of the data with the same shift applied), never on
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import lightgbm as lgb
 import numpy as np
-import pandas as pd
 
 from triage.data import load_features, time_split, xy
 from triage.features import FEATURES
 from triage.models import PriorModel, make_model
+
+if TYPE_CHECKING:  # type hints only: the live demo must start without pandas
+    import pandas as pd
 
 WARM_S, PRE_S, POST_S = 1200, 2400, 3600
 
@@ -109,18 +112,73 @@ def build(kind: str, day_a: str, cfg: dict, day_b: str | None = None) -> Episode
 
 def calibrate(day: str, booster: lgb.Booster, cfg: dict, source: str = "tardis"):
     """KS thresholds from the champion's training block, tau from its validation block."""
+    tr, va, _ = _blocks(day, cfg, source)
+    return calibrate_arrays(*xy(tr), *xy(va), booster, cfg)
+
+
+def calibrate_arrays(Xtr, ytr, Xv, yv, booster: lgb.Booster, cfg: dict):
+    """Core of `calibrate` on plain arrays (shared with the live demo)."""
     from triage.checks import KSMonitor, SurpriseMonitor
     from triage.models import row_entropy, row_log_loss
     a = cfg["adapt"]
-    tr, va, _ = _blocks(day, cfg, source)
     ks = KSMonitor(len(FEATURES), a["ks"]["ref_s"], a["ks"]["recent_s"], a["ks"]["min_features"],
                    a["ks"]["consecutive"], a["ks"]["quantile"])
-    thr = ks.calibrate(tr[FEATURES].to_numpy()[::10])
-    Xv, yv = xy(va)
+    thr = ks.calibrate(Xtr[::10])
     Pv = booster.predict(Xv)
     ll = row_log_loss(yv, Pv)
     w, eff = a["surprise"]["window_s"] * 10, a["surprise"]["effect"]
     tau_s = SurpriseMonitor.calibrate_baseline(ll - row_entropy(Pv), w) + eff
     tau_raw = SurpriseMonitor.calibrate_baseline(ll, w) + eff
-    prior = np.bincount(xy(tr)[1], minlength=3) / len(tr)
+    prior = np.bincount(ytr, minlength=3) / len(ytr)
     return thr, tau_s, tau_raw, prior, ks.calib_windows
+
+
+def calibrate_prior_tau(day: str, booster: lgb.Booster, cfg: dict, source: str = "tardis") -> float:
+    """Calibrate PriorMonitor TV threshold on the champion's validation block."""
+    from triage.checks import PriorMonitor
+    _, va, _ = _blocks(day, cfg, source)
+    Xv, yv = xy(va)
+    Pv = booster.predict(Xv)
+    w = cfg["adapt"]["surprise"]["window_s"] * 10
+    return PriorMonitor.calibrate_threshold(Pv, yv, window_rows=w)
+
+
+def calibrate_v4(day: str, booster: lgb.Booster, cfg: dict, source: str = "tardis",
+                 min_families: int = 2) -> dict:
+    """Calibrate v4 monitors strictly on the champion's train/validation blocks (zero test leakage):
+      * tau_down: downward surprise threshold (baseline - effect) for lower-entropy 'flat' shifts
+      * val_skill: median validation rolling skill H(pi_w) - NLL_w for SkillMonitor
+      * ks_ref: ChampionRefKSMonitor reference (from train) and family thresholds (from val)
+    """
+    tr, va, _ = _blocks(day, cfg, source)
+    return calibrate_v4_arrays(xy(tr)[0], *xy(va), booster, cfg, min_families)
+
+
+def calibrate_v4_arrays(Xtr, Xv, yv, booster: lgb.Booster, cfg: dict, min_families: int = 2) -> dict:
+    """Core of `calibrate_v4` on plain arrays (shared with the live demo)."""
+    from triage.checks import ChampionRefKSMonitor, SkillMonitor, SurpriseMonitor
+    from triage.models import row_entropy, row_log_loss
+    a = cfg["adapt"]
+    tr_sec, va_sec = Xtr[::10], Xv[::10]
+    ks_ref = ChampionRefKSMonitor(
+        len(FEATURES), recent_s=a["ks"]["recent_s"], min_families=min_families,
+        consecutive=a["ks"]["consecutive"], quantile=0.95,
+    )
+    ks_ref.calibrate(tr_sec, va_sec)
+    Pv = booster.predict(Xv)
+    ll = row_log_loss(yv, Pv)
+    w, eff = a["surprise"]["window_s"] * 10, a["surprise"]["effect"]
+    base_s = SurpriseMonitor.calibrate_baseline(ll - row_entropy(Pv), w)
+    val_skill = SkillMonitor.calibrate_val_skill(Pv, yv, w)
+    return {
+        "tau_down": float(min(base_s - eff, -eff)),
+        "val_skill": float(val_skill),
+        "ks_ref": {
+            "ref_sorted": ks_ref.ref_sorted,
+            "feat_scales": ks_ref.feat_scales,
+            "thresholds": ks_ref.thresholds,
+            "family_thresholds": ks_ref.family_thresholds,
+            "calib_windows": ks_ref.calib_windows,
+            "min_families": min_families,
+        },
+    }

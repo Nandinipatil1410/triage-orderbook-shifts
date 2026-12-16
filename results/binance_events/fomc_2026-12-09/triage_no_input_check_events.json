@@ -1,0 +1,7 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Binance FOMC decision, t0 = 2026-12-09 19:00:00 UTC; reference = never-updated model",
+ "events": [],
+ "tau": 0.028729125396426435
+}

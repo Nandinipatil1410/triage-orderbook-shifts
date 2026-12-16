@@ -1,0 +1,7 @@
+{
+ "t0_s": 3600,
+ "warm_s": 1200,
+ "note": "Binance crash day 2, first hour with range >= 5%, t0 = 2026-12-04 22:00:00 UTC; reference = never-updated model",
+ "events": [],
+ "tau": 0.028729125396426435
+}

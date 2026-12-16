@@ -64,22 +64,23 @@
   "grid_breaks": 0
  },
  "fomc_2026-12-09": {
-  "snapshots": 3,
+  "snapshots": 4,
   "syncs": 1,
-  "updates": 410907,
+  "updates": 547272,
   "sequence_breaks": 0,
-  "snapshot_check_match": 2,
-  "na_placeholders_dropped": 208,
-  "trades": 2299749,
+  "snapshot_check_match": 3,
+  "na_placeholders_dropped": 277,
+  "trades": 2769280,
   "trade_ids_missing": 0,
   "hours_utc": [
+   "2026-12-09T17",
    "2026-12-09T18",
    "2026-12-09T19",
    "2026-12-09T20"
   ],
-  "grid_rows": 108001,
-  "grid_hours": 3.0,
-  "first_ts": 1796839199900,
+  "grid_rows": 144000,
+  "grid_hours": 4.0,
+  "first_ts": 1796835600000,
   "last_ts": 1796849999900,
   "grid_breaks": 0
  },
@@ -224,6 +225,27 @@
   "grid_hours": 7.0,
   "first_ts": 1796414399900,
   "last_ts": 1796439599900,
+  "grid_breaks": 0
+ },
+ "move_2026-11-21": {
+  "snapshots": 4,
+  "syncs": 1,
+  "updates": 547100,
+  "sequence_breaks": 0,
+  "snapshot_check_match": 3,
+  "na_placeholders_dropped": 266,
+  "trades": 3104699,
+  "trade_ids_missing": 0,
+  "hours_utc": [
+   "2026-11-21T04",
+   "2026-11-21T05",
+   "2026-11-21T06",
+   "2026-11-21T07"
+  ],
+  "grid_rows": 144001,
+  "grid_hours": 4.0,
+  "first_ts": 1795233599900,
+  "last_ts": 1795247999900,
   "grid_breaks": 0
  }
 }

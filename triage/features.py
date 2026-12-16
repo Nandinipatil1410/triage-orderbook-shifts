@@ -12,10 +12,14 @@ Label (target): mid-price direction 1 s ahead.
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
-import pandas as pd
 
 from triage.grid import LEVELS, segments
+
+if TYPE_CHECKING:  # type hints only: the live demo must start without pandas
+    import pandas as pd
 
 FEATURES = [
     "spread_bps", "qi1", "depth_imb5", "depth_imb10", "log_depth_bid10", "log_depth_ask10",
@@ -49,6 +53,7 @@ def lag(x: np.ndarray, n: int, pos: np.ndarray) -> np.ndarray:
 
 
 def compute_features(g: pd.DataFrame) -> pd.DataFrame:
+    import pandas as pd
     ts = g["ts"].to_numpy(np.int64)
     seg = segments(ts)
     pos = _pos_in_segment(seg)

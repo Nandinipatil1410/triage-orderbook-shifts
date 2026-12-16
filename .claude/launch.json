@@ -6,6 +6,12 @@
       "runtimeExecutable": ".venv/Scripts/python.exe",
       "runtimeArgs": ["-m", "http.server", "8765", "--directory", "results/dashboard"],
       "port": 8765
+    },
+    {
+      "name": "live-dashboard",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "triage", "dashboard", "--no-browser"],
+      "port": 8787
     }
   ]
 }

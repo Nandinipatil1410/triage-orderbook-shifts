@@ -16,10 +16,6 @@ import time
 
 import lightgbm as lgb
 import numpy as np
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score, recall_score
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
 
 EPS = 1e-12
 CLASS_NAMES = ("down", "flat", "up")
@@ -40,6 +36,9 @@ class LogisticModel:
     kind = "logistic"
 
     def __init__(self, C: float = 1.0, seed: int = 42):
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.pipeline import make_pipeline
+        from sklearn.preprocessing import StandardScaler
         self.pipe = make_pipeline(StandardScaler(),
                                   LogisticRegression(C=C, max_iter=300, random_state=seed))
 
@@ -103,6 +102,7 @@ def decide(P, train_prior) -> np.ndarray:
 
 
 def metrics(y, P, train_prior) -> dict:
+    from sklearn.metrics import f1_score, recall_score
     y = y.astype(int)
     yhat = decide(P, train_prior)
     rec = recall_score(y, yhat, labels=[0, 1, 2], average=None, zero_division=0)

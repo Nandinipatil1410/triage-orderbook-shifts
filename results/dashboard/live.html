@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIAGE</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#0B1020; --card:#131C30; --line:#26334C; --text:#F8FAFC; --muted:#B4BDCC; --faint:#8A96AB;
+  --calm:#5685FF; --stressed:#F5B547; --adapted:#35D0E8; --defensive:#F2706B;
+  --good:#35D0E8; --warn:#F5B547; --bad:#F2706B; --test:#5685FF;
+}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark}
+body{background:var(--bg);color:var(--text);font:16px/1.4 "Segoe UI",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--adapted);outline-offset:2px}
+[hidden]{display:none!important}
+h1{font:600 24px/1 Bahnschrift,"Segoe UI",sans-serif;letter-spacing:.06em}
+h2{font-size:15px;font-weight:600;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:16px 28px}
+.seg{display:inline-flex;background:var(--card);border-radius:10px;padding:4px}
+.seg button{border:0;background:none;border-radius:7px;padding:8px 26px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.state{justify-self:end;display:flex;align-items:center;gap:10px;color:var(--muted);text-align:right}
+.state b{color:var(--text);font-weight:600;min-width:74px}
+.state b:empty{display:none}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--faint);flex:none}
+.dot.on{background:var(--good)} .dot.wait{background:var(--warn)} .dot.off{background:var(--bad)}
+
+#bar{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 28px 12px;flex-wrap:wrap}
+#bar select,#play{height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+#bar option{background:var(--card)}
+#play{min-width:150px;border:0;background:var(--adapted);color:var(--bg);font-weight:700}
+#play:disabled{background:var(--card);color:var(--muted);cursor:default;font-weight:600}
+#bar .seg button{padding:6px 14px}
+
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;padding:4px 28px 0;min-height:0}
+.charts{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.head b{font:600 24px/1.1 Bahnschrift,"Segoe UI",sans-serif}
+.plot{position:relative;flex:1;min-height:130px}
+.plot.tall{flex:1.5;min-height:180px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--faint);text-align:center;padding:16px}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-bottom:4px}
+.legend div{display:grid;grid-template-columns:12px auto 1fr;gap:0 8px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px}
+.legend span{font-weight:600}
+.legend small{grid-column:2/4;color:var(--faint);font-size:13px}
+
+aside{display:flex;flex-direction:column;gap:12px;min-height:0}
+.card{background:var(--card);border-radius:12px;padding:14px 18px}
+.row{display:grid;grid-template-columns:44px 1fr 48px;align-items:center;gap:10px;margin-top:7px}
+.track{height:16px;border-radius:4px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--faint);border-radius:4px}
+.row.top .track i{background:var(--text)} .row.top{font-weight:700}
+.row span:last-child{text-align:right}
+#trust{margin-top:12px;border-radius:8px;padding:8px 12px;font-weight:600;border:1px solid var(--good);color:var(--good)}
+#trust.low{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+#err{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+#err div{display:flex;align-items:baseline;gap:8px} #err b{font:600 24px/1.2 Bahnschrift,"Segoe UI",sans-serif}
+#err small{color:var(--faint);font-size:13px}
+#warm .track{height:10px;margin:12px 0}
+#warm p{color:var(--muted)} #warm b{font-size:20px;display:block;margin-bottom:2px}
+.log{flex:1;min-height:180px;display:flex;flex-direction:column;padding-right:8px}
+#log{list-style:none;padding:0 8px 0 0;margin-top:8px;overflow:auto;flex:1 1 0;min-height:0}
+#log li{display:grid;grid-template-columns:62px 1fr;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}
+#log li:first-child{border-top:0}
+#log time{color:var(--faint)} #log b{font-weight:600}
+#log p{grid-column:2;color:var(--muted);font-size:14px;line-height:1.35}
+.good{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)} .test{color:#86A8FF} .shield{color:var(--text)} .quiet{color:var(--muted)}
+
+#tip{position:absolute;pointer-events:none;background:#050912;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;white-space:nowrap;z-index:3}
+#tip div{display:flex;justify-content:space-between;gap:16px}
+footer{padding:10px 28px 14px;color:var(--faint);font-size:13px;min-height:40px}
+
+@media (min-width:901px){body{height:100vh;min-height:640px}}
+@media (max-width:900px){
+  header{grid-template-columns:1fr auto;padding:14px 16px} .state{grid-column:1/3;justify-self:start;text-align:left}
+  main{grid-template-columns:minmax(0,1fr);padding:0 16px} .plot{min-height:180px} .plot.tall{min-height:220px}
+  .legend{grid-template-columns:repeat(2,1fr)} #bar{justify-content:flex-start;padding:0 16px 12px} footer{padding:10px 16px}
+  #log{max-height:340px;flex:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>TRIAGE</h1>
+  <div class="seg" role="group" aria-label="Mode">
+    <button id="toLive" aria-pressed="true">Live</button>
+    <button id="toReplay" aria-pressed="false">Replay</button>
+  </div>
+  <div class="state"><i class="dot" id="dot"></i><span id="state" role="status">Starting</span><b id="clock" class="num"></b></div>
+</header>
+
+<div id="bar" hidden>
+  <select id="story" aria-label="Event">
+    <option value="fomc">Fed decision, 9 December</option>
+    <option value="cpi-nov">US inflation report, 10 November</option>
+    <option value="cpi">US inflation report, 10 December</option>
+  </select>
+  <button id="play" disabled>Preparing</button>
+  <div class="seg" role="group" aria-label="Speed" id="speeds">
+    <button data-speed="10" aria-pressed="false">10x</button>
+    <button data-speed="20" aria-pressed="true">20x</button>
+    <button data-speed="40" aria-pressed="false">40x</button>
+  </div>
+</div>
+
+<main>
+  <section class="charts" id="charts">
+    <div class="head"><h2>Bitcoin price</h2><b id="price" class="num"></b></div>
+    <div class="plot"><canvas id="cPrice" role="img" aria-label="Bitcoin price"></canvas></div>
+    <div class="head"><h2>How much TRIAGE trusts each forecaster</h2></div>
+    <div class="plot tall"><canvas id="cTrust" role="img" aria-label="Weight of each forecaster over time"></canvas><div class="empty" id="empty"></div></div>
+    <div class="legend num" id="legend"></div>
+    <div id="tip" hidden></div>
+  </section>
+
+  <aside>
+    <section class="card" id="warm" hidden>
+      <b id="warmTitle"></b><p id="warmText"></p>
+      <div class="track" id="warmTrack"><i id="warmBar" style="background:var(--adapted)"></i></div>
+    </section>
+    <section class="card" id="now">
+      <h2>Price one second from now</h2>
+      <div class="row num" data-k="2"><span>Up</span><div class="track"><i></i></div><span></span></div>
+      <div class="row num" data-k="1"><span>Flat</span><div class="track"><i></i></div><span></span></div>
+      <div class="row num" data-k="0"><span>Down</span><div class="track"><i></i></div><span></span></div>
+      <div id="trust">Trusted</div>
+    </section>
+    <section class="card" id="errCard">
+      <h2 id="errHead">Forecast error, last 5 minutes (lower is better)</h2>
+      <div id="err" class="num"><div><b id="eT"></b><small>TRIAGE</small></div><div><b id="eF"></b><small>never updated</small></div></div>
+    </section>
+    <section class="card log"><h2>Decisions</h2><ol id="log" class="num"></ol></section>
+  </aside>
+</main>
+<footer id="foot"></footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const HEADS = [["Calm", "--calm", "the original model"], ["Stressed", "--stressed", "knows volatile days"],
+               ["Adapted", "--adapted", "gets the repairs"], ["Defensive", "--defensive", "repeats the recent mix"]];
+const css = getComputedStyle(document.documentElement), color = v => css.getPropertyValue(v).trim();
+const WINDOW = 600e3;                     // live shows the last ten minutes
+const blank = () => ({scene: null, status: {state: "starting"}, done: null, ticks: [], events: []});
+const S = {live: blank(), replay: blank()};
+let mode = location.hash === "#replay" ? "replay" : "live", speed = 20, online = false, hover = null, dirty = true;
+
+// ---------------------------------------------------------------- messages from the engine
+function take(m) {
+  if (m.type === "snapshot") { S.live = m.live; S.replay = m.replay; sync(); }
+  else {
+    const c = S[m.ch];
+    if (m.type === "reset") S[m.ch] = blank();
+    else if (m.type === "tick") { c.ticks.push(m); if (c.ticks.length > 1200) c.ticks.splice(0, 200); }
+    else if (m.type === "event") { c.events.push(m); if (c.events.length > 60) c.events.shift(); }
+    else if (m.type === "status") c.status = m;
+    else if (m.type === "scene") { c.scene = m; sync(); }
+    else if (m.type === "done") c.done = m;
+  }
+  dirty = true;
+}
+function sync() {                         // the controls show what the engine is really playing
+  const sc = S.replay.scene; if (!sc) return;
+  for (const o of $("story").options) if (o.text === sc.title) $("story").value = o.value;
+}
+function connect() {
+  const es = new EventSource("/stream");
+  es.onopen = () => { online = true; dirty = true; };
+  es.onmessage = e => take(JSON.parse(e.data));
+  es.onerror = () => { online = false; dirty = true; };
+}
+const send = d => fetch("/replay", {method: "POST", body: JSON.stringify(d)}).catch(() => {});
+
+// ---------------------------------------------------------------- controls
+function setMode(m) {
+  if (m === mode) return;
+  if (m === "live" && S.replay.status.state === "playing") send({action: "pause"});   // nothing plays unseen
+  mode = m; hover = null; history.replaceState(null, "", "#" + m); dirty = true;
+}
+const load = () => send({action: "load", name: $("story").value, speed});
+function playPause() {
+  const r = S.replay, st = r.status.state;
+  if (r.done) load().then(() => send({action: "play"}));        // already prepared, so it starts at once
+  else if (st === "failed") load();
+  else if (st === "playing") send({action: "pause"});
+  else if (st === "ready" || st === "paused") send({action: "play"});
+}
+$("toLive").onclick = () => setMode("live");
+$("toReplay").onclick = () => setMode("replay");
+$("play").onclick = playPause;
+$("story").onchange = load;
+$("speeds").onclick = e => { const v = +e.target.dataset.speed; if (v) { speed = v; send({action: "speed", speed}); dirty = true; } };
+addEventListener("keydown", e => {
+  if (e.code === "Space" && mode === "replay" && !e.target.closest("button,select")) { e.preventDefault(); playPause(); }
+});
+
+// ---------------------------------------------------------------- words
+const two = n => String(n).padStart(2, "0");
+function when(ts) {
+  const sc = S[mode].scene;
+  if (mode === "replay" && sc) { const d = Math.round((ts - sc.t0) / 1000), a = Math.abs(d); return (d < 0 ? "-" : "+") + Math.floor(a / 60) + ":" + two(a % 60); }
+  const t = new Date(ts); return two(t.getHours()) + ":" + two(t.getMinutes()) + ":" + two(t.getSeconds());
+}
+const money = v => v.toLocaleString("en-US", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+function set(id, text) { const e = $(id); if (e.textContent !== text) e.textContent = text; }
+
+function words(c) {
+  const st = c.status.state, rep = mode === "replay";
+  $("toLive").setAttribute("aria-pressed", !rep); $("toReplay").setAttribute("aria-pressed", rep);
+  $("bar").hidden = !rep;
+  const say = {starting: ["Starting", "wait"], connecting: ["Connecting to Binance", "wait"], warming: ["Live from Binance, warming up", "wait"],
+    live: ["Live from Binance", "on"], offline: ["No connection to Binance", "off"], failed: ["Stopped", "off"],
+    preparing: ["Preparing the replay", "wait"], ready: ["Ready to play", "on"], playing: ["Replay", "on"], paused: ["Paused", "wait"]};
+  const last = c.ticks[c.ticks.length - 1];
+  let key = st;
+  if (!rep && st === "warming" && last && last.p) key = "live";
+  let [text, dot] = say[key] || say.starting;
+  if (rep && c.done) [text, dot] = ["Replay finished", "on"];
+  if (!online) [text, dot] = ["The dashboard is not running", "off"];
+  set("state", text); $("dot").className = "dot " + dot;
+  set("clock", last ? when(last.ts) : "");
+
+  // replay button
+  const b = $("play"), label = c.done ? "Play again" : {playing: "Pause", paused: "Play", ready: "Play", failed: "Try again"}[st];
+  if (rep) { set("play", label || (st === "preparing" ? "Preparing " + (c.status.pct || 0) + "%" : "Preparing")); b.disabled = !label; }
+  for (const x of $("speeds").children) x.setAttribute("aria-pressed", +x.dataset.speed === speed);
+
+  // the one thing to know when there is no forecast yet
+  const has = last && last.p, w = $("warm");
+  let t = "", p = "", pct = null;
+  if (!online) { t = "The dashboard is not running"; p = "Start it in the project folder with: python -m triage dashboard"; }
+  else if (!rep && st === "offline") { t = "No connection to Binance"; p = "Trying again every few seconds. Replay works without internet."; }
+  else if (st === "failed") { t = "The engine stopped"; p = c.status.detail || ""; }
+  else if (!rep && !has) {
+    const d = c.status.done || 0, of = c.status.of || 300;
+    t = st === "warming" ? "Warming up, " + Math.floor((of - d) / 60) + ":" + two((of - d) % 60) + " left" : "Connecting to Binance";
+    p = "The forecast needs five minutes of order book history."; pct = 100 * d / of;
+  }
+  w.hidden = !t; set("warmTitle", t); set("warmText", p);
+  $("warmTrack").hidden = pct === null; $("warmBar").style.width = (pct || 0) + "%";
+  $("now").hidden = !has; $("errCard").hidden = !has || !(c.done || last.err);
+  set("empty", has || c.ticks.some(k => k.w) ? "" : rep ? (st === "ready" ? "Press Play" : "") : "Starts after the warm-up");
+
+  set("price", last ? "$" + money(last.mid) : "");
+  if (has) {
+    const top = last.p.indexOf(Math.max(...last.p));
+    for (const r of document.querySelectorAll(".row")) {
+      const k = +r.dataset.k, v = Math.round(last.p[k] * 100);
+      r.classList.toggle("top", k === top); r.querySelector("i").style.width = v + "%"; r.lastElementChild.textContent = v + "%";
+    }
+    $("trust").className = last.low ? "low" : "";
+    set("trust", last.low ? "Low trust, do not lean on this forecast" : "Trusted");
+    const e = c.done && c.done.triage != null ? [c.done.frozen, c.done.triage] : last.err;
+    set("errHead", c.done && c.done.triage != null ? "Forecast error after the news (lower is better)" : "Forecast error, last 5 minutes (lower is better)");
+    if (e) { set("eF", e[0].toFixed(3)); set("eT", e[1].toFixed(3)); }
+  }
+  const at = hover !== null ? nearest(c.ticks, hover) : last;
+  const lg = $("legend");
+  if (!lg.children.length) lg.innerHTML = HEADS.map(h => `<div><i style="background:var(${h[1]})"></i><span>${h[0]}</span><b></b><small>${h[2]}</small></div>`).join("");
+  [...lg.children].forEach((d, i) => { d.querySelector("b").textContent = at && at.w ? Math.round(at.w[i] * 100) + "%" : ""; });
+  log(c);
+  const ms = last && last.ms ? ` Raw message to forecast on this computer: ${last.ms[0].toFixed(1)} ms typical, ${last.ms[1].toFixed(1)} ms at the 99th percentile.` : "";
+  set("foot", rep ? "Recorded Binance data, BTCUSDT perpetual. Every alarm, repair and test is computed while it plays (version 4)."
+                  : "Public Binance data, BTCUSDT perpetual. Nothing is traded or stored (version 4.1)." + ms);
+}
+
+let drawn = "";
+function log(c) {
+  const list = [];                        // back and forth between forecasters counts as one entry
+  for (const e of c.events) { if (e.tone === "shield" && list.length && list[list.length - 1].tone === "shield") list.pop(); list.push(e); }
+  const key = mode + (c.scene ? c.scene.t0 : "") + list.length + (list.length ? list[list.length - 1].ts + list[list.length - 1].title : "");
+  if (key === drawn) return;
+  drawn = key;
+  const ol = $("log"); ol.textContent = "";
+  if (!list.length) { const li = document.createElement("li"), p = document.createElement("p"); p.style.gridColumn = "1/3"; p.textContent = "Nothing to report yet."; li.append(p); ol.append(li); }
+  for (const e of list.reverse()) {
+    const li = document.createElement("li"), t = document.createElement("time"), b = document.createElement("b"), p = document.createElement("p");
+    t.textContent = when(e.ts); b.textContent = e.title; b.className = e.tone; p.textContent = e.text;
+    li.append(t, b, p); ol.append(li);
+  }
+  ol.scrollTop = 0;
+}
+
+// ---------------------------------------------------------------- charts
+function nearest(ticks, ts) {
+  if (!ticks.length) return null;
+  let lo = 0, hi = ticks.length - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (ticks[m].ts < ts) lo = m + 1; else hi = m; }
+  return lo && ts - ticks[lo - 1].ts < ticks[lo].ts - ts ? ticks[lo - 1] : ticks[lo];
+}
+function span(c) {
+  if (mode === "replay") return c.scene ? [c.scene.start, c.scene.end] : [0, 1];
+  if (!c.ticks.length) return [0, 1];
+  const a = c.ticks[0].ts, b = c.ticks[c.ticks.length - 1].ts;
+  return b - a < WINDOW ? [a, a + WINDOW] : [b - WINDOW, b];
+}
+const PAD = {l: 66, r: 8, t: 8, b: 26};
+function stage(cv) {
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r.width * d), H = Math.round(r.height * d);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height);
+  g.font = '13px "Segoe UI",system-ui,sans-serif'; g.textBaseline = "middle";
+  return [g, r.width, r.height];
+}
+const runs = ticks => {                   // a pause in the stream is a hole in the chart
+  const out = []; let cur = [];
+  for (const t of ticks) { if (cur.length && t.ts - cur[cur.length - 1].ts > 5000) { out.push(cur); cur = []; } cur.push(t); }
+  if (cur.length) out.push(cur);
+  return out;
+};
+function frame(g, W, H, t0, t1, c, axis) {
+  const X = ts => PAD.l + (ts - t0) / (t1 - t0) * (W - PAD.l - PAD.r);
+  if (axis && t1 > 1) {
+    g.fillStyle = color("--faint"); g.textAlign = "center";
+    const z = mode === "replay" ? c.scene.t0 : 0;
+    for (let m = Math.ceil((t0 - z) / 120e3); z + m * 120e3 <= t1; m++) {
+      const ts = z + m * 120e3, x = X(ts); if (x < PAD.l + 14 || x > W - 22) continue;
+      g.fillText(mode === "replay" ? (m ? (m > 0 ? "+" : "") + m * 2 + " min" : "news") : when(ts).slice(0, 5), x, H - 10);
+    }
+  }
+  return X;
+}
+function mark(g, x, top, bottom, text, fill, ink, W) {
+  g.save(); g.strokeStyle = fill; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(x, top); g.lineTo(x, bottom); g.stroke(); g.restore();
+  if (!text) return;
+  g.font = '600 13px "Segoe UI",system-ui,sans-serif'; const w = g.measureText(text).width + 16, left = x + w + 6 > W - PAD.r;
+  g.fillStyle = fill; g.beginPath(); g.roundRect(left ? x - w - 4 : x + 4, top + 5, w, 24, 5); g.fill();
+  g.fillStyle = ink; g.textAlign = "left"; g.fillText(text, (left ? x - w - 4 : x + 4) + 8, top + 17.5);
+  g.font = '13px "Segoe UI",system-ui,sans-serif';
+}
+function charts(c) {
+  const [t0, t1] = span(c), seen = c.ticks.filter(t => t.ts >= t0 && t.ts <= t1), ink = color("--bg");
+  // price
+  let [g, W, H] = stage($("cPrice")), X = frame(g, W, H, t0, t1, c, false), top = PAD.t, bot = H - 8;
+  if (seen.length) {
+    let lo = Infinity, hi = -Infinity; for (const t of seen) { lo = Math.min(lo, t.mid); hi = Math.max(hi, t.mid); }
+    const room = Math.max((hi - lo) * .08, hi * 2e-5); lo -= room; hi += room;
+    const Y = v => bot - (v - lo) / (hi - lo) * (bot - top), raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw)),
+          step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= raw);
+    g.textAlign = "right"; g.lineWidth = 1;
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+      const y = Y(v); g.strokeStyle = color("--line"); g.beginPath(); g.moveTo(PAD.l, y); g.lineTo(W - PAD.r, y); g.stroke();
+      g.fillStyle = color("--faint"); g.fillText(v.toLocaleString("en-US", {maximumFractionDigits: step % 1 ? 1 : 0}), PAD.l - 8, y);
+    }
+    if (mode === "replay") mark(g, X(c.scene.t0), top, bot, c.scene.short, color("--text"), ink, W);
+    g.strokeStyle = color("--text"); g.lineWidth = 2; g.lineJoin = "round";
+    for (const r of runs(seen)) { g.beginPath(); r.forEach((t, i) => i ? g.lineTo(X(t.ts), Y(t.mid)) : g.moveTo(X(t.ts), Y(t.mid))); g.stroke(); }
+    const e = seen[seen.length - 1]; g.fillStyle = color("--text"); g.beginPath(); g.arc(X(e.ts), Y(e.mid), 4, 0, 7); g.fill();
+    cross(g, X, top, bot);
+  }
+  // trust
+  [g, W, H] = stage($("cTrust")); X = frame(g, W, H, t0, t1, c, true); top = PAD.t; bot = H - PAD.b;
+  const Y = v => bot - v * (bot - top), w = seen.filter(t => t.w);
+  g.textAlign = "right"; g.fillStyle = color("--faint");
+  for (const v of [0, .5, 1]) g.fillText(v * 100 + "%", PAD.l - 8, Y(v));
+  g.strokeStyle = color("--line"); g.lineWidth = 1; g.strokeRect(PAD.l, top, W - PAD.l - PAD.r, bot - top);
+  for (const r of runs(w)) {
+    const base = r.map(() => 0);
+    HEADS.forEach((h, k) => {
+      g.fillStyle = color(h[1]); g.beginPath();
+      r.forEach((t, i) => { const x = X(t.ts), y = Y(base[i] + t.w[k]); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+      for (let i = r.length - 1; i >= 0; i--) { g.lineTo(X(r[i].ts), Y(base[i])); base[i] += r[i].w[k]; }
+      g.closePath(); g.fill();
+    });
+  }
+  if (mode === "replay" && c.scene) mark(g, X(c.scene.t0), top, bot, "", w.length ? ink : color("--faint"), ink, W);
+  for (const e of c.events) if (e.ts >= t0 && (e.title === "Refused" || e.title === "Accepted")) mark(g, X(e.ts), top, bot, e.title, ink, e.title === "Refused" ? color("--bad") : color("--good"), W);
+  if (w.length) cross(g, X, top, bot, ink);
+  tip(c, X);
+}
+function cross(g, X, top, bot, stroke) {
+  if (hover === null) return;
+  const t = nearest(S[mode].ticks, hover); if (!t) return;
+  g.strokeStyle = stroke || color("--muted"); g.lineWidth = 1; g.beginPath(); g.moveTo(X(t.ts), top); g.lineTo(X(t.ts), bot); g.stroke();
+}
+function tip(c, X) {
+  const el = $("tip"), t = hover === null ? null : nearest(c.ticks, hover);
+  el.hidden = !t; if (!t) return;
+  const line = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
+  el.innerHTML = line(when(t.ts), "$" + money(t.mid)) + (t.w ? HEADS.map((h, i) => line(h[0], Math.round(t.w[i] * 100) + "%")).join("") : "");
+  const x = X(t.ts), W = $("charts").clientWidth, box = $("charts").getBoundingClientRect(), p = $("cPrice").getBoundingClientRect();
+  $("charts").style.position = "relative";
+  el.style.left = (x + el.offsetWidth + 20 > W ? x - el.offsetWidth - 12 : x + 12) + "px"; el.style.top = (p.top - box.top + 10) + "px";
+}
+for (const id of ["cPrice", "cTrust"]) {
+  $(id).addEventListener("pointermove", e => {
+    const c = S[mode], [t0, t1] = span(c), r = e.target.getBoundingClientRect();
+    hover = c.ticks.length ? t0 + (e.clientX - r.left - PAD.l) / (r.width - PAD.l - PAD.r) * (t1 - t0) : null; dirty = true;
+  });
+  $(id).addEventListener("pointerleave", () => { hover = null; dirty = true; });
+}
+addEventListener("resize", () => { dirty = true; });
+
+function loop() { if (dirty) { dirty = false; const c = S[mode]; words(c); charts(c); } requestAnimationFrame(loop); }
+if (location.protocol === "file:") dirty = true; else connect();
+loop();
+</script>
+</body>
+</html>

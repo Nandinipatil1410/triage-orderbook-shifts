@@ -21,8 +21,7 @@ from pathlib import Path
 import lightgbm as lgb
 import numpy as np
 import yaml
-from scipy.optimize import minimize_scalar
-
+from triage.adapt import fit_affine_l1, fit_temperature
 from triage.data import load_features, time_split, xy
 from triage.models import make_model
 
@@ -31,15 +30,6 @@ def pct(a):
     a = np.asarray(a) * 1e3
     return {"p50_ms": round(float(np.percentile(a, 50)), 4), "p99_ms": round(float(np.percentile(a, 99)), 4),
             "max_ms": round(float(a.max()), 4), "n": len(a)}
-
-
-def fit_temperature(logits: np.ndarray, y: np.ndarray) -> float:
-    def nll(T):
-        z = logits / T
-        z = z - z.max(1, keepdims=True)
-        lp = z - np.log(np.exp(z).sum(1, keepdims=True))
-        return -lp[np.arange(len(y)), y].mean()
-    return float(minimize_scalar(nll, bounds=(0.05, 20), method="bounded").x)
 
 
 def main() -> None:
@@ -75,16 +65,23 @@ def main() -> None:
         t.append(time.perf_counter() - t0)
     res["predict_one_logistic_sklearn"] = pct(t)
 
-    # L1: temperature on the last 10 min (6000 rows) of raw scores
+    # L1: temperature and affine (temperature + class bias) on the last 10 min (6000 rows)
     recent = te.iloc[:6000]
     Xr, yr = xy(recent)
     raw = booster.predict(Xr, raw_score=True, num_threads=1)
     t = []
-    for _ in range(20):
+    for _ in range(30):
         t0 = time.perf_counter()
         T = fit_temperature(raw, yr)
         t.append(time.perf_counter() - t0)
     res["L1_temperature_fit_10min"] = {**pct(t), "T": round(T, 3)}
+
+    t = []
+    for _ in range(30):
+        t0 = time.perf_counter()
+        Ta, ba = fit_affine_l1(raw, yr)
+        t.append(time.perf_counter() - t0)
+    res["L1_affine_fit_10min"] = {**pct(t), "T": round(Ta, 3), "bias": [round(float(v), 4) for v in ba]}
 
     # L2: leaf refit with decay blending
     for mins in (10, 30):

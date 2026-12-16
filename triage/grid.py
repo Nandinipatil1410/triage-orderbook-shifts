@@ -13,8 +13,12 @@ A jump in ts therefore marks a gap; features and labels never span a gap.
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
-import pandas as pd
+
+if TYPE_CHECKING:  # type hints only: the live demo must start without pandas
+    import pandas as pd
 
 LEVELS = 10
 BOOK_COLS = ([f"bp{i}" for i in range(LEVELS)] + [f"bq{i}" for i in range(LEVELS)]

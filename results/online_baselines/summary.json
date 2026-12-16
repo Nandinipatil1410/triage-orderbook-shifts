@@ -1,0 +1,380 @@
+[
+ {
+  "stream": "covariate_splice",
+  "kind": "injected",
+  "policy": "online_sgd_adwin",
+  "ref": "oracle",
+  "ll_pre40": 0.3666,
+  "ll_post10": 0.8326,
+  "ll_post60": 0.6284,
+  "diff_10min": 0.1476,
+  "diff_60min": 0.0711,
+  "adapt_events": 6,
+  "sim_seconds": 11.4,
+  "diff_10min_ci95": [
+   0.08,
+   0.1826
+  ],
+  "diff_60min_ci95": [
+   0.0493,
+   0.0861
+  ]
+ },
+ {
+  "stream": "covariate_splice",
+  "kind": "injected",
+  "policy": "adaptive_forest_adwin",
+  "ref": "oracle",
+  "ll_pre40": 0.3373,
+  "ll_post10": 0.7743,
+  "ll_post60": 0.6178,
+  "diff_10min": 0.0893,
+  "diff_60min": 0.0605,
+  "adapt_events": 47,
+  "sim_seconds": 13.4,
+  "diff_10min_ci95": [
+   0.0538,
+   0.1215
+  ],
+  "diff_60min_ci95": [
+   0.0489,
+   0.0727
+  ]
+ },
+ {
+  "stream": "concept_invert",
+  "kind": "injected",
+  "policy": "online_sgd_adwin",
+  "ref": "oracle",
+  "ll_pre40": 0.5064,
+  "ll_post10": 0.3529,
+  "ll_post60": 0.2686,
+  "diff_10min": 0.0158,
+  "diff_60min": 0.0182,
+  "adapt_events": 2,
+  "sim_seconds": 11.1,
+  "diff_10min_ci95": [
+   -0.0099,
+   0.037
+  ],
+  "diff_60min_ci95": [
+   0.0069,
+   0.0301
+  ]
+ },
+ {
+  "stream": "concept_invert",
+  "kind": "injected",
+  "policy": "adaptive_forest_adwin",
+  "ref": "oracle",
+  "ll_pre40": 0.5555,
+  "ll_post10": 0.4064,
+  "ll_post60": 0.2762,
+  "diff_10min": 0.0694,
+  "diff_60min": 0.0258,
+  "adapt_events": 61,
+  "sim_seconds": 13.6,
+  "diff_10min_ci95": [
+   0.0284,
+   0.1224
+  ],
+  "diff_60min_ci95": [
+   0.0134,
+   0.0362
+  ]
+ },
+ {
+  "stream": "prior_shift",
+  "kind": "injected",
+  "policy": "online_sgd_adwin",
+  "ref": "oracle",
+  "ll_pre40": 0.5064,
+  "ll_post10": 0.2827,
+  "ll_post60": 0.2188,
+  "diff_10min": 0.0071,
+  "diff_60min": -0.0007,
+  "adapt_events": 1,
+  "sim_seconds": 11.5,
+  "diff_10min_ci95": [
+   -0.0008,
+   0.0147
+  ],
+  "diff_60min_ci95": [
+   -0.0078,
+   0.0055
+  ]
+ },
+ {
+  "stream": "prior_shift",
+  "kind": "injected",
+  "policy": "adaptive_forest_adwin",
+  "ref": "oracle",
+  "ll_pre40": 0.5555,
+  "ll_post10": 0.3888,
+  "ll_post60": 0.2789,
+  "diff_10min": 0.1132,
+  "diff_60min": 0.0594,
+  "adapt_events": 46,
+  "sim_seconds": 13.4,
+  "diff_10min_ci95": [
+   0.0851,
+   0.1456
+  ],
+  "diff_60min_ci95": [
+   0.0496,
+   0.0699
+  ]
+ },
+ {
+  "stream": "cpi_2026-11-10",
+  "kind": "real_binance",
+  "policy": "online_sgd_adwin",
+  "ref": "frozen_lgbm",
+  "ll_pre40": 0.5397,
+  "ll_post10": 1.2057,
+  "ll_post60": 1.0684,
+  "diff_10min": 0.1741,
+  "diff_60min": 0.1058,
+  "adapt_events": 2,
+  "sim_seconds": 13.2,
+  "diff_10min_ci95": [
+   0.0526,
+   0.27
+  ],
+  "diff_60min_ci95": [
+   0.0769,
+   0.1325
+  ]
+ },
+ {
+  "stream": "cpi_2026-11-10",
+  "kind": "real_binance",
+  "policy": "adaptive_forest_adwin",
+  "ref": "frozen_lgbm",
+  "ll_pre40": 0.5161,
+  "ll_post10": 1.017,
+  "ll_post60": 0.9835,
+  "diff_10min": -0.0146,
+  "diff_60min": 0.0209,
+  "adapt_events": 38,
+  "sim_seconds": 14.4,
+  "diff_10min_ci95": [
+   -0.0791,
+   0.0304
+  ],
+  "diff_60min_ci95": [
+   -0.0089,
+   0.0503
+  ]
+ },
+ {
+  "stream": "cpi_2026-12-10",
+  "kind": "real_binance",
+  "policy": "online_sgd_adwin",
+  "ref": "frozen_lgbm",
+  "ll_pre40": 1.0376,
+  "ll_post10": 1.2708,
+  "ll_post60": 1.2669,
+  "diff_10min": 0.1769,
+  "diff_60min": 0.2019,
+  "adapt_events": 3,
+  "sim_seconds": 12.0,
+  "diff_10min_ci95": [
+   0.1039,
+   0.2345
+  ],
+  "diff_60min_ci95": [
+   0.1788,
+   0.2258
+  ]
+ },
+ {
+  "stream": "cpi_2026-12-10",
+  "kind": "real_binance",
+  "policy": "adaptive_forest_adwin",
+  "ref": "frozen_lgbm",
+  "ll_pre40": 0.9221,
+  "ll_post10": 1.0699,
+  "ll_post60": 1.0408,
+  "diff_10min": -0.0239,
+  "diff_60min": -0.0242,
+  "adapt_events": 38,
+  "sim_seconds": 14.2,
+  "diff_10min_ci95": [
+   -0.0415,
+   0.0078
+  ],
+  "diff_60min_ci95": [
+   -0.0353,
+   -0.0129
+  ]
+ },
+ {
+  "stream": "crash_2026-12-03",
+  "kind": "real_binance",
+  "policy": "online_sgd_adwin",
+  "ref": "frozen_lgbm",
+  "ll_pre40": 1.282,
+  "ll_post10": 1.2818,
+  "ll_post60": 1.3268,
+  "diff_10min": 0.1673,
+  "diff_60min": 0.2105,
+  "adapt_events": 0,
+  "sim_seconds": 11.5,
+  "diff_10min_ci95": [
+   0.1112,
+   0.2213
+  ],
+  "diff_60min_ci95": [
+   0.1881,
+   0.2357
+  ]
+ },
+ {
+  "stream": "crash_2026-12-03",
+  "kind": "real_binance",
+  "policy": "adaptive_forest_adwin",
+  "ref": "frozen_lgbm",
+  "ll_pre40": 1.0374,
+  "ll_post10": 1.073,
+  "ll_post60": 1.0915,
+  "diff_10min": -0.0415,
+  "diff_60min": -0.0248,
+  "adapt_events": 26,
+  "sim_seconds": 13.7,
+  "diff_10min_ci95": [
+   -0.0761,
+   -0.0056
+  ],
+  "diff_60min_ci95": [
+   -0.0412,
+   -0.0074
+  ]
+ },
+ {
+  "stream": "crash_2026-12-04",
+  "kind": "real_binance",
+  "policy": "online_sgd_adwin",
+  "ref": "frozen_lgbm",
+  "ll_pre40": 1.3734,
+  "ll_post10": 1.3668,
+  "ll_post60": 1.3002,
+  "diff_10min": 0.2361,
+  "diff_60min": 0.1904,
+  "adapt_events": 0,
+  "sim_seconds": 11.6,
+  "diff_10min_ci95": [
+   0.1737,
+   0.3075
+  ],
+  "diff_60min_ci95": [
+   0.1513,
+   0.2242
+  ]
+ },
+ {
+  "stream": "crash_2026-12-04",
+  "kind": "real_binance",
+  "policy": "adaptive_forest_adwin",
+  "ref": "frozen_lgbm",
+  "ll_pre40": 1.0953,
+  "ll_post10": 1.07,
+  "ll_post60": 1.0752,
+  "diff_10min": -0.0607,
+  "diff_60min": -0.0346,
+  "adapt_events": 28,
+  "sim_seconds": 13.7,
+  "diff_10min_ci95": [
+   -0.0751,
+   -0.0427
+  ],
+  "diff_60min_ci95": [
+   -0.0458,
+   -0.0233
+  ]
+ },
+ {
+  "stream": "crash_2026-12-05",
+  "kind": "real_binance",
+  "policy": "online_sgd_adwin",
+  "ref": "frozen_lgbm",
+  "ll_pre40": 1.2748,
+  "ll_post10": 1.2998,
+  "ll_post60": 1.3127,
+  "diff_10min": 0.2043,
+  "diff_60min": 0.2004,
+  "adapt_events": 0,
+  "sim_seconds": 11.6,
+  "diff_10min_ci95": [
+   0.1654,
+   0.2523
+  ],
+  "diff_60min_ci95": [
+   0.18,
+   0.2237
+  ]
+ },
+ {
+  "stream": "crash_2026-12-05",
+  "kind": "real_binance",
+  "policy": "adaptive_forest_adwin",
+  "ref": "frozen_lgbm",
+  "ll_pre40": 1.0375,
+  "ll_post10": 1.0863,
+  "ll_post60": 1.0924,
+  "diff_10min": -0.0092,
+  "diff_60min": -0.0199,
+  "adapt_events": 32,
+  "sim_seconds": 13.3,
+  "diff_10min_ci95": [
+   -0.0223,
+   0.0065
+  ],
+  "diff_60min_ci95": [
+   -0.0283,
+   -0.0121
+  ]
+ },
+ {
+  "stream": "fomc_2026-12-09",
+  "kind": "real_binance",
+  "policy": "online_sgd_adwin",
+  "ref": "frozen_lgbm",
+  "ll_pre40": 0.9661,
+  "ll_post10": 1.3665,
+  "ll_post60": 1.3413,
+  "diff_10min": 0.2281,
+  "diff_60min": 0.2176,
+  "adapt_events": 2,
+  "sim_seconds": 11.2,
+  "diff_10min_ci95": [
+   0.1595,
+   0.2811
+  ],
+  "diff_60min_ci95": [
+   0.1946,
+   0.2408
+  ]
+ },
+ {
+  "stream": "fomc_2026-12-09",
+  "kind": "real_binance",
+  "policy": "adaptive_forest_adwin",
+  "ref": "frozen_lgbm",
+  "ll_pre40": 0.9026,
+  "ll_post10": 1.1136,
+  "ll_post60": 1.0897,
+  "diff_10min": -0.0247,
+  "diff_60min": -0.0341,
+  "adapt_events": 21,
+  "sim_seconds": 13.3,
+  "diff_10min_ci95": [
+   -0.053,
+   -0.0056
+  ],
+  "diff_60min_ci95": [
+   -0.0447,
+   -0.0252
+  ]
+ }
+]

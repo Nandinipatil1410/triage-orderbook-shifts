@@ -1,0 +1,26 @@
+{
+ "event": "cpi_2026-12-10",
+ "description": "US CPI release (November data)",
+ "t0_utc": "2026-12-10 13:30:00",
+ "champion": "results\\models\\lgbm_2026-11-01.txt",
+ "champion_age_days": 39,
+ "frozen_ll": {
+  "pre40": 0.9298548884848398,
+  "post10": 1.0938694374754974,
+  "post60": 1.065002596797217
+ },
+ "class_freq_ll": {
+  "pre40": 1.4730380857802658,
+  "post10": 1.8263855442878003,
+  "post60": 1.899272135220506
+ },
+ "price": {
+  "at_t0": 48474.55,
+  "min_post60": 47875.95,
+  "max_post60": 48798.05,
+  "end": 48341.05
+ },
+ "tau_surprise": 0.028729125396426435,
+ "tau_raw": 0.19626527494574758,
+ "ks_calib_windows": 844
+}
