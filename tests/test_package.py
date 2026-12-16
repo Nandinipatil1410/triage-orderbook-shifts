@@ -31,11 +31,11 @@ def test_models_and_config_load_from_another_folder(tmp_path, monkeypatch):
         assert s.champion().booster.num_feature() == s.stressed().booster.num_feature() == 20
 
 
-def test_dashboard_opens_the_local_page(tmp_path, monkeypatch, capsys):
+def test_dashboard_saved_opens_the_local_page(tmp_path, monkeypatch, capsys):
     opened = []
     monkeypatch.setattr(webbrowser, "open", lambda url: opened.append(url) or True)
     monkeypatch.chdir(tmp_path)
-    assert main(["dashboard"]) == 0
+    assert main(["dashboard", "--saved"]) == 0
     assert opened[0].startswith("file:") and opened[0].endswith("results/dashboard/index.html")
 
 

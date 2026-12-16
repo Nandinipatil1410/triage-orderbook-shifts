@@ -33,7 +33,7 @@ python -m triage demo --story cpi      # US CPI, 10 Dec: the gate refuses a mode
 python -m triage demo --story cpi-nov  # US CPI, 10 Nov: the gate accepts a new model
 python -m triage demo --flip      # a quiet night, then up and down swap meaning
 python -m triage live             # Binance right now (needs internet, 5 minute warm-up)
-python -m triage dashboard        # replay dashboards in the browser
+python -m triage dashboard        # one page in the browser: switch between Binance live and replay
 ```
 A shorter `triage check`, `triage demo` and so on also works where the system allows it. Windows Smart App
 Control blocks the small `triage.exe` that pip creates, and there `python -m triage` is the way to start it.
@@ -142,12 +142,28 @@ Every number in `results/RESULTS.md` names the command and data window it came f
 with one worker while the recorder is running (parallel runs grew the page file and stopped the recorder
 on low disk once).
 
-## Replay dashboard
+## Dashboard: live and replay
+
+```powershell
+.\.venv\Scripts\python -m triage dashboard               # opens http://127.0.0.1:8787, Ctrl+C stops it
+```
+One page with a Live and a Replay button.
+
+* **Live** reads Binance BTCUSDT right now (public data, nothing is traded or stored). It needs five minutes of order
+  book history before the first forecast. The warm-up starts with the dashboard and goes on while you watch a replay.
+* **Replay** plays the Fed decision of 9 December from our raw recording, or the inflation reports of 10 November and
+  10 December, at 10x, 20x or 40x. It works without internet. The decisions are the same as in `triage demo`.
+
+The page shows the price, how much weight each of the four forecasters has, the forecast for the next second, whether
+to trust it, and a list of decisions. If Binance cannot be reached the page says so and keeps trying.
+The server answers this computer only.
+
+## Saved replay pages
 ![TRIAGE replay of an injected covariate shift](results/figures/demo_covariate_splice.gif)
 
 ```powershell
 .\.venv\Scripts\python -m triage.dashboard.build             # -> results/dashboard/*.html (injected + real Binance events)
-start results\dashboard\index.html
+.\.venv\Scripts\python -m triage dashboard --saved       # opens them, no engine running
 .\.venv\Scripts\python -m triage.experiments.demo_gif        # animated GIF of the same episode
 ```
 One self-contained HTML file per episode (no server or internet needed), showcasing **TRIAGE v4** across 6 real

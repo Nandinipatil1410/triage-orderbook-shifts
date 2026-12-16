@@ -4,7 +4,8 @@
     triage demo           the recorded FOMC decision, played through the whole system
     triage demo --story cpi       the gate refuses a model with a better score
     triage live           Binance right now (needs internet)
-    triage dashboard      open the replay dashboards in the browser (works offline)
+    triage dashboard      one page in the browser: Binance live, or a replay (replay works offline)
+    triage dashboard --saved   the older saved pages, no engine running
     triage record         record raw Binance messages into ./data/raw
 
 `python -m triage ...` does the same when the `triage` command is not on the PATH.
@@ -36,17 +37,8 @@ def _record(argv: list[str]) -> int:
 
 
 def _dashboard(argv: list[str]) -> int:
-    import webbrowser
-
-    from triage.paths import asset
-    page = asset("results/dashboard/index.html")
-    if not page.exists():
-        print(f"{page} is missing. Build it with: python -m triage.dashboard.build")
-        return 1
-    print(f"Dashboards: {page}")
-    if not webbrowser.open(page.as_uri()):
-        print("No browser could be started. Open the file above by hand.")
-    return 0
+    from triage.live_page import main
+    return main(argv)
 
 
 COMMANDS = dict(check=_check, demo=_demo, live=_live, dashboard=_dashboard, record=_record)
