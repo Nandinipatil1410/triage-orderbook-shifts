@@ -122,6 +122,10 @@ class StreamingFeatures:
 
     def update_into(self, ts: int, bp, bq, ap, aq, buy_qty: float, sell_qty: float) -> np.ndarray:
         """Write 20 features directly into pre-allocated (1, 20) float64 buffer (zero dict/list alloc)."""
+        if (any(len(side) < 10 or any(not math.isfinite(v) or v <= 0 for v in side[:10])
+                for side in (bp, bq, ap, aq)) or bp[0] >= ap[0]
+                or any(not math.isfinite(v) or v < 0 for v in (buy_qty, sell_qty))):
+            raise ValueError("invalid top ten or trade volume")
         if self.last_ts is None or ts - self.last_ts != 100:
             self._reset()
         self.last_ts = ts
@@ -216,6 +220,9 @@ class StreamingFeatures:
             out[18] = math.sqrt((v if v > 0.0 else 0.0) * 10.0)
 
         out[19] = self.upd.push(changed) * 0.02
+        if pos >= 3000 and not np.isfinite(out).all():
+            self._reset()
+            raise ValueError("non-finite feature after warm-up")
         return self._out
 
     def update(self, ts: int, bp, bq, ap, aq, buy_qty: float, sell_qty: float) -> list[float]:

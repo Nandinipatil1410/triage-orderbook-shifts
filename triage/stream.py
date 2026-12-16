@@ -20,6 +20,7 @@ import numpy as np
 
 from triage.adapt import (
     Champion,
+    check_labels,
     fit_affine_l1,
     fit_temperature,
     gate,
@@ -33,6 +34,7 @@ from triage.checks import (
     PriorMonitor,
     SkillMonitor,
     SurpriseMonitor,
+    TrustRecovery,
 )
 from triage.experts import FixedShareBank
 from triage.models import row_entropy, row_log_loss
@@ -63,13 +65,29 @@ class Policy:
     trim_l1_window: bool = False   # trim L1 fit window to post-change rows when a shift onset is known
     champ_ref_ks: bool = False     # champion-reference KS grouped across the 5 orthogonal feature families
     l1_t_escalate: float = 1.8     # if L1 inflates T > this (or skill collapses), diagnose broken booster -> L2/L3
-    skill_floor_frac: float = 0.2  # skill collapse floor = max(0.0, skill_floor_frac * val_skill)
+    skill_floor_frac: float = 0.2  # reserved for older configs, active floor is zero
     # Optional v4 Batch 2 extensions (Multi-head regime bank + Fixed-Share Online Hedge)
     use_hedge: bool = False        # combine Calm + Stressed + Adapted + Defensive heads via Fixed-Share Hedge
     hedge_only: bool = False       # ablation: Fixed-Share Hedge over [Calm, Stressed, Defensive] with L1-L3 disabled
     hedge_eta: float = 0.8         # tempered log-loss learning rate (selected strictly on dev episodes)
     hedge_alpha: float = 0.005     # fixed-share mixing rate (selected strictly on dev episodes)
     def_trust_thresh: float = 0.40 # flag low_trust whenever Hedge places >= this weight on Defensive head
+
+    recover_trust: bool = False  # opt in separately for retrospective comparisons
+    trust_recovery_s: int = 120
+    trust_resume_weight: float = 0.30
+
+    strict_repairs: bool = False  # retain the published policy for v4 experiments and replays
+
+    @classmethod
+    def hardened(cls, name: str = "triage_v4_1", **overrides) -> Policy:
+        overrides.setdefault("recover_trust", True)
+        return cls.v4_hedge(name=name, strict_repairs=True, **overrides)
+
+    @classmethod
+    def frozen_duplicate(cls) -> Policy:
+        """Same four slots, prior and weights as the full bank, with Adapted fixed at Calm."""
+        return cls.hardened(name="frozen_duplicate", kind="frozen")
 
     @classmethod
     def v4(cls, name: str = "triage_v4", **overrides) -> Policy:
@@ -113,7 +131,18 @@ class RunLog:
     sec: dict = field(default_factory=dict)
     events: list = field(default_factory=list)
     versions: list = field(default_factory=list)
+    ks_history: list = field(default_factory=list)
     ks_evals: list = field(default_factory=list)   # (second, KS stat per feature)
+
+
+def refresh_ks(ks, samples):
+    """Recalibrate only if the L3 holdout spans a full KS window. Otherwise retain the pair."""
+    cut = int(len(samples) * .8)
+    if len(samples) - cut < ks.recent_s or cut <= 1:
+        return "previous_calibration_retained"
+    ks.calibrate(samples[:cut - 1], samples[cut:])
+    ks.streak = 0
+    return "reference_and_thresholds_updated"
 
 
 def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.ndarray, tau: float,
@@ -137,8 +166,17 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
            ("ks_n", "input_alarm", "model_wrong", "ewma", "minute_mean", "prior_tv", "prior_alarm",
             "raw_minute_mean", "skill", "underconfident", "l1_anesthesia",
             "w_calm", "w_stressed", "w_adapted", "w_defensive")}
+    recovery = None
+    if policy.recover_trust:
+        if not (policy.raw_surprise and policy.use_hedge):
+            raise ValueError("trust recovery requires Adapted skill and Defensive weights")
+        recovery = TrustRecovery(policy.trust_recovery_s, policy.trust_resume_weight, policy.def_trust_thresh)
+        for field_name in ("temperature", "trust_blocked", "trust_clear_s", "trust_recovered"):
+            sec[field_name] = np.zeros(n_sec, np.float32)
+        sec["trust_skill"] = np.full(n_sec, np.nan, np.float32)
     log = RunLog(P, vidx, lowt, sec)
     versions = [champ.version]
+    champion_since = 0
 
     bank: FixedShareBank | None = None
     if policy.use_hedge:
@@ -155,13 +193,30 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
         kr = v4_calib["ks_ref"]
         ks = ChampionRefKSMonitor(
             X.shape[1], recent_s=a["ks"]["recent_s"], min_families=kr.get("min_families", 2),
-            consecutive=a["ks"]["consecutive"], quantile=a["ks"]["quantile"],
+            consecutive=a["ks"]["consecutive"], quantile=kr.get("quantile", .95),
         )
         ks.load_calibration(kr["ref_sorted"], kr["feat_scales"], kr["thresholds"], kr["family_thresholds"])
     else:
         ks = KSMonitor(X.shape[1], a["ks"]["ref_s"], a["ks"]["recent_s"], a["ks"]["min_features"],
                        a["ks"]["consecutive"], a["ks"]["quantile"])
         ks.thresholds = ks_thresholds
+
+    def record_ks(second, source):
+        import hashlib
+        snapshot = dict(second=int(second), source=source, thresholds=np.asarray(ks.thresholds).tolist())
+        if use_champ_ref:
+            snapshot.update(
+                reference_sha256=hashlib.sha256(np.asarray(ks.ref_sorted, dtype="<f8").tobytes()).hexdigest(),
+                feature_scales=ks.feat_scales.tolist(), family_thresholds=ks.family_thresholds.tolist(),
+                min_families=ks.min_families, windows=ks.calib_windows, quantile=ks.quantile,
+            )
+        log.ks_history.append(snapshot)
+
+    if use_champ_ref:
+        ks.calib_windows = kr.get("calib_windows", 0)
+        record_ks(0, "initial_champion")
+    elif ks.thresholds is not None:
+        record_ks(0, "rolling")
 
     bounds = ADWIN_SURPRISE_BOUNDS if policy.rescale_adwin else None
     tau_down = (v4_calib["tau_down"] if (v4_calib is not None and "tau_down" in v4_calib)
@@ -173,8 +228,6 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
     sm_raw = SurpriseMonitor(tau, a["surprise"]["adwin_delta"], a["surprise"]["adwin_clock"],
                              a["surprise"]["ewma_halflife_s"], a["surprise"]["window_s"],
                              rescale_bounds=bounds, two_sided=False)
-    val_skill = (v4_calib["val_skill"] if (v4_calib is not None and "val_skill" in v4_calib)
-                 else 0.10)
     # Normalized relative skill floor: <= 0 means no better than rolling empirical class frequencies
     skill_floor = 0.0
     skill_mon = SkillMonitor(skill_floor=skill_floor, window_s=a["surprise"]["window_s"], consecutive=2)
@@ -223,7 +276,11 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
 
     def promote(s, cand, level, info):
         nonlocal champ, cooling_until, last_fix, rejected_level, ks_rejected_at, l1_anesthesia
+        nonlocal champion_since
+        champion_since = s
         champ = cand
+        if recovery is not None:
+            recovery.reset()
         if bank is not None:
             bank.set_adapted(champ)
         versions.append(champ.version)
@@ -238,7 +295,13 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
                 sm_raw.reset_after_fix(clear_flags=(level == 3))
                 l1_anesthesia = False
             if level == 3 and use_champ_ref and "train_sec" in info:
-                ks.set_reference(info.pop("train_sec"))
+                samples = info.pop("train_sec")
+                if policy.strict_repairs:
+                    info["ks_status"] = refresh_ks(ks, samples)
+                else:
+                    ks.set_reference(samples)
+                    info["ks_status"] = "v4_reference_only"
+                record_ks(s, info["ks_status"])
         elif policy.raw_surprise and cand.T > policy.l1_t_escalate:
             # L1 had to inflate T sharply to calibrate -> underlying tree splits are degraded!
             # Keep the damped probabilities as a defensive tourniquet, but flag anesthesia
@@ -269,10 +332,15 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
             raw_w = champ.raw(Xw)
             w_prior = np.bincount(yw, minlength=3) / max(len(yw), 1)
             if policy.guard_l1:
-                ok_l1, T_val, b_val, ginfo = guard_l1_fit(
-                    raw_w, yw, champ_T=champ.T, champ_bias=champ.bias,
-                    affine=policy.affine_l1, margin=max(a["gate"]["margin"], 0.02),
-                )
+                try:
+                    ok_l1, T_val, b_val, ginfo = guard_l1_fit(
+                        raw_w, yw, champ_T=champ.T, champ_bias=champ.bias,
+                        affine=policy.affine_l1, margin=max(a["gate"]["margin"], 0.02),
+                        legacy=not policy.strict_repairs,
+                    )
+                except ArithmeticError:
+                    event(s, "l1_reject", level=1, reason="optimizer_failed")
+                    return
                 if not ok_l1:
                     if policy.raw_surprise and ginfo.get("T_ho", 1.0) > policy.l1_t_escalate:
                         l1_anesthesia = True
@@ -286,7 +354,7 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
                 else:
                     pending.append((s + a["delay_s"]["l1"], "l1", T_val, ginfo))
             elif policy.affine_l1:
-                T, bias = fit_affine_l1(raw_w, yw)
+                T, bias = fit_affine_l1(raw_w, yw, legacy=not policy.strict_repairs)
                 pending.append((s + a["delay_s"]["l1"], "l1_affine", (T, bias, w_prior), {}))
             else:
                 T = fit_temperature(raw_w, yw)
@@ -302,7 +370,7 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
                             cands[0] if direct else cands, {"level": 2, "decays": decays}))
         else:
             Xw, yw = window(m, a["fixes"]["l3_window_s"], model_wrong and policy.kind == "triage", "l3")
-            cand = l3_retrain(champ, Xw, yw, cfg)
+            cand = l3_retrain(champ, Xw, yw, cfg, purge_rows=H if policy.strict_repairs else 0)
             extra_info = {"level": 3, "decays": [None]}
             if use_champ_ref:
                 extra_info["train_sec"] = Xw[::RPS].copy()
@@ -340,6 +408,8 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
 
         # 2) fast path: predict this second's rows (logged before outcomes exist)
         Xs = X[r0:r1]
+        if not np.isfinite(Xs).all():
+            raise ValueError(f"invalid features in second {s}")
         if bank is not None:
             p_ens_cur, p_raw_cur, p_ad_cal_cur = bank.predict(Xs)
             cur_head_P = bank._last_head_P
@@ -358,11 +428,27 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
             cur_head_P = None
             P[r0:r1] = p_ad_cal_cur
         vidx[r0:r1] = len(versions) - 1
-        cur_anesthesia = policy.raw_surprise and (
-            l1_anesthesia or champ.T > policy.l1_t_escalate or model_wrong
-        )
-        def_high = (bank is not None) and (bank.defensive_weight >= policy.def_trust_thresh)
-        lowt[r0:r1] = sm.model_wrong() or cur_anesthesia or def_high
+        # Decide before consuming the next block of labels. A high temperature
+        # remains a repair signal even after the display/risk flag recovers.
+        high_temp = policy.raw_surprise and champ.T > policy.l1_t_escalate
+        defensive = bank.defensive_weight if bank is not None else 0.0
+        blocked = (sm.model_wrong() or (policy.raw_surprise and (l1_anesthesia or model_wrong))
+                   or defensive >= policy.def_trust_thresh)
+        recovered = False
+        if recovery is not None:
+            # The normal skill log is populated once a minute. Read the rolling
+            # window without calling evaluate(), which mutates the alarm streak.
+            # Immediately after promotion one old prediction still has to mature.
+            age = s - champion_since
+            skill = skill_mon.skill if high_temp and age > skill_mon.window_s else np.nan
+            recovered = recovery.update(high_temperature=high_temp, blocked=blocked,
+                                        defensive_weight=defensive, skill=skill)
+            sec["temperature"][s] = champ.T
+            sec["trust_skill"][s] = skill
+            sec["trust_blocked"][s] = blocked
+            sec["trust_clear_s"][s] = recovery.clear_s
+            sec["trust_recovered"][s] = recovered
+        lowt[r0:r1] = blocked or (high_temp and not recovered)
         if shadow is not None and r0 < shadow["end"]:
             shadow["champ_P"].append(p_ad_cal_cur)
             for k, c in enumerate(shadow["cands"]):
@@ -372,6 +458,7 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
         ks.push(Xs[0])
         if s >= 1:
             m0, m1 = r0 - H, r1 - H
+            check_labels(y[m0:m1])
             ym = y[m0:m1].astype(int)
             # When Hedge is active, monitors watch the active `adapted` head so Hedge shifting
             # to Defensive cannot anesthetize TRIAGE's slow-path L2/L3 escalation.
@@ -410,6 +497,7 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
                     champ_shadow_p, cp, y[st:en].astype(int), champ.train_prior,
                     a["gate"]["margin"], a["gate"]["recall_tol"],
                     fair_prior=policy.fair_gate, cand_prior=c.train_prior,
+                    require_directions=policy.strict_repairs,
                 )
                 if shadow["decays"][k] is not None:
                     info_k["decay"] = shadow["decays"][k]
@@ -428,7 +516,7 @@ def simulate(X: np.ndarray, y: np.ndarray, champ: Champion, ks_thresholds: np.nd
                 ks_rejected_at = (s, shadow["level"])
                 if shadow["level"] == 3 and l1_anesthesia and not sm.model_wrong():
                     # Full L3 could not beat the damped L1 tourniquet on unseen data (e.g. unlearnable noise):
-                    # stop futile L3 thrashing while keeping low_trust active (champ.T > l1_t_escalate).
+                    # Stop repeated L3 attempts. Elevated T still needs evidence for trust recovery.
                     l1_anesthesia = False
                 cooling_until = max(cooling_until, s + a["cooldown_s"])
                 event(s, "reject", level=shadow["level"], **info)

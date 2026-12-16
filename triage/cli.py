@@ -1,6 +1,7 @@
 """The `triage` command.
 
     triage check          is this computer ready? (files, power, speed, decisions equal the evaluation)
+    triage check --live-only   check Binance depth, trades and snapshot without running the replay
     triage demo           the recorded FOMC decision, played through the whole system
     triage demo --story cpi       the gate refuses a model with a better score
     triage live           Binance right now (needs internet)

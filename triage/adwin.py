@@ -217,6 +217,8 @@ class ADWIN:
         return self.total / self.width
 
     def update(self, x: float) -> None:
+        if not math.isfinite(x):
+            raise ValueError("non-finite ADWIN input")
         if self._drift_detected:
             self._reset()
         self._drift_detected = self._helper.update(x)

@@ -3,8 +3,7 @@
 Addresses two fundamental limits of single-head slow-path adaptation:
   1. First-10-minute paralysis: shifts weight across pre-trained regime heads in seconds
      using only matured t-1s log losses (zero retrain delay, zero shadow-gate wait).
-  2. Transient-shock rollback: permanently retains the Calm Anchor head so weight snaps
-     back automatically once a temporary CPI/FOMC spike mean-reverts.
+  2. Retains Calm so its weight can recover when its relative losses improve.
 
 Four-head bank (or 3-head when no strictly earlier stressed day exists):
   0. calm      : frozen copy of the initial deployed champion (permanent rollback anchor)
@@ -18,8 +17,7 @@ Fixed-Share update on matured second s-1 (strictly causal):
   w_tilde_m  propto  w_{s, m} * exp(-eta * ll_{m, s-1})
   w_{s+1, m}  =  (1 - alpha) * w_tilde_m + alpha / M
 
-Theoretical tracking regret (Herbster & Warmuth 1998) holds for arbitrary non-IID,
-autocorrelated sequences with K regime switches: O((K + 1) log M + K log(T / K)).
+This delayed, tempered implementation makes no instantaneous rollback or regret guarantee.
 """
 from __future__ import annotations
 
@@ -29,7 +27,7 @@ from pathlib import Path
 import lightgbm as lgb
 import numpy as np
 
-from triage.adapt import Champion, softmax
+from triage.adapt import Champion, check_labels, check_probabilities, softmax
 from triage.data import available, load_features, time_split, xy
 from triage.models import EPS, make_model, row_log_loss
 
@@ -62,6 +60,8 @@ class DefensivePriorHead:
 
     def __init__(self, init_prior=None, halflife_s: float = 60.0, uniform_mix: float = 0.05):
         p0 = np.asarray(init_prior if init_prior is not None else [1 / 3] * 3, dtype=np.float64)
+        if p0.shape != (3,) or not np.isfinite(p0).all() or (p0 < 0).any() or p0.sum() <= 0:
+            raise ValueError("invalid defensive prior")
         p0 = np.clip(p0, 1e-4, 1.0)
         p0 /= p0.sum()
         self.ewma = p0.copy()
@@ -79,6 +79,7 @@ class DefensivePriorHead:
     def update(self, y_matured: np.ndarray) -> None:
         if len(y_matured) == 0:
             return
+        check_labels(y_matured)
         freq = np.bincount(y_matured.astype(int), minlength=3) / float(len(y_matured))
         self.ewma = self.decay * self.ewma + (1.0 - self.decay) * freq
 
@@ -104,6 +105,8 @@ class FixedShareBank:
         )
         self.eta = float(eta)
         self.alpha = float(alpha)
+        if not (0 <= self.alpha <= 1 and math.isfinite(self.eta) and self.eta >= 0):
+            raise ValueError("invalid learning or sharing rate")
 
         self.active_names: list[str] = ["calm"]
         if stressed is not None:
@@ -201,6 +204,8 @@ class FixedShareBank:
         p1 += wd * float(dp[1])
         p2 += wd * float(dp[2])
 
+        if not math.isfinite(p0 + p1 + p2):
+            raise ValueError("non-finite head prediction")
         if p0 < EPS:
             p0 = EPS
         if p1 < EPS:
@@ -249,6 +254,7 @@ class FixedShareBank:
 
         P_ens = np.zeros((n, 3), dtype=np.float64)
         for name, w in zip(self.active_names, self.weights):
+            check_probabilities(head_P[name], n)
             P_ens += w * head_P[name]
         P_ens = _clip_norm(P_ens)
         self._last_head_P = head_P
@@ -260,16 +266,21 @@ class FixedShareBank:
         if hp is None or len(y_matured) == 0:
             return self.weights.copy()
 
+        check_labels(y_matured)
+        for name in self.active_names:
+            check_probabilities(hp[name], len(y_matured))
         y_int = y_matured.astype(int)
         losses = np.array([float(row_log_loss(y_int, hp[name]).mean()) for name in self.active_names],
                           dtype=np.float64)
         # Stable log-space exponential weights update
         log_w = np.log(np.maximum(self.weights, 1e-15)) - self.eta * losses
+        if not np.isfinite(log_w).all():
+            raise ValueError("invalid weight update")
         log_w -= log_w.max()
         w_tilde = np.exp(log_w)
         w_tilde /= w_tilde.sum()
 
-        # Fixed-share mixing: guarantees O(K log(MT/K)) tracking regret and fast rollback
+        # Fixed share puts a positive floor under every weight when alpha > 0.
         m = len(self.active_names)
         self.weights = (1.0 - self.alpha) * w_tilde + (self.alpha / m)
         self.weights /= self.weights.sum()

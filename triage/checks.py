@@ -84,6 +84,8 @@ class KSMonitor:
         return self.thresholds
 
     def push(self, x_sec: np.ndarray) -> None:
+        if not np.isfinite(x_sec).all():
+            raise ValueError("non-finite KS input")
         self.hist.append(x_sec)
 
     def evaluate(self) -> tuple[bool, int, np.ndarray | None]:
@@ -177,6 +179,8 @@ class ChampionRefKSMonitor:
         self.family_thresholds = np.asarray(family_thresholds, dtype=np.float64)
 
     def push(self, x_sec: np.ndarray) -> None:
+        if not np.isfinite(x_sec).all():
+            raise ValueError("non-finite KS input")
         self.hist.append(x_sec)
 
     def evaluate(self) -> tuple[bool, int, np.ndarray | None]:
@@ -231,6 +235,8 @@ class SurpriseMonitor:
 
     def update(self, x_sec: float) -> bool:
         """Feed one per-second mean. Returns True if ADWIN fired upward on this update."""
+        if not np.isfinite(x_sec):
+            raise ValueError("non-finite surprise")
         before = self.adwin.estimation
         self.t += 1
         self.adwin.update(self._to_adwin(x_sec))
@@ -315,6 +321,41 @@ class SurpriseMonitor:
         return self.model_wrong()
 
 
+class TrustRecovery:
+    """Allow sustained out-of-sample skill to clear the temperature warning only.
+
+    Called once per forecast second, before this second's labels are processed.
+    A renewed fault or an unsupported skill window revokes recovery immediately.
+    """
+
+    def __init__(self, required_s: int, resume_weight: float, alarm_weight: float):
+        if not isinstance(required_s, int) or required_s < 1:
+            raise ValueError("recovery duration must be a positive number of seconds")
+        if not 0 < resume_weight < alarm_weight <= 1:
+            raise ValueError("resume weight must be positive and below the alarm weight")
+        self.required_s = required_s
+        self.resume_weight = resume_weight
+        self.alarm_weight = alarm_weight
+        self.reset()
+
+    def reset(self) -> None:
+        self.clear_s = 0
+        self.recovered = False
+
+    def update(self, *, high_temperature: bool, blocked: bool,
+               defensive_weight: float, skill: float) -> bool:
+        if (not high_temperature or blocked or not np.isfinite(skill) or skill <= 0
+                or not 0 <= defensive_weight < self.alarm_weight):
+            self.reset()
+        elif not self.recovered:
+            if defensive_weight < self.resume_weight:
+                self.clear_s += 1
+                self.recovered = self.clear_s >= self.required_s
+            else:
+                self.clear_s = 0
+        return self.recovered
+
+
 class SkillMonitor:
     """Murphy / Brocker proper-scoring-rule normalized skill monitor (McFadden pseudo-R^2):
         RelSkill_w(q) = 1 - mean_NLL_w(q) / H(pi_w)
@@ -363,6 +404,10 @@ class SkillMonitor:
         return float(np.median(skills)) if skills else 0.10
 
     def update(self, ll_mean_sec: float, y_counts_sec: np.ndarray) -> None:
+        counts = np.asarray(y_counts_sec)
+        if (not np.isfinite(ll_mean_sec) or counts.shape != (3,)
+                or not np.isfinite(counts).all() or (counts < 0).any()):
+            raise ValueError("invalid skill inputs")
         self.ll_hist.append(float(ll_mean_sec))
         self.y_counts.append(np.asarray(y_counts_sec, dtype=np.float64))
 
@@ -431,6 +476,11 @@ class PriorMonitor:
         return float(np.quantile(tvs, quantile)) + margin
 
     def update(self, p_mean_sec: np.ndarray, y_freq_sec: np.ndarray) -> None:
+        for values in (p_mean_sec, y_freq_sec):
+            values = np.asarray(values)
+            if (values.shape != (3,) or not np.isfinite(values).all()
+                    or (values < 0).any() or abs(values.sum() - 1) > 1e-5):
+                raise ValueError("invalid class distribution")
         self.p_hist.append(np.asarray(p_mean_sec, dtype=np.float64))
         self.y_hist.append(np.asarray(y_freq_sec, dtype=np.float64))
 

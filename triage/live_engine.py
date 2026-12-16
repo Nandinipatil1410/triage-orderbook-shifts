@@ -27,7 +27,7 @@ from typing import Callable, Iterable, Iterator
 
 import numpy as np
 
-from triage.book import GAP, OK, OrderBook
+from triage.book import GAP, OK, OrderBook, sequence_id
 from triage.raw_io import iter_raw
 from triage.stream import H, RPS
 from triage.stream_features import StreamingFeatures
@@ -70,7 +70,10 @@ class LiveGrid:
 
     def _trade(self, d: dict) -> None:
         self.n["trades"] += 1
-        k = -(-int(d["T"]) // 100)
+        qty = float(d["q"])
+        if not (math.isfinite(qty) and qty > 0 and isinstance(d["m"], bool)) or isinstance(d["q"], bool):
+            raise ValueError("invalid trade")
+        k = -(-sequence_id(d["T"]) // 100)
         if self.next_k is not None and k < self.next_k:   # its own tick has already closed
             if self.next_k - k > LATE_TICKS:
                 self.n["dropped_trades"] += 1              # e.g. trades fetched again after a reconnect
@@ -80,7 +83,10 @@ class LiveGrid:
         slot = self.trades.get(k)
         if slot is None:
             slot = self.trades[k] = [0.0, 0.0]
-        slot[1 if d["m"] else 0] += float(d["q"])          # m = buyer is maker, so the taker sold
+        side = 1 if d["m"] else 0
+        if not math.isfinite(slot[side] + qty):
+            raise ValueError("trade volume overflow")
+        slot[side] += qty          # m = buyer is maker, so the taker sold
 
     def _close(self, k: int):
         """Tick k, or None when the book is not usable at that moment."""
@@ -96,11 +102,30 @@ class LiveGrid:
         """`records` yields (channel, payload); a payload is raw JSON text or a parsed dict."""
         book, buffer = self.book, []
         for c, raw in records:
+            t0 = _pc()
+            try:
+                d = json.loads(raw) if isinstance(raw, (str, bytes)) else raw
+                if not isinstance(d, dict):
+                    raise ValueError("invalid record")
+                if c in ("trade", "tradebf"):
+                    self._trade(d)
+                    continue
+                if c == "depth":
+                    T = sequence_id(d["T"])
+                    for field in ("U", "u", "pu"):
+                        sequence_id(d[field])
+                    if self.last_T is not None and T < self.last_T:
+                        raise ValueError("out of order depth")
+            except (ValueError, KeyError, TypeError, OverflowError):
+                if c in ("trade", "tradebf"):
+                    self.n["dropped_trades"] += 1
+                elif c in ("depth", "snap", "meta"):
+                    book.invalidate()
+                    buffer, self.last_T = [], None
+                    self.n["gaps"] += 1
+                continue
             if c == "depth":
-                t0 = _pc()
                 self.extra = 0.0
-                d = json.loads(raw) if isinstance(raw, str) else raw
-                T = int(d["T"])
                 k = -(-T // 100)
                 if self.next_k is None:
                     self.next_k = k
@@ -136,15 +161,19 @@ class LiveGrid:
                 if was_synced:
                     self.t_message.append(total + self.extra)
                     self.t_book.append(total - t_ticks)
-            elif c in ("trade", "tradebf"):
-                self._trade(json.loads(raw) if isinstance(raw, str) else raw)
             elif c == "snap":
                 if book.synced:
                     continue
-                book.load_snapshot(json.loads(raw) if isinstance(raw, str) else raw)
+                book.load_snapshot(d)
+                if not book.synced:
+                    continue
+                self.last_T = None
                 for i, b in enumerate(buffer):
                     was_first = book.first_pending
-                    if book.apply(b) == GAP:
+                    state = book.apply(b)
+                    if state == OK:
+                        self.last_T = sequence_id(b["T"])
+                    if state == GAP:
                         if not was_first:
                             buffer = buffer[i:]
                         break
@@ -152,9 +181,9 @@ class LiveGrid:
                     buffer = []
                     self.n["syncs"] += 1
             elif c == "meta":
-                d = json.loads(raw) if isinstance(raw, str) else raw
                 if d.get("event") == "disconnect" and d.get("stream") == "depth":
                     book.invalidate()
+                    self.last_T = None
                     buffer = []
 
 
@@ -187,6 +216,7 @@ class LiveSession:
         self.P_live = np.zeros((n, 3))
         self._lmid = np.zeros(n)
         self.t_tick: list[float] = []      # features + forecast per tick, seconds
+        self.slow_samples = []
         self.slow_s = 0.0                  # time the last slow-path pass took
         self._t_slow0 = 0.0
         self.rows = 0
@@ -228,6 +258,7 @@ class LiveSession:
 
     def end_second(self, s: int, log, bank, champ) -> None:
         self.slow_s = _pc() - self._t_slow0
+        self.slow_samples.append(self.slow_s)
         self.seconds = s + 1
         if s % 10 == 0 and not gc.isenabled():
             gc.collect(1)

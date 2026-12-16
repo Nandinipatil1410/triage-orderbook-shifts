@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from heapq import nlargest, nsmallest
 from itertools import islice
+from math import isfinite
 from typing import Iterable
 
 from sortedcontainers import SortedDict
@@ -24,12 +25,38 @@ GAP = "gap"        # sequence broken -> book invalid, need a new snapshot
 NOT_SYNCED = "not_synced"  # no snapshot loaded yet / book invalid
 
 
+def sequence_id(value) -> int:
+    if type(value) is int and value >= 0:
+        return value
+    if isinstance(value, str) and value.isascii() and value.isdecimal():
+        return int(value)
+    raise ValueError("expected a non-negative integer")
+
+
+def _levels(rows):
+    # Parse both sides completely before changing prices, quantities or sequence state.
+    if not isinstance(rows, (list, tuple)):
+        raise ValueError("invalid depth levels")
+    result = []
+    for pair in rows:
+        if not isinstance(pair, (tuple, list)) or len(pair) != 2:
+            raise ValueError("invalid price/quantity pair")
+        price, qty = pair
+        if isinstance(price, bool) or isinstance(qty, bool):
+            raise ValueError("boolean depth field")
+        p, q = float(price), float(qty)
+        if not (isfinite(p) and isfinite(q) and p > 0 and q >= 0):
+            raise ValueError("invalid depth value")
+        result.append((p, q))
+    return result
+
+
 class OrderBook:
     """Exact local order book for Binance USDS-M futures diff-depth streams.
 
-    When `hot_bps` is set (default 20 bps), uses a two-tier structure:
+    When `hot_bps` is set (default 5 bps), uses a two-tier structure:
       * `bids` / `asks`: plain O(1) dicts holding active levels within `prune_bps`
-        (default +/-500 bps = +/-5% of touch, pruning stale deep levels so `_reseed_hot`
+        (default +/-200 bps = +/-2% of touch, pruning stale deep levels so `_reseed_hot`
         stays O(1)-bounded with zero tail spikes; pass `prune_bps=None` to retain all).
       * `_hot_b` / `_hot_a`: tiny SortedDicts holding only levels within `hot_bps`
         of the touch (all bids >= _lo, all asks <= _hi).
@@ -61,16 +88,21 @@ class OrderBook:
 
     # ------------------------------------------------------------------ sync
     def load_snapshot(self, snap: dict) -> None:
+        try:
+            snapshot_id = sequence_id(snap["lastUpdateId"])
+            bids = {p: q for p, q in _levels(snap["bids"]) if q}
+            asks = {p: q for p, q in _levels(snap["asks"]) if q}
+        except (ValueError, TypeError, KeyError, OverflowError):
+            self.invalidate()
+            return
         if self.hot_bps is None:
-            self.bids = SortedDict({float(p): float(q) for p, q in snap["bids"] if float(q) > 0})
-            self.asks = SortedDict({float(p): float(q) for p, q in snap["asks"] if float(q) > 0})
+            self.bids, self.asks = SortedDict(bids), SortedDict(asks)
         else:
-            self.bids = {float(p): float(q) for p, q in snap["bids"] if float(q) > 0}
-            self.asks = {float(p): float(q) for p, q in snap["asks"] if float(q) > 0}
+            self.bids, self.asks = bids, asks
             self._hot_b, self._hot_a = SortedDict(), SortedDict()   # forget the old book's zones
             self._prune_lo, self._prune_hi = 0.0, float("inf")
             self._reseed_hot()
-        self.snapshot_id = int(snap["lastUpdateId"])
+        self.snapshot_id = snapshot_id
         self.last_u = None
         self.synced = True
         self.first_pending = True
@@ -140,10 +172,17 @@ class OrderBook:
         """Apply one depthUpdate event. Returns OK / STALE / GAP / NOT_SYNCED."""
         if not self.synced:
             return NOT_SYNCED
-        U, u, pu = int(ev["U"]), int(ev["u"]), int(ev["pu"])
-        if self.first_pending:
-            if u < self.snapshot_id:
+        try:
+            U, u, pu = sequence_id(ev["U"]), sequence_id(ev["u"]), sequence_id(ev["pu"])
+            if U > u:
+                raise ValueError("reversed sequence range")
+            if self.first_pending and u < self.snapshot_id:
                 return STALE
+            bids, asks = _levels(ev["b"]), _levels(ev["a"])
+        except (TypeError, ValueError, KeyError, OverflowError):
+            self.invalidate()
+            return GAP
+        if self.first_pending:
             if U > self.snapshot_id:
                 # snapshot is older than the first event we have -> missed updates
                 self.invalidate()
@@ -154,11 +193,11 @@ class OrderBook:
                 self.invalidate()
                 return GAP
         if self.hot_bps is None:
-            self._update(self.bids, ev["b"])
-            self._update(self.asks, ev["a"])
+            self._update(self.bids, bids)
+            self._update(self.asks, asks)
         else:
-            self._update_two_tier_bids(self.bids, self._hot_b, ev["b"], self._lo, self._prune_lo)
-            self._update_two_tier_asks(self.asks, self._hot_a, ev["a"], self._hi, self._prune_hi)
+            self._update_two_tier_bids(self.bids, self._hot_b, bids, self._lo, self._prune_lo)
+            self._update_two_tier_asks(self.asks, self._hot_a, asks, self._hi, self._prune_hi)
         self.last_u = u
         return OK
 

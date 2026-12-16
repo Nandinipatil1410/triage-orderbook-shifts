@@ -28,7 +28,9 @@ import platform
 import shutil
 import signal
 import socket
+import threading
 import time
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -36,7 +38,7 @@ import aiohttp
 import websockets
 import yaml
 
-from triage.book import GAP, OK, STALE, OrderBook
+from triage.book import GAP, OK, STALE, OrderBook, sequence_id
 from triage.paths import asset
 
 log = logging.getLogger("recorder")
@@ -93,6 +95,8 @@ class PartWriter:
 
 
 class Recorder:
+    writes_to_disk = True
+
     def __init__(self, cfg: dict, duration_s: float | None = None) -> None:
         self.cfg = cfg
         self.symbol = cfg["symbol"]
@@ -105,6 +109,8 @@ class Recorder:
         self.stop = asyncio.Event()
         self.resync_requested = False
         self.last_depth_t = 0.0
+        self.valid_depth_at = 0.0
+        self._next_family = {}
         self.last_trade_t = 0.0
         self.last_agg_id: int | None = None
         self.stats = dict(depth=0, trade=0, tradebf=0, snaps=0, gaps=0, trade_gaps=0,
@@ -125,20 +131,47 @@ class Recorder:
             t1 = time.time()
             return js["serverTime"] - (t0 + t1) / 2 * 1000
         except Exception as e:  # noqa: BLE001
-            log.warning("clock check failed: %s", e)
+            log.warning("Binance REST clock check failed (%r). Continuing to the streams.", e)
             return None
 
     async def fetch_snapshot(self) -> tuple[dict, str]:
         return await self.get_json("/fapi/v1/depth", symbol=self.symbol,
                                    limit=self.cfg["snapshot_limit"])
 
+    @asynccontextmanager
+    async def _connect(self, stream: str, max_size: int):
+        """Use the system default first. Retry stalled opens on each IP family.
+
+        Keep normal TLS, DNS and proxy settings. A disconnect after a successful
+        handshake is a separate condition and should start with the default again.
+        """
+        families = (socket.AF_UNSPEC, socket.AF_INET, socket.AF_INET6)
+        labels = ("automatic", "IPv4", "IPv6")
+        index = self._next_family.get(stream, 0)
+        options = {"family": families[index]} if index else {}
+        opened = False
+        try:
+            async with websockets.connect(self.cfg[f"{stream}_ws"], open_timeout=10,
+                                          max_size=max_size, close_timeout=3, **options) as ws:
+                opened = True
+                self._next_family[stream] = 0
+                yield ws
+        except OSError as exc:
+            if opened:
+                raise
+            next_index = (index + 1) % len(families)
+            self._next_family[stream] = next_index
+            if isinstance(exc, TimeoutError):
+                raise TimeoutError(f"{labels[index]} opening handshake timed out after 10 s, "
+                                   f"next attempt {labels[next_index]}") from exc
+            raise
+
     # ---------------------------------------------------------------- depth
     async def depth_loop(self) -> None:
         backoff = 1
         while not self.stop.is_set():
             try:
-                async with websockets.connect(self.cfg["depth_ws"], open_timeout=10,
-                                              max_size=2**24, close_timeout=3) as ws:
+                async with self._connect("depth", 2**24) as ws:
                     log.info("depth connected")
                     self.writer.meta("connect", stream="depth")
                     backoff = 1
@@ -161,11 +194,18 @@ class Recorder:
         buffer: list[dict] = []
         snap_task: asyncio.Task | None = None
         stale = self.cfg["stale_seconds"]
+        previous_ts = None
         while not self.stop.is_set():
             raw = await asyncio.wait_for(ws.recv(), timeout=stale)
             t = time.time_ns()
             self.last_depth_t = t / 1e9
             ev = json.loads(raw)
+            timestamp = sequence_id(ev["T"])
+            if previous_ts is not None and timestamp < previous_ts:
+                raise ValueError("out of order depth")
+            previous_ts = timestamp
+            for field in ("U", "u", "pu"):
+                sequence_id(ev[field])
             if self.writer.first_U_in_part is None:
                 self.writer.first_U_in_part = ev["U"]
             self.writer.write_raw(t, "depth", raw)
@@ -179,6 +219,8 @@ class Recorder:
 
             if self.book.synced:
                 st = self.book.apply(ev)
+                if st == OK:
+                    self.valid_depth_at = time.monotonic()
                 if st == GAP:
                     self.stats["gaps"] += 1
                     self.stats["synced_since"] = None
@@ -204,9 +246,14 @@ class Recorder:
                 self.writer.write_raw(time.time_ns(), "snap", snap_raw)
                 self.stats["snaps"] += 1
                 self.book.load_snapshot(snap)
+                if not self.book.synced:
+                    self.writer.meta("invalid_snapshot")
+                    continue
                 for i, b in enumerate(buffer):
                     was_first = self.book.first_pending
                     st = self.book.apply(b)
+                    if st == OK:
+                        self.valid_depth_at = time.monotonic()
                     if st == GAP:
                         # was_first: snapshot older than our buffer -> keep buffer, fetch newer.
                         # otherwise a real break inside the buffer -> keep events from the break.
@@ -228,8 +275,7 @@ class Recorder:
         backoff = 1
         while not self.stop.is_set():
             try:
-                async with websockets.connect(self.cfg["trade_ws"], open_timeout=10,
-                                              max_size=2**22, close_timeout=3) as ws:
+                async with self._connect("trade", 2**22) as ws:
                     log.info("trades connected")
                     self.writer.meta("connect", stream="trade")
                     backoff = 1
@@ -318,6 +364,8 @@ class Recorder:
                 last_flush = now
             if now - last_status >= self.cfg["status_every_seconds"]:
                 last_status = now
+                if not self.writes_to_disk:
+                    continue
                 self.write_status(now)
                 free_gb = shutil.disk_usage(self.out_dir).free / 1e9
                 if free_gb < self.cfg["min_free_gb"]:
@@ -350,8 +398,9 @@ class Recorder:
 
     # ---------------------------------------------------------------- main
     async def run(self) -> None:
-        self.out_dir.mkdir(parents=True, exist_ok=True)
-        if hasattr(signal, "SIGTERM") and os.name != "nt":
+        if self.writes_to_disk:
+            self.out_dir.mkdir(parents=True, exist_ok=True)
+        if os.name != "nt" and threading.current_thread() is threading.main_thread() and hasattr(signal, "SIGTERM"):
             # systemd stop / VM shutdown -> close the file cleanly instead of being killed
             loop = asyncio.get_running_loop()
             loop.add_signal_handler(signal.SIGTERM, self.stop.set)

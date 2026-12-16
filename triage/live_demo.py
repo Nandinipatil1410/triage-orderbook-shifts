@@ -14,7 +14,7 @@ Once the package is installed, plain `triage check`, `triage demo` and so on wor
 
 Options: --speed 20 (stream seconds per real second, 0 = as fast as possible), --minutes N.
 
-What runs: the models, thresholds and code of the saved evaluation (`triage.stream.simulate`).
+Recordings use the evaluated v4 policy. The Binance live feed uses the 4.1 policy.
   FOMC, calm, flip, bench, live   raw exchange messages -> order book -> 100 ms ticks -> 20 features
                                   -> forecast -> checks -> diagnosis -> fix -> gate
   --story                         the same loop on the evaluated 100 ms rows of that event (the CPI
@@ -190,7 +190,7 @@ class View:
         if ia and not self.on["input"]:
             n = next((e["n_features"] for e in new if e["kind"] == "input_alarm"), 0)
             self.counts["alarms"] += 1
-            self.event(ts, "ALARM", f"inputs have changed ({n} of 5 feature groups)", "red")
+            self.event(ts, "ALARM", f"KS inputs have changed ({n} of 5 feature groups)", "red")
         if mw and not self.on["wrong"]:
             self.counts["alarms"] += 1
             self.event(ts, "ALARM", "the model is more wrong than its own probabilities allow", "red")
@@ -230,7 +230,9 @@ class View:
 
     def _gate_text(self, e) -> str:
         a, b = e["ll_champion"], e["ll_candidate"]
-        ch = (a - b) / a * 100
+        if e.get("reason") == "insufficient_directional_support":
+            return f"Too few observations in one direction. Down, flat, up counts {e['class_counts']}."
+        ch = (a - b) / max(a, 1e-15) * 100
         out = f"Log loss {a:.3f} -> {b:.3f} ({abs(ch):.1f}% {'better' if ch >= 0 else 'worse'})"
         old, new = e.get("recall_champion"), e.get("recall_candidate")
         if e["kind"] == "reject" and old:
@@ -280,14 +282,19 @@ class View:
 
 
 # ---------------------------------------------------------------------- running
-def _simulate(ses, setup, cfg):
+def _simulate(ses, setup, cfg, *, live=False):
     """Run the evaluated simulator. Ctrl+C ends it early and returns what has been shown so far."""
     quiet_gc()
     try:
         return simulate(ses.X, ses.y, setup.champion(), setup.thr, setup.tau, cfg,
-                        Policy.v4_hedge(name="triage_v4_combined"), v4_calib=setup.v4_calib,
+                        (Policy.hardened() if live else Policy.v4_hedge(name="triage_v4_combined")),
+                        v4_calib=setup.v4_calib,
                         stressed_head=setup.stressed(), hooks=ses)
     except KeyboardInterrupt:
+        # A silent preflight needs the complete replay. Propagate cancellation
+        # instead of returning an empty receipt or a plausible partial log.
+        if ses.view.quiet and not live:
+            raise
         ses.ended = "stopped"
         ses.view.line()
         ses.view.line("stopped")
@@ -350,44 +357,61 @@ def run_live(model_day: str, minutes: float | None = None, out=None) -> dict:
     from triage.live_feed import FeedError, LiveFeed
     cfg, setup = load_config(), load_setup(model_day)
     view = View(setup.theta_mm, speed=0, out=out)
-    _banner(view, ["TRIAGE v4  LIVE, Binance BTCUSDT perpetual (public market data)",
+    _banner(view, ["TRIAGE v4.1  LIVE, Binance BTCUSDT perpetual (public market data)",
                    f"Model trained on {model_day}. The 5-minute windows fill first, then forecasts start.",
                    "Press Ctrl+C to stop."])
     feed = LiveFeed(cfg["recorder"]).start()
-    view.status("connecting to Binance ...")
+    view.line("Connecting to Binance depth, trades and REST snapshot (up to 60 s) ...")
     try:
         feed.wait_until_synced()
-    except FeedError:
+    except BaseException:
         feed.stop()
         raise
+    view.line("Binance order book synchronized and trades received. Warming up for 300 s.")
     view.stop_wall = time.time() + minutes * 60 if minutes else None
-    raw = RawSource(feed.records())
+    raw = RawSource(feed.records(silence_s=cfg["recorder"]["stale_seconds"]))
 
     def warm(n, ts, mid):
-        view.status(f"{hms(ts)} UTC  mid {mid:,.1f}  filling the 5-minute windows:"
-                    f" {n // RPS} of {WARMUP_TICKS // RPS} s")
+        message = (f"{hms(ts)} UTC  mid {mid:,.1f}  filling the 5-minute windows:"
+                   f" {n // RPS} of {WARMUP_TICKS // RPS} s")
+        if not view.tty and n % (30 * RPS) == 0:
+            view.line(message)
+        else:
+            view.status(message)
         if view.stop_wall is not None and time.time() > view.stop_wall:
             raise KeyboardInterrupt
 
     ses = None
+    total_s = 0
+    slow_samples = []
+    started = time.monotonic()
     try:
         while True:
             view.ev_i, view.calm_P = 0, []
             ses = LiveSession(raw, cfg["labels"]["k"], view=view, on_warmup=warm)
-            _simulate(ses, setup, cfg)
+            try:
+                _simulate(ses, setup, cfg, live=True)
+            finally:
+                total_s += ses.seconds
+                slow_samples.extend(ses.slow_samples)
             if ses.ended == "stopped":
                 break
             if ses.ended == "end":
-                view.line("no message for 60 s, the live feed has stopped", "red")
-                break
-            view.line("stream gap: the book has resynced and the 5-minute windows fill again", "yellow")
+                raise FeedError("live feed ended")
+            view.line("stream gap, waiting for a synchronized book and five continuous minutes", "yellow")
     finally:
         feed.stop()
-    if ses is not None and ses.t_tick:
+        elapsed = time.monotonic() - started
+        view.line(f"{total_s} forecast seconds in {elapsed:.1f} wall seconds including warm-up and gaps.")
+        if slow_samples:
+            slow = percentiles_ms(slow_samples)
+            view.line(f"Inline work per second including fits, p99 {slow['p99_ms']:.2f} ms, max {slow['max_ms']:.2f} ms.")
+        view.line(f"Peak queue wait {feed.max_delay_s * 1000:.1f} ms, {feed.backlog} messages pending at stop.")
+    if ses is not None and ses.t_tick and len(raw.grid.t_message) > ses.first_message:
         msg = percentiles_ms(raw.grid.t_message[ses.first_message:])
         res = dict(message=msg, tick=percentiles_ms(ses.t_tick), grid=dict(raw.grid.n), seconds=ses.seconds)
         view.line()
-        view.line(f"Live run: {ses.seconds} s of forecasts, raw message to forecast p50 {msg['p50_ms']:.2f} ms, "
+        view.line(f"Last segment: {ses.seconds} s of forecasts, internal processing p50 {msg['p50_ms']:.2f} ms, "
                   f"p99 {msg['p99_ms']:.2f} ms, {raw.grid.n['gaps']} sequence gaps")
     else:
         view.line()
@@ -445,12 +469,16 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     try:
         if a.live:
-            from triage.live_feed import FeedError
+            try:
+                from triage.live_feed import FeedError
+            except ImportError as e:
+                print(f"Live feed dependency unavailable ({e}). Run triage check.")
+                return 1
             try:
                 run_live(a.model_day, a.minutes)
             except FeedError as e:
-                print(f"\nNo live data ({e}). Showing the recorded FOMC decision instead.\n")
-                fomc(a.speed, a.minutes, model_day=a.model_day)
+                print(f"Live feed stopped ({e}). For the recorded FOMC replay run triage demo.")
+                return 1
         elif a.story:
             run_story(a.story, a.speed, a.minutes)
         elif a.calm or a.flip:
@@ -459,6 +487,12 @@ def main(argv: list[str] | None = None) -> int:
             bench(a.minutes or 10)
         else:
             fomc(a.speed, a.minutes, model_day=a.model_day)
+    except KeyboardInterrupt:
+        print("Stopped.")
+        return 130
+    except ValueError as e:
+        print(f"Processing stopped ({e}).")
+        return 1
     except FileNotFoundError as e:
         print(f"\n{e}\nRun: python -m triage check")
         return 1

@@ -7,6 +7,17 @@ import numpy as np
 from triage.models import decide, make_model, row_log_loss
 
 
+def check_labels(y):
+    if y.ndim != 1 or not len(y) or not np.isin(y, (0, 1, 2)).all():
+        raise ValueError("expected matured down, flat or up labels")
+
+
+def check_probabilities(p, n):
+    if (p.shape != (n, 3) or not np.isfinite(p).all() or (p < 0).any()
+            or np.any(np.abs(p.sum(axis=1) - 1.) > 1e-5)):
+        raise ValueError("invalid three-class probabilities")
+
+
 def softmax(z: np.ndarray) -> np.ndarray:
     z = z - z.max(1, keepdims=True)
     e = np.exp(z)
@@ -104,11 +115,14 @@ def fit_temperature(raw: np.ndarray, y: np.ndarray) -> float:
     return float(1.0 / beta)
 
 
-def fit_affine_l1(raw: np.ndarray, y: np.ndarray, reg: float = 1e-4) -> tuple[float, np.ndarray]:
+def fit_affine_l1(raw: np.ndarray, y: np.ndarray, reg: float = 1e-4, *, legacy: bool = False) -> tuple[float, np.ndarray]:
     """L1+: scalar temperature T + 3-class logit bias b minimising log loss of
     softmax(raw / T + b) with tiny L2 ridge on b (identifiability: b[1] = 0).
-    Solves both confidence miscalibration AND class-prior shifts in ~1-2 ms."""
+    Use a bounded optimizer on new runs. The v4 replay retains the original Newton fit."""
     z = np.ascontiguousarray(raw, dtype=np.float64)
+    check_labels(np.asarray(y))
+    if z.shape != (len(y), 3) or not np.isfinite(z).all():
+        raise ValueError("invalid calibration logits")
     y = np.asarray(y, dtype=np.intp)
     n = len(y)
     z0, z1, z2 = z[:, 0], z[:, 1], z[:, 2]
@@ -122,6 +136,27 @@ def fit_affine_l1(raw: np.ndarray, y: np.ndarray, reg: float = 1e-4) -> tuple[fl
         m = np.maximum(np.maximum(a0, a1), a2)
         lse = m + np.log(np.exp(a0 - m) + np.exp(a1 - m) + np.exp(a2 - m))
         return float(lse.mean()) - beta * zy_mean - b0 * y0_mean - b2 * y2_mean + 0.5 * reg * (b0 * b0 + b2 * b2)
+
+    if not legacy:
+        from scipy.optimize import minimize
+
+        def objective(params):
+            beta, b0, b2 = params
+            prob = softmax(z * beta + [b0, 0., b2])
+            return eval_loss(beta, b0, b2), np.array([
+                (prob * z).sum(axis=1).mean() - zy_mean,
+                prob[:, 0].mean() - y0_mean + reg * b0,
+                prob[:, 2].mean() - y2_mean + reg * b2,
+            ])
+
+        result = minimize(objective, [1., 0., 0.], jac=True, method="L-BFGS-B",
+                          bounds=[(.05, 20.), (-6., 6.), (-6., 6.)],
+                          options={"ftol": 1e-12, "gtol": 1e-8})
+        if not result.success or not np.isfinite(result.fun):
+            raise ArithmeticError(f"affine fit failed: {result.message}")
+        beta, b0, b2 = result.x
+        bias = np.array([b0, 0., b2])
+        return float(1 / beta), bias - bias.mean()
 
     beta, b0, b2 = 1.0, 0.0, 0.0
     cur_loss = eval_loss(beta, b0, b2)
@@ -177,36 +212,40 @@ def l2_refit(champ: Champion, X: np.ndarray, y: np.ndarray, decay: float) -> Cha
     return Champion(b, 1.0, champ.model_no + 1, 0, prior)
 
 
-def l3_retrain(champ: Champion, X: np.ndarray, y: np.ndarray, cfg: dict, val_frac: float = 0.2) -> Champion:
+def l3_retrain(champ: Champion, X: np.ndarray, y: np.ndarray, cfg: dict, val_frac: float = 0.2, *, purge_rows: int = 10) -> Champion:
     """L3: a new LightGBM on the recent window; its last 20% is used for early stopping."""
     n = len(y)
     cut = int(n * (1 - val_frac))
+    fit_end = cut - purge_rows
+    if purge_rows < 0 or fit_end <= 0 or cut >= n:
+        raise ValueError("not enough rows for purged L3 validation")
     m = make_model("lgbm", cfg)
     m.params["num_threads"] = cfg["adapt"]["l3_threads"]
     # short post-change windows: keep leaves at <= 1/10 of the training rows so trees can still split
     m.params["min_data_in_leaf"] = int(min(m.params["min_data_in_leaf"], max(100, cut // 10)))
-    m.fit(X[:cut], y[:cut], X[cut:], y[cut:])
-    prior = np.bincount(y, minlength=3) / n
+    m.fit(X[:fit_end], y[:fit_end], X[cut:], y[cut:])
+    prior_y = y[:fit_end] if purge_rows else y
+    prior = np.bincount(prior_y, minlength=3) / len(prior_y)
     return Champion(m.booster, 1.0, champ.model_no + 1, 0, prior)
 
 
 def guard_l1_fit(raw: np.ndarray, y: np.ndarray, champ_T: float = 1.0, champ_bias=None,
                  affine: bool = True, margin: float = 0.01, holdout_frac: float = 0.25,
-                 purge_rows: int = 10) -> tuple[bool, float, np.ndarray | None, dict]:
+                 purge_rows: int = 10, *, legacy: bool = False) -> tuple[bool, float, np.ndarray | None, dict]:
     """Causal chronological split-window guard for L1 / L1+ calibration.
 
     Fits (T, bias) on the earlier (1 - holdout_frac) of the matured window (minus a
     1-second purge gap so overlapping labels never straddle), then checks whether it
     improves log loss over the current champion's calibration on the unseen most-recent
     holdout slice by at least `margin` (relative). If it passes, refits on the full
-    matured window for lowest variance. Runs in ~2-3 ms with zero future lookahead.
+    matured window for lowest variance. Uses only matured labels.
     """
     n = len(y)
     cut = int(n * (1.0 - holdout_frac))
     fit_end = cut - purge_rows
     if fit_end < 200 or (n - cut) < 100:
         if affine:
-            T_f, b_f = fit_affine_l1(raw, y)
+            T_f, b_f = fit_affine_l1(raw, y, legacy=legacy)
         else:
             T_f, b_f = fit_temperature(raw, y), None
         return False, T_f, b_f, dict(reason="window_too_short", n=int(n))
@@ -220,7 +259,7 @@ def guard_l1_fit(raw: np.ndarray, y: np.ndarray, champ_T: float = 1.0, champ_bia
     ll_champ = float(row_log_loss(y_ho, softmax(zc)).mean())
 
     if affine:
-        T_tr, b_tr = fit_affine_l1(raw_fit, y_fit)
+        T_tr, b_tr = fit_affine_l1(raw_fit, y_fit, legacy=legacy)
         zn = raw_ho / T_tr + b_tr[None, :]
     else:
         T_tr, b_tr = fit_temperature(raw_fit, y_fit), None
@@ -230,7 +269,7 @@ def guard_l1_fit(raw: np.ndarray, y: np.ndarray, champ_T: float = 1.0, champ_bia
     ok = bool(ll_cand <= ll_champ * (1.0 - margin))
     if ok:
         if affine:
-            T_out, b_out = fit_affine_l1(raw, y)
+            T_out, b_out = fit_affine_l1(raw, y, legacy=legacy)
         else:
             T_out, b_out = fit_temperature(raw, y), None
     else:
@@ -248,7 +287,7 @@ def guard_l1_fit(raw: np.ndarray, y: np.ndarray, champ_T: float = 1.0, champ_bia
 def gate(champ_p: np.ndarray, cand_p: np.ndarray, y: np.ndarray, train_prior,
          margin: float, recall_tol: float,
          fair_prior: bool = False, cand_prior=None, recent_prior=None,
-         min_class_support: int = 15, min_recall_floor: float = 0.15) -> tuple[bool, dict]:
+         min_class_support: int = 15, min_recall_floor: float = 0.15, *, require_directions: bool = True) -> tuple[bool, dict]:
     """Promote only if the candidate's log loss on the unseen shadow block is better by
     `margin` (relative) and recall stays within tolerance.
 
@@ -257,11 +296,14 @@ def gate(champ_p: np.ndarray, cand_p: np.ndarray, y: np.ndarray, train_prior,
 
     Fair mode (`fair_prior=True`): evaluates each model using its own calibrated prior
     (`train_prior` for champion, `cand_prior` for candidate, or shared `recent_prior`),
-    requires `min_class_support` rows per class (falling back to pooled directional vs
-    flat so majority 'flat' is never judged alone), checks macro-recall drop <= `recall_tol`
+    requires support for both directions by default. Historical v4 permits the
+    pooled fallback with sparse labels. Checks macro-recall drop <= `recall_tol`
     across supported classes, and blocks any supported class from collapsing below
     `min_recall_floor` (when the champion was above the floor).
     """
+    check_labels(y)
+    for probabilities in (champ_p, cand_p):
+        check_probabilities(probabilities, len(y))
     ll_c, ll_n = float(row_log_loss(y, champ_p).mean()), float(row_log_loss(y, cand_p).mean())
     if not fair_prior:
         rec = []
@@ -274,6 +316,10 @@ def gate(champ_p: np.ndarray, cand_p: np.ndarray, y: np.ndarray, train_prior,
 
     p_c = recent_prior if recent_prior is not None else train_prior
     p_n = recent_prior if recent_prior is not None else (cand_prior if cand_prior is not None else train_prior)
+    for prior in (p_c, p_n):
+        if (np.shape(prior) != (3,) or not np.isfinite(prior).all()
+                or np.min(prior) < 0 or np.sum(prior) <= 0):
+            raise ValueError("invalid class prior")
     p_c = np.clip(np.asarray(p_c, dtype=np.float64), 1e-4, 1.0)
     p_n = np.clip(np.asarray(p_n, dtype=np.float64), 1e-4, 1.0)
     yh_c, yh_n = decide(champ_p, p_c), decide(cand_p, p_n)
@@ -282,6 +328,10 @@ def gate(champ_p: np.ndarray, cand_p: np.ndarray, y: np.ndarray, train_prior,
     rec_n = [float(((yh_n == k) & (y == k)).sum() / max(counts[k], 1)) for k in range(3)]
 
     supported = [k for k in range(3) if counts[k] >= min_class_support]
+    if require_directions and (0 not in supported or 2 not in supported):
+        return False, dict(reason="insufficient_directional_support", class_counts=counts,
+                           supported_classes=supported, ll_champion=ll_c, ll_candidate=ll_n,
+                           recall_champion=rec_c, recall_candidate=rec_n)
     if len(supported) < 2:
         # Never evaluate recall on majority 'flat' alone: pool non-flat {0, 2} as directional
         dir_mask = y != 1
@@ -305,6 +355,9 @@ def gate(champ_p: np.ndarray, cand_p: np.ndarray, y: np.ndarray, train_prior,
     return ok, dict(
         ll_champion=ll_c,
         ll_candidate=ll_n,
+        reason=("passed" if ok else "recall_floor" if collapsed else
+                "recall_drop" if macro_drop > recall_tol else "loss_margin"),
+        class_counts=counts,
         max_recall_drop=max_drop,
         macro_recall_drop=macro_drop,
         supported_classes=supported,

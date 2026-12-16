@@ -251,7 +251,8 @@ def _eval_stream(
                         dict(
                             t0_s=t0, warm_s=WARM_S, note=ep.note, events=log.events,
                             versions=log.versions, tau=float(tau),
-                            ks_thresholds=[float(v) for v in calib["thr"]],
+                            ks_thresholds=log.ks_history[0]["thresholds"],
+                            ks_history=log.ks_history,
                             ks_evals=log.ks_evals,
                             theta_mm=float(calib["t_th"]["theta_mm"]),
                             stressed_days=stressed_days,

@@ -2,6 +2,7 @@
 
     python -m triage check            # about 15 seconds
     python -m triage check --live     # also tries the Binance connection (up to a minute)
+    python -m triage check --live-only  # retry just the network check
 
 It loads the libraries, models, calibration and recordings the demo uses, checks power, disk and
 memory, replays the CPI release and compares every event with the saved evaluation, and times real
@@ -37,6 +38,9 @@ class Report:
 
     def ok(self, text: str) -> None:
         self._line("ok", text)
+
+    def progress(self, text: str) -> None:
+        self._line("...", text)
 
     def warn(self, text: str) -> None:
         self.warns.append(text)
@@ -150,7 +154,7 @@ def check_machine(r: Report) -> None:
         (r.ok if cpu < 100 else r.warn)(f"other programs use {cpu:.0f}% of one CPU core"
                                         + ("" if cpu < 100 else ": close what you do not need"))
     gb = shutil.disk_usage(".").free / 1e9
-    (r.ok if gb > 2 else r.warn)(f"{gb:.1f} GB of disk free")
+    (r.ok if gb > 2 else r.warn)(f"{gb:.1f} GB of disk free (recording only, live streaming uses memory)")
     mem = free_memory_gb()
     if mem is not None:
         (r.ok if mem > 1.5 else r.warn)(f"{mem:.1f} GB of memory free"
@@ -169,15 +173,20 @@ def same_events(new: list[dict], saved: list[dict]) -> bool:
 
 def check_decisions(r: Report, name: str = "cpi") -> None:
     """Replay a real release; every alarm, fix and gate decision must equal the saved evaluation."""
-    from triage.demo_assets import EVENT_LOGS, STORIES
+    from triage.demo_assets import EVENT_LOGS, STORIES, WARM_PRE_S
     from triage.live_demo import run_story
+    r.progress(f"Running the offline {name} replay and checking its decisions...")
     t = time.perf_counter()
     with open(os.devnull, "w") as null:
-        ev = run_story(name, speed=0, quiet=True, out=null)["events"]
+        result = run_story(name, speed=0, quiet=True, out=null)
+    ev = result.get("events")
+    stop = WARM_PRE_S + STORIES[name].show[1]
+    if not ev or result.get("stream_seconds", 0) < stop:
+        r.fail(f"'{name}' replay incomplete. Run python -m triage check again and let the replay finish.")
+        return
     log_file = EVENT_LOGS / STORIES[name].saved_run / "triage_v4_combined_events.json"
-    saved = json.loads(log_file.read_text("utf-8"))["events"]
-    end = ev[-1]["second"] if ev else 0
-    if ev and same_events(ev, saved) and len(ev) >= sum(e["second"] < end for e in saved):
+    saved = [e for e in json.loads(log_file.read_text("utf-8"))["events"] if e["second"] < stop]
+    if len(ev) == len(saved) and same_events(ev, saved):
         r.ok(f"'{name}' replay: all {len(ev)} events equal the saved evaluation ({time.perf_counter() - t:.0f} s)")
     elif platform.machine().lower() in ("amd64", "x86_64"):
         r.fail(f"'{name}' replay differs from the saved evaluation")
@@ -187,9 +196,13 @@ def check_decisions(r: Report, name: str = "cpi") -> None:
 
 def check_speed(r: Report) -> None:
     from triage.live_demo import bench
+    r.progress("Measuring processing time on recorded messages...")
     with open(os.devnull, "w") as null:
         res = bench(minutes=3, out=null)
-    m = res["message"]
+    m = res.get("message", {})
+    if "p50_ms" not in m or "p99_ms" not in m:
+        r.fail("Speed check incomplete. Run python -m triage check again.")
+        return
     text = f"speed: raw message to forecast p50 {m['p50_ms']:.2f} ms, p99 {m['p99_ms']:.2f} ms"
     if m["p99_ms"] <= P99_TARGET_MS:
         r.ok(text)
@@ -197,32 +210,56 @@ def check_speed(r: Report) -> None:
         r.warn(text + f", over the {P99_TARGET_MS:.0f} ms target: plug in and close other programs")
 
 
-def check_live(r: Report) -> None:
+def check_live(r: Report) -> bool:
     from triage.demo_assets import load_config
-    from triage.live_feed import FeedError, LiveFeed
+    try:
+        from triage.live_feed import FeedError, LiveFeed
+    except ImportError as exc:
+        r.fail(f"Live feed unavailable ({exc})")
+        return False
+    r.progress("Checking Binance depth, trades and REST snapshot (up to 60 s)...")
     feed = LiveFeed(load_config()["recorder"]).start()
     t = time.perf_counter()
     try:
         feed.wait_until_synced()
-        r.ok(f"Binance order book in sync after {time.perf_counter() - t:.0f} s")
+        r.ok(f"Binance order book in sync and trades received after {time.perf_counter() - t:.1f} s")
+        return True
     except FeedError as e:
-        r.warn(f"Binance: {e}. Use the recorded demos")
+        r.fail(f"Binance connection unavailable ({e}). Retry with python -m triage check --live-only.")
+        return False
     finally:
         feed.stop()
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return _run_checks(argv)
+    except KeyboardInterrupt:
+        print("\nCheck stopped before completion. Run python -m triage check --live-only to test just Binance.")
+        return 130
+
+
+def _run_checks(argv: list[str] | None) -> int:
     ap = argparse.ArgumentParser(prog="triage check", description="Check that the demo will run on this laptop.")
-    ap.add_argument("--live", action="store_true", help="also try the Binance connection")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true", help="also try the Binance connection")
+    mode.add_argument("--live-only", action="store_true", help="check only Binance connectivity, skipping replays")
     a = ap.parse_args(argv)
     r = Report()
     print("TRIAGE preflight")
+    if a.live_only:
+        if not check_live(r):
+            return 1
+        print("Binance connection verified. Start the five-minute warm-up with python -m triage live.")
+        return 0
+    offline_ok = False
     if check_libraries(r):
         files = check_files(r)
         check_machine(r)
         if files:
             check_decisions(r)
             check_speed(r)
+        offline_ok = not r.fails
         if a.live:
             check_live(r)
     print()
@@ -230,11 +267,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"NOT READY. {len(r.fails)} thing{'s' if len(r.fails) > 1 else ''} to fix:")
         for t in r.fails:
             print(f"  {t}")
-        if not INSTALLED:
+        if offline_ok:
+            print("Offline checks passed. Run python -m triage demo for the recorded replay.")
+        elif not INSTALLED and any("missing" in failure for failure in r.fails):
             print("Missing demo files are built by: python -m triage.demo_assets")
         return 1
+    command = "live" if a.live else "demo"
     print("READY" + (f", with {len(r.warns)} warning{'s' if len(r.warns) > 1 else ''} above" if r.warns else "")
-          + ". Start with: python -m triage demo")
+          + f". Start with: python -m triage {command}")
     return 0
 
 

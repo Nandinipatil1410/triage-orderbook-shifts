@@ -55,7 +55,7 @@ adapt:                        # TRIAGE slow path (checks -> diagnosis -> fix -> 
   ks:
     ref_s: 600                # reference window: the 10 min before the recent window
     recent_s: 300             # recent window: last 5 min (both subsampled to 1 row/s)
-    quantile: 0.99            # per-feature threshold = 99th pct of KS stat on calm training data
+    quantile: 0.99            # legacy rolling KS only. Champion-reference KS uses 0.95
     min_features: 3           # alarm needs >= 3 features shifted ...
     consecutive: 2            # ... in 2 consecutive evaluations
   surprise:
@@ -75,7 +75,7 @@ adapt:                        # TRIAGE slow path (checks -> diagnosis -> fix -> 
   gate:
     shadow_s: 120             # candidate predicts 2 min of unseen data in shadow
     margin: 0.01              # must cut log loss by >= 1%
-    recall_tol: 0.05          # and no class recall may drop > 5 points
+    recall_tol: 0.05          # v4 checks mean recall on supported classes and a floor crossing
   escalate_after_s: 180       # surprise still high 3 min after a fix -> next level
   forget_when_recovered: true # once surprise is back under tau, past fixes/rejections no longer force escalation
   cooldown_s: 120
