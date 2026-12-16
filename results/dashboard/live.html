@@ -186,10 +186,11 @@ function setMode(m) {
   if (m === "live" && S.replay.status.state === "playing") send({action: "pause"});   // nothing plays unseen
   mode = m; hover = null; history.replaceState(null, "", "#" + m); dirty = true;
 }
-function load() { send({action: "load", name: $("story").value, speed}); }
+const load = () => send({action: "load", name: $("story").value, speed});
 function playPause() {
   const r = S.replay, st = r.status.state;
-  if (r.done || st === "failed") load();
+  if (r.done) load().then(() => send({action: "play"}));        // already prepared, so it starts at once
+  else if (st === "failed") load();
   else if (st === "playing") send({action: "pause"});
   else if (st === "ready" || st === "paused") send({action: "play"});
 }

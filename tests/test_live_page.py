@@ -13,23 +13,31 @@ from triage.paths import asset
 
 
 class FakeWorker:
-    def __init__(self) -> None:
-        self.calls = []
+    """An engine that is ready at once."""
 
-    def start(self, *a) -> None:
-        self.calls.append(("start", *a))
+    def __init__(self, name: str = "live") -> None:
+        self.name, self.calls, self.channel, self.played, self.alive = name, [], lp.Channel(), False, True
+        self.settled = threading.Event()
+        self.settled.set()
+        self.channel.add(dict(type="scene", title=name))
+        self.channel.add(dict(type="status", state="ready"))
+
+    def usable(self) -> bool:
+        return self.alive
 
     def send(self, text: str) -> None:
-        self.calls.append(("send", text))
+        self.calls.append(text)
 
     def stop(self) -> None:
-        self.calls.append(("stop",))
+        self.alive = False
 
 
 @pytest.fixture
 def dash():
     d = lp.Dashboard(with_live=False)
-    d.live, d.replay = FakeWorker(), FakeWorker()
+    d.engine, d.live = FakeWorker, FakeWorker()
+    d.load("fomc", 20)
+    d.replay.calls.clear()
     server = lp.Server(("127.0.0.1", 0), lp.make_handler(d))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     d.port = server.server_address[1]
@@ -62,27 +70,70 @@ def test_the_server_answers_only_its_own_page(dash):
     assert ask(dash, "POST", "/replay", play, Origin="http://evil.example")[0] == 403
     assert dash.replay.calls == []
     assert ask(dash, "POST", "/replay", play, Origin=f"http://127.0.0.1:{dash.port}")[0] == 204
-    assert dash.replay.calls == [("send", "play")]
+    assert dash.replay.calls == ["play"]
 
 
 def test_only_known_replays_and_speeds_start_anything(dash):
     good = dict(action="load", name="cpi", speed=20)
     for bad in (dict(good, name="../x"), dict(good, speed=10**9), dict(action="run"), [], "play", None):
         assert ask(dash, "POST", "/replay", json.dumps(bad))[0] == 400
-    assert dash.replay.calls == []
+    assert dash.replay.name == "fomc" and dash.replay.calls == []
     assert ask(dash, "POST", "/replay", json.dumps(good))[0] == 204
-    assert dash.replay.calls == [("start", "replay", "cpi", "20")]
+    assert dash.replay.name == "cpi" and dash.replay.calls == ["speed 20"]
     assert dash.live.calls == []                               # a replay never touches the live engine
 
 
+def prepare_all(dash) -> None:
+    while dash.prepare_next():
+        pass
+
+
+def test_every_event_is_prepared_before_it_is_chosen(dash):
+    prepare_all(dash)
+    assert set(dash.waiting) == {"cpi-nov", "cpi"}             # the Fed decision is on the page
+    ready, first = dash.waiting["cpi"], dash.replay
+    dash.load("cpi", 40)
+    assert dash.replay is ready and ready.calls == ["speed 40"]
+    assert dash.waiting["fomc"] is first and first.alive       # not played, so it is kept
+    assert dash.prepare_next() is None
+    dash.play()
+    prepare_all(dash)
+    assert dash.waiting["cpi"] is not ready                    # "Play again" does not wait either
+    dash.load("cpi", 40)
+    assert not ready.alive and dash.replay.alive
+    dash.stop()
+    assert not any(w.alive for w in (dash.replay, dash.live, *dash.waiting.values()))
+    assert dash.prepare_next() is None
+
+
+def test_an_engine_that_ended_while_waiting_is_replaced(dash):
+    prepare_all(dash)
+    broken = dash.waiting["cpi-nov"]
+    broken.alive = False
+    dash.load("cpi-nov", 20)
+    assert dash.replay is not broken and dash.replay.alive
+
+
+def test_an_open_page_is_told_everything_about_the_chosen_event(dash):
+    prepare_all(dash)
+    q, _ = dash.hub.join()
+    dash.hub.publish(dash.waiting["cpi"].channel, dict(type="tick", ts=1, mid=2.0))
+    assert q.empty()                                           # it is not on the page yet
+    dash.load("cpi", 20)
+    said = [json.loads(q.get_nowait()) for _ in range(q.qsize())]
+    assert [m["type"] for m in said] == ["reset", "scene", "status", "tick"]
+    assert all(m["ch"] == "replay" for m in said) and said[1]["title"] == "cpi"
+
+
 def test_a_page_that_opens_late_gets_the_whole_picture(dash):
-    dash.hub.publish("live", dict(type="status", state="warming", done=7, of=300))
-    dash.hub.publish("live", dict(type="tick", ts=1, mid=2.0))
+    live, replay = dash.hub.shown["live"], dash.hub.shown["replay"]
+    dash.hub.publish(live, dict(type="status", state="warming", done=7, of=300))
+    dash.hub.publish(live, dict(type="tick", ts=1, mid=2.0))
     _, r = ask(dash, "GET", "/stream")
     lines = iter(r.readline, b"")
     snap = json.loads(next(x for x in lines if x.startswith(b"data: "))[6:])
     assert snap["live"]["status"]["done"] == 7 and len(snap["live"]["ticks"]) == 1
-    dash.hub.publish("replay", dict(type="tick", ts=5, mid=6.0))
+    dash.hub.publish(replay, dict(type="tick", ts=5, mid=6.0))
     assert json.loads(next(x for x in lines if x.startswith(b"data: "))[6:]) == dict(ch="replay", type="tick", ts=5, mid=6.0)
 
 

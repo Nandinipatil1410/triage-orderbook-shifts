@@ -8,7 +8,9 @@
 Live starts to warm up the moment the dashboard starts and keeps running while a replay is shown, so
 switching back is immediate. Replay works without internet. The page is served to this computer only.
 
-    browser  <- server-sent events -  this server  <- JSON lines -  triage.live_worker (one per mode)
+Every recorded event is prepared in the background and waits for "play", so choosing one is immediate too.
+
+    browser  <- server-sent events -  this server  <- JSON lines -  triage.live_worker (one per engine)
 """
 from __future__ import annotations
 
@@ -34,12 +36,9 @@ KEEP_TICKS, KEEP_EVENTS = 1000, 60                 # what a newly opened page re
 
 
 class Channel:
-    """Everything a page needs to draw one mode, kept so a page can open or reload at any time."""
+    """Everything a page needs to draw one engine, kept so a page can open or reload at any time."""
 
     def __init__(self) -> None:
-        self.reset()
-
-    def reset(self) -> None:
         self.scene: dict | None = None
         self.status: dict = dict(state="starting")
         self.done: dict | None = None
@@ -63,24 +62,33 @@ class Channel:
         return dict(scene=self.scene, status=self.status, done=self.done,
                     ticks=list(self.ticks), events=list(self.events))
 
+    def messages(self) -> list[dict]:
+        """The same as messages, for a page that is already open."""
+        once = [self.scene, dict(self.status, type="status"), self.done]
+        return [m for m in once if m] + list(self.ticks) + list(self.events)
+
 
 class Hub:
-    """Passes worker messages to every open page."""
+    """Keeps what every engine says and passes on the two channels that are on the page."""
 
     def __init__(self) -> None:
         self.lock = threading.Lock()
-        self.channels = dict(live=Channel(), replay=Channel())
+        self.shown = dict(live=Channel(), replay=Channel())
         self.pages: set[queue.Queue] = set()
 
-    def publish(self, name: str, msg: dict) -> None:
+    def publish(self, channel: Channel, msg: dict) -> None:
         with self.lock:
-            self.channels[name].add(msg)
-            self._send(dict(ch=name, **msg))
+            channel.add(msg)
+            for name, c in self.shown.items():
+                if c is channel:
+                    self._send(dict(ch=name, **msg))
 
-    def reset(self, name: str) -> None:
+    def show(self, name: str, channel: Channel) -> None:
         with self.lock:
-            self.channels[name].reset()
+            self.shown[name] = channel
             self._send(dict(ch=name, type="reset"))
+            for msg in channel.messages():
+                self._send(dict(ch=name, **msg))
 
     def _send(self, msg: dict) -> None:
         text = json.dumps(msg, separators=(",", ":"))
@@ -95,7 +103,7 @@ class Hub:
         q: queue.Queue = queue.Queue(maxsize=5000)
         q.closed = False
         with self.lock:
-            snap = dict(type="snapshot", **{n: c.snapshot() for n, c in self.channels.items()})
+            snap = dict(type="snapshot", **{n: c.snapshot() for n, c in self.shown.items()})
             self.pages.add(q)
         return q, json.dumps(snap, separators=(",", ":"))
 
@@ -105,11 +113,14 @@ class Hub:
 
 
 class Worker:
-    """One engine process. Starting it again replaces the old one."""
+    """One engine process and what it has said. Starting it again replaces the old process."""
 
     def __init__(self, hub: Hub, name: str, restart_after: float | None = None) -> None:
         self.hub, self.name, self.restart_after = hub, name, restart_after
         self.proc: subprocess.Popen | None = None
+        self.channel = Channel()
+        self.settled = threading.Event()           # it is ready to play, or it has ended
+        self.played = False
         self.lock = threading.RLock()
         self.args: list[str] = []
 
@@ -117,16 +128,24 @@ class Worker:
         with self.lock:
             self.stop()
             self.args = list(args)
-            self.hub.reset(self.name)
+            self.channel = Channel()
+            self.settled.clear()
+            if self.name == "live":
+                self.hub.show("live", self.channel)
             env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
             env["PYTHONPATH"] = os.pathsep.join(p for p in (str(PACKAGE.parent), env.get("PYTHONPATH")) if p)
+            env.setdefault("OPENBLAS_NUM_THREADS", "1")        # else each engine reserves 1 GB it never uses
             self.proc = subprocess.Popen(
                 [sys.executable, "-m", "triage.live_worker", *args], env=env, text=True, encoding="utf-8",
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))     # Ctrl+C reaches only the server
-            threading.Thread(target=self._read, args=(self.proc,), daemon=True).start()
+            threading.Thread(target=self._read, args=(self.proc, self.channel), daemon=True).start()
 
-    def _read(self, proc: subprocess.Popen) -> None:
+    def usable(self) -> bool:
+        with self.lock:
+            return self.proc is not None and self.proc.poll() is None and self.channel.status["state"] != "failed"
+
+    def _read(self, proc: subprocess.Popen, channel: Channel) -> None:
         for line in proc.stdout:
             try:
                 msg = json.loads(line)
@@ -135,13 +154,16 @@ class Worker:
             with self.lock:
                 if self.proc is not proc:          # replaced: drop what is still in the pipe
                     return
-                self.hub.publish(self.name, msg)
+                self.hub.publish(channel, msg)
+                if msg.get("state") in ("ready", "failed"):
+                    self.settled.set()
         code = proc.wait()
         with self.lock:
-            if self.proc is proc and (code or self.restart_after is not None):
-                detail = self.hub.channels[self.name].status.get("detail", "no reason given")
-                print(f"{time.strftime('%H:%M:%S')} The {self.name} engine stopped (code {code}): {detail}",
-                      file=sys.stderr, flush=True)
+            if self.proc is proc:
+                self.settled.set()
+                if code or self.restart_after is not None:
+                    print(f"{time.strftime('%H:%M:%S')} The {self.name} engine stopped (code {code}): "
+                          f"{channel.status.get('detail', 'no reason given')}", file=sys.stderr, flush=True)
         if self.restart_after is None:
             return
         time.sleep(self.restart_after)
@@ -161,6 +183,7 @@ class Worker:
     def stop(self) -> None:
         with self.lock:
             proc, self.proc = self.proc, None
+            self.settled.set()
             if proc is None:
                 return
             try:
@@ -177,27 +200,89 @@ class Dashboard:
     def __init__(self, with_live: bool = True) -> None:
         self.hub = Hub()
         self.live = Worker(self.hub, "live", restart_after=5)
-        self.replay = Worker(self.hub, "replay")
-        self.with_live = with_live
+        self.replay: Worker | None = None          # the event on the page
+        self.waiting: dict[str, Worker] = {}       # the other events, prepared and paused before their first second
+        self.with_live, self.stopped = with_live, False
+        self.lock = threading.RLock()
+        self.wake = threading.Event()
+
+    def engine(self, name: str) -> Worker:
+        w = Worker(self.hub, name)
+        w.start("replay", name, "20")
+        return w
 
     def start(self) -> None:
         if self.with_live:
             self.live.start("live")
-        self.replay.start("replay", REPLAY_NAMES[0], "20")     # ready before anyone asks for it
+        self.load(REPLAY_NAMES[0], 20)
+        threading.Thread(target=self._prepare, daemon=True).start()
 
     def stop(self) -> None:
-        self.replay.stop()
-        self.live.stop()
+        with self.lock:
+            self.stopped = True
+            workers = [*self.waiting.values(), self.replay, self.live]
+        for w in workers:
+            if w is not None:
+                w.stop()
+
+    def load(self, name: str, speed: int) -> None:
+        """Put an event on the page. It is prepared already, except in the first half minute."""
+        with self.lock:
+            if self.stopped:
+                return
+            old = self.replay
+            if old is not None and old.name == name and not old.played and old.usable():
+                old.send(f"speed {speed}")                 # it is on the page already
+                return
+            new = self.waiting.pop(name, None)
+            if new is None or not new.usable():
+                new = self.engine(name)
+            new.send(f"speed {speed}")
+            self.replay = new
+            self.hub.show("replay", new.channel)
+            if old is not None and not old.played and old.name not in self.waiting and old.usable():
+                self.waiting[old.name], old = old, None            # nobody pressed play: keep it for later
+        if old is not None:
+            old.stop()
+        self.wake.set()
+
+    def play(self) -> None:
+        with self.lock:
+            self.replay.played = True
+            self.replay.send("play")
+        self.wake.set()
+
+    def prepare_next(self) -> Worker | None:
+        """Start the next event that is not waiting yet. The one on the page counts until it is played."""
+        with self.lock:
+            here = self.replay
+            for name in REPLAY_NAMES:
+                if not self.stopped and name not in self.waiting and (here.name != name or here.played):
+                    self.waiting[name] = self.engine(name)
+                    return self.waiting[name]
+        return None
+
+    def _prepare(self) -> None:
+        """One event at a time, so the live engine keeps its speed."""
+        while not self.stopped:
+            self.wake.wait()
+            self.wake.clear()
+            w = self.replay
+            while w is not None:
+                w.settled.wait(120)
+                w = self.prepare_next()
 
     def command(self, d: dict) -> bool:
         """A button on the page. Returns False for anything that is not one of them."""
         action = d.get("action")
-        if action in ("play", "pause"):
-            self.replay.send(action)
+        if action == "play":
+            self.play()
+        elif action == "pause":
+            self.replay.send("pause")
         elif action == "speed" and d.get("speed") in SPEEDS:
             self.replay.send(f"speed {d['speed']}")
         elif action == "load" and d.get("name") in REPLAY_NAMES and d.get("speed") in SPEEDS:
-            self.replay.start("replay", d["name"], str(d["speed"]))
+            self.load(d["name"], d["speed"])
         else:
             return False
         return True

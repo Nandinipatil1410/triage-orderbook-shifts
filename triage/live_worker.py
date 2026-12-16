@@ -23,6 +23,10 @@ import traceback
 from collections import deque
 from typing import Callable
 
+if __name__ == "__main__":
+    # LightGBM loads these two when they are installed. The engine never uses them, and loading takes seconds.
+    sys.modules["pandas"] = sys.modules["sklearn"] = None
+
 from triage.demo_assets import MODEL_DAYS, STORIES, load_config, load_setup, load_story, recording_path, utc_ms
 from triage.live_demo import HEADS, View, _simulate
 from triage.live_engine import (

@@ -40,7 +40,7 @@ Needs 64-bit Python 3.11 or newer. The package carries the models, the demo reco
 it runs offline from any folder.
 
 ```
-python -m pip install triage_lob-4.1.2-py3-none-any.whl
+python -m pip install triage_lob-4.1.4-py3-none-any.whl
 python -m triage check            # files, power, speed, and a replay that must equal the evaluation
 python -m triage check --live     # full checks plus Binance depth, trades and REST snapshot
 python -m triage check --live-only  # retry just the Binance connection
@@ -69,7 +69,7 @@ to retry on a working network. A successful connection check closes its feed. St
 `--minutes` limit in live mode includes this warm-up. Use `python -m triage demo` for a recorded
 replay if live access is unavailable.
 
-Build the wheel from this repository (the result is `dist/triage_lob-4.1.2-py3-none-any.whl`, 71 MB):
+Build the wheel from this repository (the result is `dist/triage_lob-4.1.4-py3-none-any.whl`, 71 MB):
 
 ```powershell
 .\.venv\Scripts\python -m triage.demo_assets              # once: cuts the demo files out of our recordings
@@ -176,6 +176,7 @@ One page with a Live and a Replay button.
   book history before the first forecast. The warm-up starts with the dashboard and goes on while you watch a replay.
 * **Replay** plays the Fed decision of 9 December from our raw recording, or the inflation reports of 10 November and
   10 December, at 10x, 20x or 40x. It works without internet. The decisions are the same as in `triage demo`.
+  All three are prepared in the background during the first half minute. After that each one starts at once.
 
 The page shows the price, how much weight each of the four forecasters has, the forecast for the next second, whether
 to trust it, and a list of decisions. If Binance cannot be reached the page says so and keeps trying.
